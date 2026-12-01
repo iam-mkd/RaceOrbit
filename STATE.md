@@ -33,6 +33,19 @@
 - Manual test checklist moved from README to the end of docs/VALIDATION.md.
 - MIT LICENSE added (holder: "The RaceOrbit authors"); package.json license MIT. No git repo yet.
 
+## Live news feed (2026-12-01, awaiting approval)
+- Autosport F1 RSS (autosport.com/rss/f1/news/), 5 newest by pubDate. F1.com feed has no dates; Motorsport.com
+  repeats Autosport. demoNews.ts removed. data/news.ts (regex RSS parser, headline -> circuit word map),
+  state/newsStore.ts (`raceorbit.news`, 10 min staleness). Tauri: plugin-http (fetch, scoped to autosport.com)
+  + plugin-opener (article links). Browser: Vite proxy /feeds/autosport (dev + preview).
+- Verified: tests/tsc/lint, cargo check, vite-preview shows 5 live headlines; Abu Dhabi headline -> Yas Marina.
+- Release rebuilt 2026-12-01 (plugins need Tauri 2.13: crate 2.12.7->2.13.0, @tauri-apps/api+cli -> 2.13.0).
+  Release app checked over WebView2 CDP: 5 headlines via plugin-http, cache saved, opener opened the article.
+
+- PR iam-mkd/RaceOrbit#1 (branch feat/live-news). CodeRabbit fixes (uncommitted): url required; links kept only
+  if https on www.autosport.com; empty feed = failure (cache kept); poll every 60 s behind the 10 min guard;
+  Vite proxy serves text/plain + nosniff + CSP sandbox. Desktop app not rebuilt since (JS-only changes).
+
 ## Open items (not scheduled)
 - Candidates: session times (needs licensed data), MotoGP calendar, 2027 calendar, sprint results.
 - Not run (needs a person or hardware): drag/zoom feel, resize flicker, mixed-DPI multi-monitor,

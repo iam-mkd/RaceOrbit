@@ -1,5 +1,5 @@
 import { findCircuit } from '../data/circuits';
-import type { NewsItem } from '../data/demoNews';
+import type { NewsItem } from '../data/news';
 import { CATEGORY_LABEL } from '../domain/circuit';
 import type { RaceWeekend } from '../domain/schedule';
 import { useFeaturedLocation, type FeaturedLocation } from './featuredLocationStore';
@@ -12,7 +12,7 @@ export function featuredLocationFor(weekend: Pick<RaceWeekend, 'championshipId' 
 }
 
 /** Where the globe should rest while a news post is open: its circuit, if it has one. */
-export function featuredLocationForNews(item: NewsItem): FeaturedLocation | null {
+export function featuredLocationForNews(item: Pick<NewsItem, 'circuitId'>): FeaturedLocation | null {
   const circuit = item.circuitId ? findCircuit(item.circuitId) : undefined;
   if (!circuit) return null;
   return { lat: circuit.lat, lon: circuit.lon, label: `News · ${circuit.name}` };

@@ -3,7 +3,6 @@ import { findCircuit } from '../data/circuits';
 import { demoWeekend } from '../data/providers/DemoScheduleProvider';
 import type { ScheduleProvider } from '../data/providers/ScheduleProvider';
 import { useFeaturedLocation } from './featuredLocationStore';
-import { DEMO_NEWS } from '../data/demoNews';
 import { featuredLocationFor, featuredLocationForNews, holdFeatured } from './featuredSession';
 import { startScheduleClock, useSchedule } from './scheduleStore';
 
@@ -18,7 +17,7 @@ describe('featured location from the schedule', () => {
   });
 
   it("features a news post's circuit; posts without a known circuit feature nothing", () => {
-    const post = DEMO_NEWS.find((n) => n.circuitId === 'suzuka')!;
+    const post = { circuitId: 'suzuka' };
     const c = findCircuit('suzuka')!;
     expect(featuredLocationForNews(post)).toEqual({ lat: c.lat, lon: c.lon, label: `News · ${c.name}` });
     expect(featuredLocationForNews({ ...post, circuitId: null })).toBeNull();
