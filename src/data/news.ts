@@ -16,8 +16,8 @@ const TIMEOUT_MS = 15_000;
 export interface NewsItem {
   id: string;
   headline: string;
-  /** Article URL; absent on fictional items. */
-  url?: string;
+  /** Article URL (http or https; fetchNews keeps only https on the feed's host). */
+  url: string;
   /** Publish time, ms since epoch. */
   publishedAt?: number;
   circuitId: string | null;
@@ -124,9 +124,24 @@ export function latest(items: NewsItem[], count = NEWS_COUNT): NewsItem[] {
     .map((x) => x.item);
 }
 
+const FEED_HOST = new URL(NEWS_FEED.url).hostname;
+
+/** True for an https link on the feed's own site (the desktop opener allows only that too). */
+export function isArticleUrl(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && u.hostname === FEED_HOST;
+  } catch {
+    return false;
+  }
+}
+
+/** Throws on an HTTP error, a non-RSS body, or a feed with no usable items, so the cache is kept. */
 export async function fetchNews(): Promise<NewsItem[]> {
   const init = { signal: AbortSignal.timeout(TIMEOUT_MS) };
   const res = isTauri() ? await tauriFetch(NEWS_FEED.url, init) : await fetch(NEWS_PROXY_PATH, init);
   if (!res.ok) throw new Error(`News feed: HTTP ${res.status}`);
-  return latest(parseRss(await res.text()));
+  const items = parseRss(await res.text()).filter((i) => isArticleUrl(i.url));
+  if (items.length === 0) throw new Error('News feed: no usable items');
+  return latest(items);
 }

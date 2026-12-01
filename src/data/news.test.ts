@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { circuitForHeadline, latest, parseRss } from './news';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { circuitForHeadline, fetchNews, isArticleUrl, latest, parseRss } from './news';
 
 const FEED = `<?xml version="1.0"?><rss version="2.0"><channel><title>Feed</title>
 <item><title><![CDATA[Driver "A" wins in Abu Dhabi]]></title>
@@ -43,5 +43,33 @@ describe('circuitForHeadline', () => {
     expect(circuitForHeadline('Spanish GP date confirmed')).toBe('madring');
     expect(circuitForHeadline('Spare parts shortage')).toBeNull();
     expect(circuitForHeadline('Spain-based team')).toBeNull();
+  });
+});
+
+describe('isArticleUrl', () => {
+  it('accepts only https links on the feed host', () => {
+    expect(isArticleUrl('https://www.autosport.com/f1/news/x/1/')).toBe(true);
+    expect(isArticleUrl('http://www.autosport.com/f1/news/x/1/')).toBe(false);
+    expect(isArticleUrl('https://evil.example/f1')).toBe(false);
+    expect(isArticleUrl('https://www.autosport.com.evil.example/')).toBe(false);
+    expect(isArticleUrl('not a url')).toBe(false);
+  });
+});
+
+describe('fetchNews', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const serve = (body: string) => vi.stubGlobal('fetch', vi.fn(async () => new Response(body)));
+  const rss = (items: string) => `<rss version="2.0"><channel>${items}</channel></rss>`;
+
+  it('drops off-site links', async () => {
+    serve(rss('<item><title>A</title><link>https://www.autosport.com/a</link></item><item><title>B</title><link>https://evil.example/b</link></item>'));
+    expect((await fetchNews()).map((i) => i.headline)).toEqual(['A']);
+  });
+
+  it('rejects a feed with no usable items, so the cache is kept', async () => {
+    serve(rss(''));
+    await expect(fetchNews()).rejects.toThrow('no usable items');
+    serve(rss('<item><title>B</title><link>https://evil.example/b</link></item>'));
+    await expect(fetchNews()).rejects.toThrow('no usable items');
   });
 });

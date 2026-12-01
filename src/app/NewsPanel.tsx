@@ -64,10 +64,10 @@ export function NewsPanel() {
                 {n.publishedAt !== undefined && <span className="ml-1.5 text-[10.5px] text-ink-faint">{published(n.publishedAt)}</span>}
                 {isOpen && circuit && <span className="mt-0.5 block text-[11px] text-accent">On the globe · {circuit.name}</span>}
               </button>
-              {isOpen && n.url && (
+              {isOpen && (
                 <button
                   type="button"
-                  onClick={() => openArticle(n.url!)}
+                  onClick={() => openArticle(n.url)}
                   className="mt-0.5 text-[11px] text-accent underline-offset-2 hover:underline"
                 >
                   Read on {NEWS_FEED.source} ↗

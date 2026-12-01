@@ -12,6 +12,14 @@ const proxy = {
     target: 'https://www.autosport.com',
     changeOrigin: true,
     rewrite: () => '/rss/f1/news/',
+    // Served on our origin, so never let the browser render it as a page:
+    // plain text, no sniffing, and a sandbox if it is navigated to anyway.
+    configure: (p: { on: (e: 'proxyRes', cb: (res: { headers: Record<string, unknown> }) => void) => void }) =>
+      p.on('proxyRes', (res) => {
+        res.headers['content-type'] = 'text/plain; charset=utf-8';
+        res.headers['x-content-type-options'] = 'nosniff';
+        res.headers['content-security-policy'] = "sandbox; default-src 'none'";
+      }),
   },
 };
 

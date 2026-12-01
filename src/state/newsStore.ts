@@ -48,10 +48,17 @@ export function createNewsStore(storage: () => StateStorage, fetcher: () => Prom
 
 export const useNews = createNewsStore(() => window.localStorage);
 
-/** Refreshes the news now and then every NEWS_STALE_MS. Returns a stop function. */
+/** How often to check; refresh() itself only fetches once the cache is NEWS_STALE_MS old. */
+export const NEWS_POLL_MS = 60_000;
+
+/**
+ * Refreshes the news now and then checks every NEWS_POLL_MS, so a fetch
+ * happens within a minute of the cache going stale (whenever it was fetched)
+ * and a failed request is retried a minute later. Returns a stop function.
+ */
 export function startNewsRefresh(): () => void {
   const refresh = () => void useNews.getState().refresh();
   refresh();
-  const timer = setInterval(refresh, NEWS_STALE_MS + 1000);
+  const timer = setInterval(refresh, NEWS_POLL_MS);
   return () => clearInterval(timer);
 }
