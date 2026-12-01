@@ -11,6 +11,7 @@ import { F1_2026 } from '../data/calendar2026';
 import { featuredLocationFor, holdFeatured } from '../state/featuredSession';
 import { startCalendarClock, useCalendar } from '../state/calendarStore';
 import { startF1DataRefresh } from '../state/f1DataStore';
+import { startNewsRefresh } from '../state/newsStore';
 import { useSettings } from '../state/settingsStore';
 
 export function App() {
@@ -33,6 +34,7 @@ export function App() {
 
   useEffect(() => startCalendarClock(F1_2026), []);
   useEffect(() => startF1DataRefresh(), []);
+  useEffect(() => startNewsRefresh(), []);
 
   // Ctrl+Shift+P toggles the developer performance overlay; Ctrl+, the settings panel.
   useEffect(() => {

@@ -44,7 +44,7 @@ or night there, and how long until the weekend starts, without opening a browser
   locally, so they still show offline.
 - **The globe goes where the story is.** Click a circuit to fly there and open its card
   (round, dates, coordinates). Open a news post and the globe glides to its circuit,
-  then glides back when you close it. The news is fictional and labelled so.
+  then glides back when you close it. News is the five latest headlines from Autosport's F1 RSS feed.
 - **Your desktop, your layout.** Every panel can be dragged (or moved with the arrow
   keys), compacted, hidden and made more or less transparent. The layout is
   remembered.
@@ -114,8 +114,8 @@ scripts/     Texture pipeline and performance measurement
 - **Standings and results:** fetched from the Jolpica-F1 API (CC BY-NC-SA 4.0,
   non-commercial) and credited in the panels. A result is shown only if the returned
   race falls on that round's weekend in the calendar.
-- **News is fictional.** It shows how a news feed could drive the globe and is labelled
-  "Fictional" in the app.
+- **News is live.** The five latest headlines from Autosport's public F1 RSS feed, refreshed every
+  10 minutes and cached; each links to its article. A headline naming a venue drives the globe.
 - Championship names are plain text. There are no logos or team branding.
 
 ## Build from source

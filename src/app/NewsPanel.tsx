@@ -1,61 +1,86 @@
+import { openUrl } from '@tauri-apps/plugin-opener';
 import { useEffect, useState } from 'react';
 import { findCircuit } from '../data/circuits';
-import { DEMO_NEWS } from '../data/demoNews';
+import { NEWS_FEED } from '../data/news';
+import { isTauri } from '../platform/windowVisibility';
 import { featuredLocationForNews, holdFeatured } from '../state/featuredSession';
+import { useNews } from '../state/newsStore';
 import { useLayout } from '../widgets/layoutStore';
 import { WidgetFrame } from '../widgets/WidgetFrame';
 
 const COMPACT_ITEMS = 2;
 
+function openArticle(url: string) {
+  if (isTauri()) void openUrl(url);
+  else window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+const published = (ms: number) =>
+  new Date(ms).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
 /**
- * Fictional headlines, labelled as such. No timers. Opening a post that has a
- * circuit features it (the globe glides there) until the post is closed, the
- * panel is hidden, or compact mode hides the post.
+ * The latest F1 headlines from Autosport's RSS feed. Opening a post shows its
+ * article link and, if the headline names a circuit, features it (the globe
+ * glides there) until the post is closed, the panel is hidden, or compact
+ * mode hides the post.
  */
 export function NewsPanel() {
   const { compact, visible } = useLayout((s) => s.widgets.news);
+  const { items: all, failed } = useNews();
   const [openId, setOpenId] = useState<string | null>(null);
-  const items = compact ? DEMO_NEWS.slice(0, COMPACT_ITEMS) : DEMO_NEWS;
+  const items = compact ? all.slice(0, COMPACT_ITEMS) : all;
 
   const open = visible ? items.find((n) => n.id === openId) : undefined;
   const shownId = open?.id ?? null;
   useEffect(() => {
-    const item = DEMO_NEWS.find((n) => n.id === shownId);
+    const item = all.find((n) => n.id === shownId);
     const location = item ? featuredLocationForNews(item) : null;
     return location ? holdFeatured(location) : undefined;
-  }, [shownId]);
+  }, [shownId, all]);
 
   return (
-    <WidgetFrame id="news" title="News" meta="Fictional" anchorClassName="bottom-7 right-7" className="w-[300px] px-4 py-3">
+    <WidgetFrame id="news" title="News" meta={NEWS_FEED.source} anchorClassName="bottom-7 right-7" className="w-[300px] px-4 py-3">
+      {items.length === 0 && <p className="mt-2 text-[12px] text-ink-faint">{failed ? 'News unavailable' : 'Loading…'}</p>}
       <ul className="mt-2 space-y-1.5 text-[12.5px] leading-snug text-ink">
         {items.map((n) => {
           const isOpen = n.id === shownId;
+          const circuit = findCircuit(n.circuitId);
           return (
             <li key={n.id}>
-              {n.circuitId ? (
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                title={isOpen ? 'Close' : circuit ? 'Show on the globe' : 'Show the link'}
+                onClick={() => setOpenId(isOpen ? null : n.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape' && isOpen) {
+                    e.stopPropagation();
+                    setOpenId(null);
+                  }
+                }}
+                className={`-mx-1.5 w-[calc(100%+0.75rem)] rounded-md px-1.5 py-0.5 text-left hover:bg-surface-raised ${isOpen ? 'bg-surface-raised' : ''}`}
+              >
+                {n.headline}
+                {n.publishedAt !== undefined && <span className="ml-1.5 text-[10.5px] text-ink-faint">{published(n.publishedAt)}</span>}
+                {isOpen && circuit && <span className="mt-0.5 block text-[11px] text-accent">On the globe · {circuit.name}</span>}
+              </button>
+              {isOpen && n.url && (
                 <button
                   type="button"
-                  aria-pressed={isOpen}
-                  title={isOpen ? 'Close: the globe returns' : 'Show on the globe'}
-                  onClick={() => setOpenId(isOpen ? null : n.id)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Escape' && isOpen) {
-                      e.stopPropagation();
-                      setOpenId(null);
-                    }
-                  }}
-                  className={`-mx-1.5 w-[calc(100%+0.75rem)] rounded-md px-1.5 py-0.5 text-left hover:bg-surface-raised ${isOpen ? 'bg-surface-raised' : ''}`}
+                  onClick={() => openArticle(n.url!)}
+                  className="mt-0.5 text-[11px] text-accent underline-offset-2 hover:underline"
                 >
-                  {n.headline}
-                  {isOpen && <span className="mt-0.5 block text-[11px] text-accent">On the globe · {findCircuit(n.circuitId)?.name}</span>}
+                  Read on {NEWS_FEED.source} ↗
                 </button>
-              ) : (
-                n.headline
               )}
             </li>
           );
         })}
       </ul>
+      <p className="mt-1.5 text-[10px] leading-snug text-ink-faint">
+        {failed && items.length > 0 && <span className="block text-accent">Update failed · showing saved news</span>}
+        Headlines: {NEWS_FEED.source} RSS
+      </p>
     </WidgetFrame>
   );
 }
