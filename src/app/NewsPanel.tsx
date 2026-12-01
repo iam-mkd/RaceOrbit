@@ -1,7 +1,7 @@
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { useEffect, useState } from 'react';
 import { findCircuit } from '../data/circuits';
-import { NEWS_FEED } from '../data/news';
+import { isArticleUrl, NEWS_FEED } from '../data/news';
 import { isTauri } from '../platform/windowVisibility';
 import { featuredLocationForNews, holdFeatured } from '../state/featuredSession';
 import { useNews } from '../state/newsStore';
@@ -64,7 +64,8 @@ export function NewsPanel() {
                 {n.publishedAt !== undefined && <span className="ml-1.5 text-[10.5px] text-ink-faint">{published(n.publishedAt)}</span>}
                 {isOpen && circuit && <span className="mt-0.5 block text-[11px] text-accent">On the globe · {circuit.name}</span>}
               </button>
-              {isOpen && (
+              {/* Rechecked here: cached items come from storage, not from fetchNews' filter. */}
+              {isOpen && isArticleUrl(n.url) && (
                 <button
                   type="button"
                   onClick={() => openArticle(n.url)}

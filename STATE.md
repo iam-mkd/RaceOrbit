@@ -42,9 +42,10 @@
 - Release rebuilt 2026-12-01 (plugins need Tauri 2.13: crate 2.12.7->2.13.0, @tauri-apps/api+cli -> 2.13.0).
   Release app checked over WebView2 CDP: 5 headlines via plugin-http, cache saved, opener opened the article.
 
-- PR iam-mkd/RaceOrbit#1 (branch feat/live-news). CodeRabbit fixes (uncommitted): url required; links kept only
+- PR iam-mkd/RaceOrbit#1 (branch feat/live-news), Auto-fix on. Review round 1 (872bef6): url required; links kept only
   if https on www.autosport.com; empty feed = failure (cache kept); poll every 60 s behind the 10 min guard;
-  Vite proxy serves text/plain + nosniff + CSP sandbox. Desktop app not rebuilt since (JS-only changes).
+  Vite proxy serves text/plain + nosniff + CSP sandbox. Round 2: proxy drops cookies both ways; feeds over
+  2M chars rejected; article link rechecked on cached items. Desktop app not rebuilt since (JS-only changes).
 
 ## Open items (not scheduled)
 - Candidates: session times (needs licensed data), MotoGP calendar, 2027 calendar, sprint results.

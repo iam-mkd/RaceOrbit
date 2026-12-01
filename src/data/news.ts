@@ -12,6 +12,8 @@ export const NEWS_FEED = { source: 'Autosport', url: 'https://www.autosport.com/
 export const NEWS_PROXY_PATH = '/feeds/autosport';
 export const NEWS_COUNT = 5;
 const TIMEOUT_MS = 15_000;
+/** The real feed is ~60 kB (50 items); anything far bigger is not parsed. */
+export const MAX_FEED_CHARS = 2_000_000;
 
 export interface NewsItem {
   id: string;
@@ -141,7 +143,9 @@ export async function fetchNews(): Promise<NewsItem[]> {
   const init = { signal: AbortSignal.timeout(TIMEOUT_MS) };
   const res = isTauri() ? await tauriFetch(NEWS_FEED.url, init) : await fetch(NEWS_PROXY_PATH, init);
   if (!res.ok) throw new Error(`News feed: HTTP ${res.status}`);
-  const items = parseRss(await res.text()).filter((i) => isArticleUrl(i.url));
+  const xml = await res.text();
+  if (xml.length > MAX_FEED_CHARS) throw new Error('News feed: too large');
+  const items = parseRss(xml).filter((i) => isArticleUrl(i.url));
   if (items.length === 0) throw new Error('News feed: no usable items');
   return latest(items);
 }

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { circuitForHeadline, fetchNews, isArticleUrl, latest, parseRss } from './news';
+import { circuitForHeadline, fetchNews, isArticleUrl, latest, MAX_FEED_CHARS, parseRss } from './news';
 
 const FEED = `<?xml version="1.0"?><rss version="2.0"><channel><title>Feed</title>
 <item><title><![CDATA[Driver "A" wins in Abu Dhabi]]></title>
@@ -64,6 +64,11 @@ describe('fetchNews', () => {
   it('drops off-site links', async () => {
     serve(rss('<item><title>A</title><link>https://www.autosport.com/a</link></item><item><title>B</title><link>https://evil.example/b</link></item>'));
     expect((await fetchNews()).map((i) => i.headline)).toEqual(['A']);
+  });
+
+  it('rejects an oversized feed without parsing it', async () => {
+    serve(rss('<item><title>A</title><link>https://www.autosport.com/a</link></item>'.padEnd(MAX_FEED_CHARS + 1, ' ')));
+    await expect(fetchNews()).rejects.toThrow('too large');
   });
 
   it('rejects a feed with no usable items, so the cache is kept', async () => {
