@@ -171,7 +171,7 @@ export async function syncF1DataFromStorage(store: F1DataStore = useF1Data): Pro
   // Read, merge and write in one synchronous step (localStorage is synchronous), so a round the
   // other window stores meanwhile is merged in rather than overwritten.
   const raw = store.persist.getOptions().storage?.getItem(F1_DATA_STORAGE_KEY);
-  const stored = (raw instanceof Promise ? await raw : raw)?.state as Persisted | undefined;
+  const stored = (raw && 'then' in raw ? await raw : raw)?.state as Persisted | undefined;
   const local = store.getState();
   const next = absorbF1Data(stored, local);
   const merged = canonical(next);
