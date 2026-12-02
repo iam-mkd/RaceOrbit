@@ -3,7 +3,7 @@ import type { StateStorage } from 'zustand/middleware';
 import { F1_2026 } from '../data/calendar2026';
 import { F1_2027 } from '../data/calendar2027';
 import { RaceMismatchError } from '../data/jolpica';
-import { createF1DataStore, F1_DATA_STORAGE_KEY, migrateF1Data, STALE_MS, type F1Api } from './f1DataStore';
+import { createF1DataStore, F1_DATA_STORAGE_KEY, mergeF1Data, migrateF1Data, STALE_MS, type F1Api } from './f1DataStore';
 
 const r = (n: number) => F1_2026[n - 1]!;
 
@@ -111,5 +111,49 @@ describe('f1 data store', () => {
     }));
     expect(store.getState().standings?.season).toBe(2026);
     expect(store.getState().results['2026-23']?.rows).toEqual(rows);
+  });
+
+  it("drops a superseded season's standings reply", async () => {
+    const { api, store } = setup();
+    let finish2026: (v: typeof table) => void = () => {};
+    api.fetchStandings.mockImplementationOnce(() => new Promise((r) => (finish2026 = r)));
+    const old = store.getState().refreshStandings(2026);
+    await store.getState().refreshStandings(2027);
+    finish2026({ ...table, round: 23 });
+    await old;
+    expect(store.getState().standings).toMatchObject({ season: 2027 });
+  });
+
+  it("merges another window's cache without losing either side's results", () => {
+    const row = (fetchedAt: number) => ({ rows, fetchedAt });
+    const s26 = (fetchedAt: number) => ({ ...table, season: 2026, fetchedAt });
+    const merged = mergeF1Data(
+      { standings: s26(10), results: { '2026-22': row(5), '2026-3': row(9) } },
+      { standings: s26(20), results: { '2026-22': row(7), '2026-21': row(1) } },
+    );
+    expect(merged.standings?.fetchedAt).toBe(20);
+    expect(merged.results).toEqual({ '2026-21': row(1), '2026-22': row(7), '2026-3': row(9) });
+    expect(Object.keys(merged.results)).toEqual(['2026-21', '2026-22', '2026-3']);
+    // A later season wins over a newer fetch of the earlier one.
+    expect(mergeF1Data({ standings: { ...s26(1), season: 2027 }, results: {} }, { standings: s26(99), results: {} }).standings?.season).toBe(2027);
+    expect(mergeF1Data(undefined, { standings: null, results: {} })).toEqual({ standings: null, results: {} });
+  });
+
+  it('takes in results another window stored', async () => {
+    const shared = memory();
+    const api = {
+      fetchStandings: vi.fn<F1Api['fetchStandings']>().mockResolvedValue(table),
+      fetchResults: vi.fn<F1Api['fetchResults']>().mockResolvedValue(rows),
+    };
+    const appWindow = createF1DataStore(() => shared, api);
+    const wallpaper = createF1DataStore(() => shared, api);
+    await appWindow.getState().loadResults(r(15));
+    await wallpaper.getState().loadResults(r(22));
+    // The wallpaper's write replaced the stored copy; the app window takes it in without losing round 15.
+    await appWindow.persist.rehydrate();
+    expect(Object.keys(appWindow.getState().results)).toEqual(['2026-15', '2026-22']);
+    // Its next write stores both again.
+    await appWindow.getState().loadResults(r(9));
+    expect(Object.keys(JSON.parse(shared.getItem(F1_DATA_STORAGE_KEY) as string).state.results)).toEqual(['2026-15', '2026-22', '2026-9']);
   });
 });

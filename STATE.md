@@ -66,14 +66,14 @@
 - Step 2 done (session "m10-step-2-raceorbit-wal", uncommitted): wallpaper.html + src/wallpaper/*, vite
   multi-page; 279 tests pass (3 reruns). Host now loads wallpaper.html.
   Behind icons (subagent screenshot): 3 cards top-right, icons clear, no overlay/news/frame.
-- Step 3 done 2026-12-02 (uncommitted): async commands wallpaper_enable/disable (sync ones deadlock on
+- Step 3 done 2026-12-02 (steps 0+2+3 committed 3cc1f93, pushed to origin): async commands wallpaper_enable/disable (sync ones deadlock on
   window build), wallpaper_status, wallpaper_desktop_visible; wallpaper.json {enabled} in app config dir,
   read at startup; 1 s watcher thread: re-attach if parent gone / monitor resized, covered = foreground
   maximised or full screen on primary -> 'wallpaper-visibility' event; useAppVisible honours it in the
   wallpaper window; capabilities/wallpaper.json (core:default). Verified over WebView2 CDP (port 9222):
   enable/disable + config, maximised main window -> covered, restored -> visible. clippy not installed
   (cargo check only). GPU drop when covered not measured yet (step 5).
-- Step 1 done 2026-12-02, approved, committed 702683c (not pushed): data/calendar2027.ts (24 rounds, formula1.com +
+- Step 1 done 2026-12-02, approved, committed 702683c (pushed): data/calendar2027.ts (24 rounds, formula1.com +
   Wikipedia + Madring release; Las Vegas Thu–Sat), new circuits portimao + istanbul-park (OSM-checked),
   data/calendars.ts F1_SEASONS; domain displaySeason/dataSeason (previous season's data until the next
   opener ends); calendarStore {seasons, focus, season, rounds=data season}; f1DataStore keyed "season-round",

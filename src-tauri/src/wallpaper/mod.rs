@@ -101,7 +101,14 @@ pub fn open(app: &AppHandle) -> Result<(), String> {
         use windows::Win32::Foundation::HWND;
         let hwnd = HWND(window.hwnd().map_err(|e| e.to_string())?.0 as _);
         let screen = desktop::primary_rect();
-        let layout = desktop::attach(hwnd, screen)?;
+        let layout = match desktop::attach(hwnd, screen) {
+            Ok(layout) => layout,
+            Err(e) => {
+                // Leave nothing registered, so the next enable starts from scratch.
+                let _ = window.destroy();
+                return Err(e);
+            }
+        };
         eprintln!("[wallpaper] attached, layout {layout:?}, screen {screen:?}");
         watch(app.clone(), hwnd.0 as isize);
     }
@@ -110,7 +117,8 @@ pub fn open(app: &AppHandle) -> Result<(), String> {
     Ok(())
 }
 
-/// Once a second while the window exists: re-attach after Explorer restarts, follow
+/// Once a second while the window it was started for exists (a re-enabled wallpaper gets a
+/// new window and its own watcher): re-attach after Explorer restarts, follow
 /// primary-monitor size changes, and report whether the desktop is covered.
 #[cfg(windows)]
 fn watch(app: AppHandle, raw: isize) {
@@ -122,11 +130,17 @@ fn watch(app: AppHandle, raw: isize) {
         loop {
             std::thread::sleep(Duration::from_secs(1));
             let Some(window) = app.get_webview_window(LABEL) else { return };
+            if window.hwnd().ok().map(|h| h.0 as isize) != Some(raw) {
+                return;
+            }
             let now = desktop::primary_rect();
             if !desktop::is_attached(hwnd) || now != screen {
-                screen = now;
-                match desktop::attach(hwnd, screen) {
-                    Ok(layout) => eprintln!("[wallpaper] re-attached, layout {layout:?}, screen {screen:?}"),
+                // `screen` changes only once applied, so a failed resize is retried next tick.
+                match desktop::attach(hwnd, now) {
+                    Ok(layout) => {
+                        screen = now;
+                        eprintln!("[wallpaper] re-attached, layout {layout:?}, screen {screen:?}");
+                    }
                     Err(e) => eprintln!("[wallpaper] re-attach failed: {e}"),
                 }
             }

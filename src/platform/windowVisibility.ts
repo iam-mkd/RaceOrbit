@@ -50,11 +50,16 @@ export function useAppVisible(): boolean {
     void Promise.all([import('@tauri-apps/api/core'), import('@tauri-apps/api/event'), import('@tauri-apps/api/window')]).then(
       async ([{ invoke }, { listen }, { getCurrentWindow }]) => {
         if (getCurrentWindow().label !== 'wallpaper') return;
-        const off = await listen<boolean>('wallpaper-visibility', (e) => !disposed && setDesktopVisible(e.payload));
+        let heard = false;
+        const off = await listen<boolean>('wallpaper-visibility', (e) => {
+          heard = true;
+          if (!disposed) setDesktopVisible(e.payload);
+        });
         if (disposed) off();
         else unlisten = off;
+        // Only for a page that loaded after the last change; an event is always newer than this reply.
         const shown = await invoke<boolean>('wallpaper_desktop_visible');
-        if (!disposed) setDesktopVisible(shown);
+        if (!disposed && !heard) setDesktopVisible(shown);
       },
     );
     return () => {

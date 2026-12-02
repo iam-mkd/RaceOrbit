@@ -10,16 +10,17 @@
 use windows::core::{w, BOOL};
 use windows::Win32::Foundation::{HWND, LPARAM, RECT, WPARAM};
 use windows::Win32::Foundation::POINT;
+use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED};
 use windows::Win32::Graphics::Gdi::{
-    GetMonitorInfoW, MapWindowPoints, MonitorFromPoint, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONULL,
+    GetMonitorInfoW, HMONITOR, MapWindowPoints, MonitorFromPoint, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONULL,
     MONITOR_DEFAULTTOPRIMARY,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, FindWindowExW, FindWindowW, GetAncestor, GetClassNameW, GetForegroundWindow, GetWindowLongPtrW,
+    EnumWindows, FindWindowExW, FindWindowW, GetAncestor, GetClassNameW, GetWindowLongPtrW,
     GetWindowRect, IsIconic, IsWindow, IsWindowVisible, IsZoomed, SendMessageTimeoutW, SetParent, SetWindowLongPtrW,
-    SetWindowPos, SystemParametersInfoW, GA_PARENT, GWL_STYLE, SMTO_NORMAL, SPIF_SENDCHANGE, SPI_GETDESKWALLPAPER,
+    SetWindowPos, SystemParametersInfoW, GA_PARENT, GWL_EXSTYLE, GWL_STYLE, SMTO_NORMAL, SPIF_SENDCHANGE, SPI_GETDESKWALLPAPER,
     SPI_SETDESKWALLPAPER, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS,
-    WS_CAPTION, WS_CHILD, WS_POPUP, WS_THICKFRAME,
+    WS_CAPTION, WS_CHILD, WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT, WS_POPUP, WS_THICKFRAME,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -116,28 +117,58 @@ pub fn is_attached(hwnd: HWND) -> bool {
     }
 }
 
-/// The foreground window hides the primary monitor: maximised on it, or covering it (full screen).
-pub fn is_covered(screen: RECT) -> bool {
-    let fg = unsafe { GetForegroundWindow() };
-    if fg.is_invalid() || unsafe { IsIconic(fg) }.as_bool() {
+/// Whether `top` hides the primary monitor: maximised on it, or covering it (full screen).
+/// Skips minimised, hidden and cloaked windows (other virtual desktops, suspended UWP apps),
+/// click-through overlays and tool windows, and the shell's own desktop and taskbar windows.
+fn covers(top: HWND, screen: &RECT, primary: HMONITOR) -> bool {
+    unsafe {
+        if !IsWindowVisible(top).as_bool() || IsIconic(top).as_bool() {
+            return false;
+        }
+        let ex = GetWindowLongPtrW(top, GWL_EXSTYLE) as u32;
+        if ex & (WS_EX_TOOLWINDOW.0 | WS_EX_TRANSPARENT.0) != 0 {
+            return false;
+        }
+        let mut cloaked = 0u32;
+        let cloaked_ok = DwmGetWindowAttribute(top, DWMWA_CLOAKED, (&mut cloaked as *mut u32).cast(), size_of::<u32>() as u32);
+        if cloaked_ok.is_ok() && cloaked != 0 {
+            return false;
+        }
+    }
+    if matches!(class_of(top).as_str(), "Progman" | "WorkerW" | "Shell_TrayWnd" | "Shell_SecondaryTrayWnd") {
         return false;
     }
-    if matches!(class_of(fg).as_str(), "Progman" | "WorkerW" | "Shell_TrayWnd" | "Shell_SecondaryTrayWnd") {
+    if unsafe { MonitorFromWindow(top, MONITOR_DEFAULTTONULL) } != primary {
         return false;
     }
-    let primary = unsafe { MonitorFromPoint(POINT { x: screen.left, y: screen.top }, MONITOR_DEFAULTTOPRIMARY) };
-    if unsafe { MonitorFromWindow(fg, MONITOR_DEFAULTTONULL) } != primary {
-        return false;
-    }
-    if unsafe { IsZoomed(fg) }.as_bool() {
+    if unsafe { IsZoomed(top) }.as_bool() {
         return true;
     }
     let mut r = RECT::default();
-    unsafe { GetWindowRect(fg, &mut r) }.is_ok()
+    unsafe { GetWindowRect(top, &mut r) }.is_ok()
         && r.left <= screen.left
         && r.top <= screen.top
         && r.right >= screen.right
         && r.bottom >= screen.bottom
+}
+
+/// Some window hides the primary monitor, whether or not it has focus (focus may be on another monitor).
+pub fn is_covered(screen: RECT) -> bool {
+    struct Search {
+        screen: RECT,
+        primary: HMONITOR,
+        found: bool,
+    }
+    unsafe extern "system" fn visit(top: HWND, data: LPARAM) -> BOOL {
+        let search = unsafe { &mut *(data.0 as *mut Search) };
+        search.found = covers(top, &search.screen, search.primary);
+        BOOL(!search.found as i32)
+    }
+    let primary = unsafe { MonitorFromPoint(POINT { x: screen.left, y: screen.top }, MONITOR_DEFAULTTOPRIMARY) };
+    let mut search = Search { screen, primary, found: false };
+    // EnumWindows reports an error when the callback stops early; `found` tells us the outcome.
+    let _ = unsafe { EnumWindows(Some(visit), LPARAM(&mut search as *mut _ as isize)) };
+    search.found
 }
 
 /// Re-applies the user's current static wallpaper so no frame of ours is left behind.

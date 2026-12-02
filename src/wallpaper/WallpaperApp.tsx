@@ -230,7 +230,7 @@ function Row({ position, name, detail, value }: { position: string; name: string
 function Footer({ online, roundKey }: { online: boolean; roundKey: string | undefined }) {
   const standingsAt = useF1Data((s) => s.standings?.fetchedAt);
   const resultAt = useF1Data((s) => (roundKey ? s.results[roundKey]?.fetchedAt : undefined));
-  const failed = useF1Data((s) => s.standingsFailed);
+  const failed = useF1Data((s) => s.standingsFailed || (roundKey !== undefined && s.resultStatus[roundKey] === 'failed'));
   return (
     <p className="px-1 text-[10px] leading-snug text-ink-faint [text-shadow:0_1px_2px_rgb(0_0_0/0.8)]">
       <span className={!online || failed ? 'text-accent' : undefined}>

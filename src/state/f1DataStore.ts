@@ -50,6 +50,8 @@ export function createF1DataStore(
     }
   };
   const fresh = (fetchedAt: number | undefined) => fetchedAt !== undefined && now() - fetchedAt < STALE_MS;
+  // The season last asked for: a reply for an earlier one (superseded at a season switch) is dropped.
+  let wantedSeason: number | undefined;
 
   return create<F1DataState & F1DataActions>()(
     persist(
@@ -58,18 +60,21 @@ export function createF1DataStore(
         results: {},
         standingsFailed: false,
         resultStatus: {},
-        refreshStandings: (season) =>
-          once(`standings-${season}`, async () => {
+        refreshStandings: (season) => {
+          wantedSeason = season;
+          return once(`standings-${season}`, async () => {
             const cached = get().standings;
             if (cached?.season === season && fresh(cached.fetchedAt)) return;
             try {
               // Null before the season's first standings: the previous season's stay on screen.
               const next = await api.fetchStandings(season);
+              if (season !== wantedSeason) return;
               set({ standingsFailed: false, ...(next ? { standings: { ...next, season, fetchedAt: now() } } : {}) });
             } catch {
-              set({ standingsFailed: true });
+              if (season === wantedSeason) set({ standingsFailed: true });
             }
-          }),
+          });
+        },
         loadResults: (round) => {
           const key = resultKey(round.season, round.round);
           return once(`results-${key}`, async () => {
@@ -94,6 +99,7 @@ export function createF1DataStore(
         version: 2,
         storage: createJSONStorage(storage),
         migrate: migrateF1Data,
+        merge: (persisted, current) => ({ ...current, ...mergeF1Data(persisted as Persisted | undefined, current) }),
         partialize: (s) => ({ standings: s.standings, results: s.results }),
       },
     ),
@@ -111,13 +117,43 @@ export function migrateF1Data(persisted: unknown, version: number): Persisted {
   return { standings: p.standings ? { ...p.standings, season: 2026 } : null, results };
 }
 
+/**
+ * Combines the stored cache with this window's data. The app window and the wallpaper both write
+ * the same key, so neither may drop the other's results: results are united (newer fetch wins per
+ * round) and the standings of the later season, then the newer fetch, are kept. Results are
+ * key-sorted so both windows hold them in the same order.
+ */
+export function mergeF1Data(stored: Persisted | undefined, current: Persisted): Persisted {
+  const a = stored?.standings ?? null;
+  const b = current.standings;
+  const standings = !a || !b ? (a ?? b) : a.season !== b.season ? (a.season > b.season ? a : b) : a.fetchedAt >= b.fetchedAt ? a : b;
+  const results: Persisted['results'] = {};
+  const all = { ...stored?.results };
+  for (const [key, value] of Object.entries(current.results)) {
+    const other = all[key];
+    if (!other || value.fetchedAt > other.fetchedAt) all[key] = value;
+  }
+  for (const key of Object.keys(all).sort()) results[key] = all[key]!;
+  return { standings, results };
+}
+
 export const useF1Data = createF1DataStore(() => window.localStorage);
 
-/** Refreshes `season`'s standings now and then every STALE_MS. Returns a stop function. */
+/**
+ * Refreshes `season`'s standings now and then every STALE_MS, and takes in what the other
+ * window (app or wallpaper) stores meanwhile. Returns a stop function.
+ */
 export function startF1DataRefresh(season: number): () => void {
   const refresh = () => void useF1Data.getState().refreshStandings(season);
   refresh();
   // A little over STALE_MS, so each tick finds the cache stale.
   const timer = setInterval(refresh, STALE_MS + 1000);
-  return () => clearInterval(timer);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === F1_DATA_STORAGE_KEY) void useF1Data.persist.rehydrate();
+  };
+  window.addEventListener('storage', onStorage);
+  return () => {
+    clearInterval(timer);
+    window.removeEventListener('storage', onStorage);
+  };
 }
