@@ -99,7 +99,15 @@ export function createF1DataStore(
         version: 2,
         storage: createJSONStorage(storage),
         migrate: migrateF1Data,
-        merge: (persisted, current) => ({ ...current, ...mergeF1Data(persisted as Persisted | undefined, current) }),
+        merge: (persisted, current) => {
+          const merged = mergeF1Data(persisted as Persisted | undefined, current);
+          // Newer data the other window stored replaces this window's failure for it; a reload of
+          // the same cache that preceded the failure (same entry) keeps the failure shown.
+          const resultStatus = { ...current.resultStatus };
+          for (const [key, value] of Object.entries(merged.results)) if (value !== current.results[key]) delete resultStatus[key];
+          const standingsFailed = current.standingsFailed && merged.standings === current.standings;
+          return { ...current, ...merged, resultStatus, standingsFailed };
+        },
         partialize: (s) => ({ standings: s.standings, results: s.results }),
       },
     ),
@@ -139,6 +147,22 @@ export function mergeF1Data(stored: Persisted | undefined, current: Persisted): 
 
 export const useF1Data = createF1DataStore(() => window.localStorage);
 
+type F1DataStore = ReturnType<typeof createF1DataStore>;
+
+const canonical = (p: Persisted | undefined) => JSON.stringify(mergeF1Data(undefined, p ?? { standings: null, results: {} }));
+
+/**
+ * Takes in what the other window stored, then saves the combined cache if it holds more than the
+ * stored copy (Zustand does not save after a reload). Identical content is not saved again, so the
+ * two windows stop notifying each other once they agree.
+ */
+export async function syncF1DataFromStorage(store: F1DataStore = useF1Data): Promise<void> {
+  await store.persist.rehydrate();
+  const stored = await store.persist.getOptions().storage?.getItem(F1_DATA_STORAGE_KEY);
+  const { standings, results } = store.getState();
+  if (canonical(stored?.state as Persisted | undefined) !== canonical({ standings, results })) store.setState({});
+}
+
 /**
  * Refreshes `season`'s standings now and then every STALE_MS, and takes in what the other
  * window (app or wallpaper) stores meanwhile. Returns a stop function.
@@ -149,7 +173,7 @@ export function startF1DataRefresh(season: number): () => void {
   // A little over STALE_MS, so each tick finds the cache stale.
   const timer = setInterval(refresh, STALE_MS + 1000);
   const onStorage = (e: StorageEvent) => {
-    if (e.key === F1_DATA_STORAGE_KEY) void useF1Data.persist.rehydrate();
+    if (e.key === F1_DATA_STORAGE_KEY) void syncF1DataFromStorage();
   };
   window.addEventListener('storage', onStorage);
   return () => {

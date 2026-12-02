@@ -3,7 +3,15 @@ import type { StateStorage } from 'zustand/middleware';
 import { F1_2026 } from '../data/calendar2026';
 import { F1_2027 } from '../data/calendar2027';
 import { RaceMismatchError } from '../data/jolpica';
-import { createF1DataStore, F1_DATA_STORAGE_KEY, mergeF1Data, migrateF1Data, STALE_MS, type F1Api } from './f1DataStore';
+import {
+  createF1DataStore,
+  F1_DATA_STORAGE_KEY,
+  mergeF1Data,
+  migrateF1Data,
+  STALE_MS,
+  syncF1DataFromStorage,
+  type F1Api,
+} from './f1DataStore';
 
 const r = (n: number) => F1_2026[n - 1]!;
 
@@ -149,11 +157,46 @@ describe('f1 data store', () => {
     const wallpaper = createF1DataStore(() => shared, api);
     await appWindow.getState().loadResults(r(15));
     await wallpaper.getState().loadResults(r(22));
-    // The wallpaper's write replaced the stored copy; the app window takes it in without losing round 15.
-    await appWindow.persist.rehydrate();
+    // The wallpaper's write replaced the stored copy; the app window takes it in without losing
+    // round 15 and saves the combined cache straight away.
+    const stored = () => Object.keys(JSON.parse(shared.getItem(F1_DATA_STORAGE_KEY) as string).state.results);
+    expect(stored()).toEqual(['2026-22']);
+    await syncF1DataFromStorage(appWindow);
     expect(Object.keys(appWindow.getState().results)).toEqual(['2026-15', '2026-22']);
-    // Its next write stores both again.
-    await appWindow.getState().loadResults(r(9));
-    expect(Object.keys(JSON.parse(shared.getItem(F1_DATA_STORAGE_KEY) as string).state.results)).toEqual(['2026-15', '2026-22', '2026-9']);
+    expect(stored()).toEqual(['2026-15', '2026-22']);
+    // The wallpaper then takes it in and has nothing new to save: no further write.
+    const setItem = vi.spyOn(shared, 'setItem');
+    await syncF1DataFromStorage(wallpaper);
+    expect(Object.keys(wallpaper.getState().results)).toEqual(['2026-15', '2026-22']);
+    expect(setItem).not.toHaveBeenCalled();
+  });
+
+  it("clears this window's failure when the other window stored newer data, not for the same cache", async () => {
+    const shared = memory();
+    const api = {
+      fetchStandings: vi.fn<F1Api['fetchStandings']>().mockResolvedValue(table),
+      fetchResults: vi.fn<F1Api['fetchResults']>().mockResolvedValue(rows),
+    };
+    let time = 1_000_000;
+    const clock = () => time;
+    const wallpaper = createF1DataStore(() => shared, api, clock);
+    const appWindow = createF1DataStore(() => shared, api, clock);
+
+    api.fetchResults.mockRejectedValueOnce(new Error('offline'));
+    api.fetchStandings.mockRejectedValueOnce(new Error('offline'));
+    await wallpaper.getState().loadResults(r(22));
+    await wallpaper.getState().refreshStandings(2026);
+    // Reloading the unchanged cache keeps the failures.
+    await syncF1DataFromStorage(wallpaper);
+    expect(wallpaper.getState().resultStatus['2026-22']).toBe('failed');
+    expect(wallpaper.getState().standingsFailed).toBe(true);
+
+    time += 1000;
+    await appWindow.getState().loadResults(r(22));
+    await appWindow.getState().refreshStandings(2026);
+    await syncF1DataFromStorage(wallpaper);
+    expect(wallpaper.getState().results['2026-22']?.rows).toEqual(rows);
+    expect(wallpaper.getState().resultStatus['2026-22']).toBeUndefined();
+    expect(wallpaper.getState().standingsFailed).toBe(false);
   });
 });
