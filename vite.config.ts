@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -42,6 +43,13 @@ export default defineConfig({
     target: 'chrome120',
     minify: process.env.TAURI_ENV_DEBUG ? false : 'oxc',
     sourcemap: !!process.env.TAURI_ENV_DEBUG,
+    // Two pages: the app, and the read-only view the desktop host shows as a live wallpaper.
+    rolldownOptions: {
+      input: {
+        main: fileURLToPath(new URL('index.html', import.meta.url)),
+        wallpaper: fileURLToPath(new URL('wallpaper.html', import.meta.url)),
+      },
+    },
   },
   test: {
     environment: 'node',
