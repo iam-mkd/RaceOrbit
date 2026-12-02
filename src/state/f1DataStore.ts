@@ -99,15 +99,7 @@ export function createF1DataStore(
         version: 2,
         storage: createJSONStorage(storage),
         migrate: migrateF1Data,
-        merge: (persisted, current) => {
-          const merged = mergeF1Data(persisted as Persisted | undefined, current);
-          // Newer data the other window stored replaces this window's failure for it; a reload of
-          // the same cache that preceded the failure (same entry) keeps the failure shown.
-          const resultStatus = { ...current.resultStatus };
-          for (const [key, value] of Object.entries(merged.results)) if (value !== current.results[key]) delete resultStatus[key];
-          const standingsFailed = current.standingsFailed && merged.standings === current.standings;
-          return { ...current, ...merged, resultStatus, standingsFailed };
-        },
+        merge: (persisted, current) => absorbF1Data(persisted as Persisted | undefined, current),
         partialize: (s) => ({ standings: s.standings, results: s.results }),
       },
     ),
@@ -145,6 +137,24 @@ export function mergeF1Data(stored: Persisted | undefined, current: Persisted): 
   return { standings, results };
 }
 
+/**
+ * This window's state with the stored cache merged in. Newer data the other window stored replaces
+ * this window's failure for it; the same cache reloaded (same season and fetch time, even as a new
+ * object) keeps the failure shown.
+ */
+function absorbF1Data<S extends F1DataState>(stored: Persisted | undefined, current: S): S {
+  const merged = mergeF1Data(stored, current);
+  const resultStatus = { ...current.resultStatus };
+  for (const [key, value] of Object.entries(merged.results)) {
+    const had = current.results[key];
+    if (!had || value.fetchedAt > had.fetchedAt) delete resultStatus[key];
+  }
+  const a = merged.standings;
+  const b = current.standings;
+  const newerStandings = !!a && (!b || a.season !== b.season || a.fetchedAt > b.fetchedAt);
+  return { ...current, ...merged, resultStatus, standingsFailed: current.standingsFailed && !newerStandings };
+}
+
 export const useF1Data = createF1DataStore(() => window.localStorage);
 
 type F1DataStore = ReturnType<typeof createF1DataStore>;
@@ -158,9 +168,14 @@ const canonical = (p: Persisted | undefined) => JSON.stringify(mergeF1Data(undef
  */
 export async function syncF1DataFromStorage(store: F1DataStore = useF1Data): Promise<void> {
   await store.persist.rehydrate();
-  const stored = await store.persist.getOptions().storage?.getItem(F1_DATA_STORAGE_KEY);
-  const { standings, results } = store.getState();
-  if (canonical(stored?.state as Persisted | undefined) !== canonical({ standings, results })) store.setState({});
+  // Read, merge and write in one synchronous step (localStorage is synchronous), so a round the
+  // other window stores meanwhile is merged in rather than overwritten.
+  const raw = store.persist.getOptions().storage?.getItem(F1_DATA_STORAGE_KEY);
+  const stored = (raw instanceof Promise ? await raw : raw)?.state as Persisted | undefined;
+  const local = store.getState();
+  const next = absorbF1Data(stored, local);
+  const merged = canonical(next);
+  if (merged !== canonical(stored) || merged !== canonical(local)) store.setState(next);
 }
 
 /**

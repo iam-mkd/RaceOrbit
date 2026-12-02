@@ -73,6 +73,17 @@
   wallpaper window; capabilities/wallpaper.json (core:default). Verified over WebView2 CDP (port 9222):
   enable/disable + config, maximised main window -> covered, restored -> visible. clippy not installed
   (cargo check only). GPU drop when covered not measured yet (step 5).
+- PR iam-mkd/RaceOrbit#2 (opened by user). CodeRabbit round 1 fixed in 4fbb5bf (pushed, 7 threads replied):
+  covered = any visible uncloaked window maximised/covering primary (not just focused); destroy window
+  on failed attach; watcher exits when its HWND is gone; bounds recorded after attach succeeds; initial
+  visibility reply ignored after an event; superseded season reply dropped; footer counts result failures;
+  shared cache: mergeF1Data on hydrate + rehydrate on 'storage' events (verified events cross webviews).
+  Live "visible" case untestable while Genshin Impact runs full screen (correctly reported as covered).
+- CodeRabbit round 2 fixed in 9ad1747 (pushed, 3 threads replied): watcher bound to a run number under a
+- Review round 3: failure kept for an unchanged reloaded cache (compare fetchedAt/season, not identity); sync reads, merges and writes in one synchronous step.
+  Mutex (HWND reuse safe), retries until attach fully succeeds; enable/disable main-window only, serialised,
+  enable saves->opens (reverts), disable closes->saves; cache merge clears stale failure flags and
+  syncF1DataFromStorage saves the union back (no rewrite when identical). Verified live over CDP.
 - Step 1 done 2026-12-02, approved, committed 702683c (pushed): data/calendar2027.ts (24 rounds, formula1.com +
   Wikipedia + Madring release; Las Vegas Thu–Sat), new circuits portimao + istanbul-park (OSM-checked),
   data/calendars.ts F1_SEASONS; domain displaySeason/dataSeason (previous season's data until the next

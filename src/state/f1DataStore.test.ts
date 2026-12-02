@@ -199,4 +199,43 @@ describe('f1 data store', () => {
     expect(wallpaper.getState().resultStatus['2026-22']).toBeUndefined();
     expect(wallpaper.getState().standingsFailed).toBe(false);
   });
+
+  it('keeps failures when an unchanged, populated cache is reloaded', async () => {
+    const { api, store, advance } = setup();
+    await store.getState().loadResults(r(22));
+    await store.getState().refreshStandings(2026);
+    advance(STALE_MS + 1);
+    api.fetchResults.mockRejectedValueOnce(new Error('offline'));
+    api.fetchStandings.mockRejectedValueOnce(new Error('offline'));
+    await store.getState().loadResults(r(22));
+    await store.getState().refreshStandings(2026);
+    await syncF1DataFromStorage(store);
+    expect(store.getState().resultStatus['2026-22']).toBe('failed');
+    expect(store.getState().standingsFailed).toBe(true);
+  });
+
+  it('merges in a round the other window stores during a sync', async () => {
+    const shared = memory();
+    const api = {
+      fetchStandings: vi.fn<F1Api['fetchStandings']>().mockResolvedValue(table),
+      fetchResults: vi.fn<F1Api['fetchResults']>().mockResolvedValue(rows),
+    };
+    // What the wallpaper stores right after the app window's reload: round 22 only.
+    const later = memory();
+    await createF1DataStore(() => later, api).getState().loadResults(r(22));
+    let reads: number | undefined;
+    const racing: StateStorage = {
+      ...shared,
+      getItem: (k) => {
+        if (reads !== undefined && ++reads === 2) shared.setItem(k, later.getItem(k) as string);
+        return shared.getItem(k);
+      },
+    };
+    const appWindow = createF1DataStore(() => racing, api);
+    await appWindow.getState().loadResults(r(15));
+    reads = 0;
+    await syncF1DataFromStorage(appWindow);
+    expect(Object.keys(appWindow.getState().results)).toEqual(['2026-15', '2026-22']);
+    expect(Object.keys(JSON.parse(shared.getItem(F1_DATA_STORAGE_KEY) as string).state.results)).toEqual(['2026-15', '2026-22']);
+  });
 });
