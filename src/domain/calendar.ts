@@ -31,6 +31,13 @@ export interface DroppedRound {
   detail: string;
 }
 
+/** One season's calendar: the rounds held and any original rounds dropped. */
+export interface SeasonCalendar {
+  season: number;
+  rounds: readonly CalendarRound[];
+  dropped: readonly DroppedRound[];
+}
+
 const DAY = 86_400_000;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -108,8 +115,25 @@ export function findFocusRound(
  * published before the weekend window closes).
  */
 export function lastFinishedRound(rounds: readonly CalendarRound[], focus: RoundFocus | null, countedRound: number): number {
-  const byCalendar = focus ? focus.round.round - 1 : rounds.length;
+  // A focus round in a later season means every round of `rounds` is over.
+  const byCalendar = focus && focus.round.season === rounds[0]?.season ? focus.round.round - 1 : rounds.length;
   return Math.min(rounds.length, Math.max(byCalendar, countedRound));
+}
+
+/** The focus round's season, or the last one once every round is over (countdown, markers, circuit card). */
+export function displaySeason(seasons: readonly SeasonCalendar[], focus: RoundFocus | null): SeasonCalendar | undefined {
+  return focus ? seasons.find((s) => s.season === focus.round.season) : seasons.at(-1);
+}
+
+/**
+ * The season whose standings and results are shown: the display season once
+ * its first round has finished, otherwise the season before it (e.g. the final
+ * 2026 standings until the 2027 opener is over).
+ */
+export function dataSeason(seasons: readonly SeasonCalendar[], focus: RoundFocus | null): SeasonCalendar | undefined {
+  const shown = displaySeason(seasons, focus);
+  if (!shown || focus?.round.round !== 1) return shown;
+  return seasons.filter((s) => s.season < shown.season).at(-1) ?? shown;
 }
 
 /** "27–29 Nov", "30 Oct – 1 Nov", "29 Dec – 2 Jan". */

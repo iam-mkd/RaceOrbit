@@ -7,7 +7,7 @@ import { NewsPanel } from './NewsPanel';
 import { ResultsPanel } from './ResultsPanel';
 import { StandingsPanel } from './StandingsPanel';
 import { SettingsPanel } from './SettingsPanel';
-import { F1_2026 } from '../data/calendar2026';
+import { F1_SEASONS } from '../data/calendars';
 import { featuredLocationFor, holdFeatured } from '../state/featuredSession';
 import { startCalendarClock, useCalendar } from '../state/calendarStore';
 import { startF1DataRefresh } from '../state/f1DataStore';
@@ -32,8 +32,11 @@ export function App() {
   const onReady = useCallback(() => setReady(true), []);
   const onError = useCallback((m: string) => setError(m), []);
 
-  useEffect(() => startCalendarClock(F1_2026), []);
-  useEffect(() => startF1DataRefresh(), []);
+  // Standings follow the season whose results are shown; it changes after the next season's opener.
+  const dataSeason = useCalendar((s) => s.rounds[0]?.season);
+
+  useEffect(() => startCalendarClock(F1_SEASONS), []);
+  useEffect(() => (dataSeason ? startF1DataRefresh(dataSeason) : undefined), [dataSeason]);
   useEffect(() => startNewsRefresh(), []);
 
   // Ctrl+Shift+P toggles the developer performance overlay; Ctrl+, the settings panel.

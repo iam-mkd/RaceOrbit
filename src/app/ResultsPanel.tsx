@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { lastFinishedRound } from '../domain/calendar';
 import { useCalendar } from '../state/calendarStore';
-import { useF1Data } from '../state/f1DataStore';
+import { resultKey, useF1Data } from '../state/f1DataStore';
 import { useLayout } from '../widgets/layoutStore';
 import { WidgetFrame } from '../widgets/WidgetFrame';
 import { DataFooter } from './DataFooter';
@@ -16,21 +16,24 @@ export function ResultsPanel() {
   const focus = useCalendar((s) => s.focus);
   const standings = useF1Data((s) => s.standings);
   const { compact, visible } = useLayout((s) => s.widgets.results);
-  const [picked, setPicked] = useState<number | null>(null);
+  // A pick holds only within its season; a new results season starts from its latest round.
+  const [picked, setPicked] = useState<{ season: number; round: number } | null>(null);
 
-  const latest = lastFinishedRound(rounds, focus, standings?.round ?? 0);
+  const season = rounds[0]?.season ?? 0;
+  const latest = lastFinishedRound(rounds, focus, standings?.season === season ? standings.round : 0);
   const past = rounds.filter((r) => r.round <= latest);
-  const round = picked ?? latest;
-  const result = useF1Data((s) => s.results[round]);
-  const status = useF1Data((s) => s.resultStatus[round]);
+  const round = picked?.season === season ? picked.round : latest;
+  const result = useF1Data((s) => s.results[resultKey(season, round)]);
+  const status = useF1Data((s) => s.resultStatus[resultKey(season, round)]);
+  const calendarRound = rounds.find((r) => r.round === round);
 
   // standings.fetchedAt re-runs this on each refresh; the store skips fresh data.
   useEffect(() => {
-    if (visible && round > 0) void useF1Data.getState().loadResults(round);
-  }, [visible, round, standings?.fetchedAt]);
+    if (visible && calendarRound) void useF1Data.getState().loadResults(calendarRound);
+  }, [visible, calendarRound, standings?.fetchedAt]);
 
   // Following the latest round again once it is picked, so new results appear.
-  const pick = (n: number) => setPicked(n === latest ? null : n);
+  const pick = (n: number) => setPicked(n === latest ? null : { season, round: n });
 
   return (
     <WidgetFrame id="results" title="Race results" meta="Top 10" anchorClassName="left-7 top-[4.5rem]" className="w-[300px] px-4 py-3">

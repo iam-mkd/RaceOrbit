@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { findFocusRound, formatRoundDates, lastFinishedRound, localMidnightUtc, roundWindow, type CalendarRound } from './calendar';
+import {
+  dataSeason,
+  displaySeason,
+  findFocusRound,
+  formatRoundDates,
+  lastFinishedRound,
+  localMidnightUtc,
+  roundWindow,
+  type CalendarRound,
+} from './calendar';
 
 const round = (n: number, circuitId: string, startDate: string, endDate: string): CalendarRound => ({
   id: `t-r${n}`,
@@ -48,6 +57,33 @@ describe('lastFinishedRound', () => {
   it('includes the focus round once the standings count it, never beyond the calendar', () => {
     expect(lastFinishedRound(rounds, focus, 2)).toBe(2);
     expect(lastFinishedRound(rounds, focus, 9)).toBe(3);
+  });
+
+  it('is the whole season when the focus round is in the next season', () => {
+    const next = { ...focus, round: { ...rounds[0]!, season: 2027, round: 1 } };
+    expect(lastFinishedRound(rounds, next, 0)).toBe(3);
+  });
+});
+
+describe('displaySeason / dataSeason', () => {
+  const s26 = { season: 2026, rounds: [round(23, 'x', '2026-12-04', '2026-12-06')], dropped: [] };
+  const r27 = (n: number) => ({ ...round(n, 'x', '2027-03-12', '2027-03-14'), season: 2027 });
+  const s27 = { season: 2027, rounds: [r27(1), r27(2)], dropped: [] };
+  const seasons = [s26, s27];
+  const at = (r: CalendarRound) => ({ round: r, live: false, startsAt: 0, endsAt: 1 });
+
+  it('shows the focus season, or the last one when all are over', () => {
+    expect(displaySeason(seasons, at(s26.rounds[0]!))).toBe(s26);
+    expect(displaySeason(seasons, at(r27(1)))).toBe(s27);
+    expect(displaySeason(seasons, null)).toBe(s27);
+    expect(displaySeason([], null)).toBeUndefined();
+  });
+
+  it("keeps the previous season's data until the next season's opener is over", () => {
+    expect(dataSeason(seasons, at(r27(1)))).toBe(s26);
+    expect(dataSeason(seasons, at(r27(2)))).toBe(s27);
+    expect(dataSeason(seasons, at(s26.rounds[0]!))).toBe(s26);
+    expect(dataSeason([s27], at(r27(1)))).toBe(s27);
   });
 });
 

@@ -46,6 +46,25 @@
   if https on www.autosport.com; empty feed = failure (cache kept); poll every 60 s behind the 10 min guard;
   Vite proxy serves text/plain + nosniff + CSP sandbox. Desktop app not rebuilt since (JS-only changes).
 
+## M10 — Windows live wallpaper beta via Lively (plan approved 2026-12-02)
+- Branch feat/m10-wallpaper off main (PR iam-mkd/RaceOrbit#1 merged 2026-12-01). Plan file:
+  ~/.claude/plans/nifty-floating-ocean-of-5118f1a9-d238-4d2a-975a-a6116af2bd71.md
+- Done when: tester signs in, sees RaceOrbit behind desktop icons without opening the app; Wi-Fi off still
+  shows last published results + standings.
+- Decisions: wallpaper = globe + countdown + last winner + top-3 drivers/constructors (no news, no full tables);
+  Lively web wallpaper before any native host; hand-entered cited 2027 calendar; Jolpica NC licence out of scope.
+- Steps: 0 Lively spike (file:// modules/textures, CORS, localStorage, pause signal) -> 1 season rollover
+  (calendars.ts, standingsSeason, results keyed season-round) -> 2 wallpaper.html entry -> 3 LivelyInfo.json
+  zip -> 4 laptop checklist + GPU visible/covered; low-power preset only if visible GPU > ~10%.
+- Step 0 blocked: Lively not installed on this machine (user to install from Microsoft Store/GitHub).
+- Step 1 done 2026-12-02 (uncommitted, awaiting approval): data/calendar2027.ts (24 rounds, formula1.com +
+  Wikipedia + Madring release; Las Vegas Thu–Sat), new circuits portimao + istanbul-park (OSM-checked),
+  data/calendars.ts F1_SEASONS; domain displaySeason/dataSeason (previous season's data until the next
+  opener ends); calendarStore {seasons, focus, season, rounds=data season}; f1DataStore keyed "season-round",
+  standings carry season, persist v2 migrates v1 as 2026. Markers/CircuitCard use the display season's
+  dropped list. Verified: 270 tests, tsc, lint, vite-preview (live cache saved as v2, "2026 · After R22").
+  Rollover covered by unit tests at fixed clocks only, not seen on screen.
+
 ## Open items (not scheduled)
 - Candidates: session times (needs licensed data), MotoGP calendar, 2027 calendar, sprint results.
 - Not run (needs a person or hardware): drag/zoom feel, resize flicker, mixed-DPI multi-monitor,
