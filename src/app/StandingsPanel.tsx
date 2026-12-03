@@ -21,7 +21,7 @@ export function StandingsPanel() {
     <WidgetFrame
       id="standings"
       title="Standings"
-      meta={standings ? `After R${standings.round}` : undefined}
+      meta={standings ? `${standings.season} · After R${standings.round}` : undefined}
       anchorClassName="right-7 top-[4.5rem]"
       className="w-[300px] px-4 py-3"
     >

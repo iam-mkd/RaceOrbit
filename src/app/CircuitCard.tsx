@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
-import { F1_2026, F1_2026_DROPPED } from '../data/calendar2026';
 import { findCircuit } from '../data/circuits';
 import { formatRoundDates } from '../domain/calendar';
+import { useCalendar } from '../state/calendarStore';
 import { CATEGORY_LABEL } from '../domain/circuit';
 import { useSelectedCircuit } from '../state/selectedCircuitStore';
 import { useLayout } from '../widgets/layoutStore';
@@ -12,6 +12,7 @@ export function CircuitCard() {
   const circuit = findCircuit(useSelectedCircuit((s) => s.selectedId));
   const select = useSelectedCircuit((s) => s.select);
   const compact = useLayout((s) => s.widgets.circuit.compact);
+  const season = useCalendar((s) => s.season);
 
   useEffect(() => {
     if (!circuit) return;
@@ -23,8 +24,8 @@ export function CircuitCard() {
   }, [circuit, select]);
 
   if (!circuit) return null;
-  const round = F1_2026.find((r) => r.circuitId === circuit.id);
-  const dropped = F1_2026_DROPPED.find((r) => r.circuitId === circuit.id);
+  const round = season?.rounds.find((r) => r.circuitId === circuit.id);
+  const dropped = season?.dropped.find((r) => r.circuitId === circuit.id);
 
   return (
     <WidgetFrame
@@ -41,7 +42,7 @@ export function CircuitCard() {
       </p>
       {round && (
         <p className="mt-2 text-[12.5px] text-ink">
-          F1 2026 · Round {round.round} · {round.name}
+          F1 {round.season} · Round {round.round} · {round.name}
           <span className="text-ink-muted"> · {formatRoundDates(round)}</span>
           {round.note && !compact && <span className="mt-0.5 block text-[11.5px] text-ink-faint">{round.note}</span>}
         </p>
@@ -51,7 +52,7 @@ export function CircuitCard() {
           <span className="mr-2 rounded-full border border-accent px-2 py-px text-[10.5px] font-semibold uppercase tracking-[0.12em] text-accent">
             {dropped.status === 'cancelled' ? 'Cancelled' : 'Relocated'}
           </span>
-          F1 2026 · {dropped.name}
+          F1 {season?.season} · {dropped.name}
           <span className="text-ink-muted"> · was {formatRoundDates(dropped)}</span>
           {!compact && <span className="mt-0.5 block text-[11.5px] text-ink-faint">{dropped.detail}</span>}
         </p>

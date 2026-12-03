@@ -36,6 +36,9 @@ const OSM_CROSS_CHECK: Record<string, { lat: number; lon: number; osm: string }>
   'yas-marina': { lat: 24.4722771, lon: 54.6058654, osm: 'relation/6941673' },
   sakhir: { lat: 26.0311459, lon: 50.5143663, osm: 'way/156351878' },
   jeddah: { lat: 21.6290462, lon: 39.1057679, osm: 'way/1359884760' },
+  // Added 2026-12-02 (Nominatim search results).
+  portimao: { lat: 37.2303635, lon: -8.6273516, osm: 'way/157850575' },
+  'istanbul-park': { lat: 40.9572051, lon: 29.4128205, osm: 'way/468573613' },
 };
 
 /**

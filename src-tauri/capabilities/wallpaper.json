@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "wallpaper",
+  "description": "Wallpaper window: core defaults (window state, events) only; no news fetch or link opening.",
+  "windows": ["wallpaper"],
+  "permissions": ["core:default"]
+}

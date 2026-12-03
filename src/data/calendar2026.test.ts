@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { F1_2026, F1_2026_DROPPED } from './calendar2026';
-import { CIRCUITS, findCircuit } from './circuits';
+import { findCircuit } from './circuits';
 
 describe('2026 Formula 1 calendar', () => {
   it('has 23 rounds numbered 1..23 in date order with unique ids', () => {
@@ -29,11 +29,6 @@ describe('2026 Formula 1 calendar', () => {
       expect(findCircuit(d.circuitId)).toBeDefined();
       expect(F1_2026.some((r) => r.circuitId === d.circuitId)).toBe(false);
     }
-  });
-
-  it('every circuit marked Formula 1 hosts a 2026 round or had one dropped', () => {
-    const hosts = new Set([...F1_2026, ...F1_2026_DROPPED].map((r) => r.circuitId));
-    for (const c of CIRCUITS.filter((x) => x.categories.includes('formula1'))) expect(hosts).toContain(c.id);
   });
 
   it('records the in-season changes', () => {

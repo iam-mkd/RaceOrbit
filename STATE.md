@@ -4,7 +4,7 @@
 - NASA textures (Blue Marble NG 2004; Black Marble 2016), public domain.
 - M1+M2 (2026-11-27: no continuous spin; globe glides to the featured event), M3, M4, M5 approved.
 - M6, M7 (half refresh: 72 fps, GPU 40% -> 20%), M8, M9 approved 2026-11-28. Details: ARCHITECTURE, VALIDATION.
-- M1–M9 complete; no M10 defined. Marker strobe approved 2026-11-30.
+- M1–M9 complete; M10 in progress. Marker strobe approved 2026-11-30.
 
 ## Decisions
 - Earth fixed in world space, camera orbits; real subsolar point, refreshed every 60 s. Custom shaders, no drei, 5 draw calls.
@@ -45,6 +45,52 @@
 - PR iam-mkd/RaceOrbit#1 (branch feat/live-news). CodeRabbit fixes (uncommitted): url required; links kept only
   if https on www.autosport.com; empty feed = failure (cache kept); poll every 60 s behind the 10 min guard;
   Vite proxy serves text/plain + nosniff + CSP sandbox. Desktop app not rebuilt since (JS-only changes).
+
+## M10 — RaceOrbit live wallpaper, own Windows host (revised plan approved 2026-12-02)
+- Goal: one click in our app ("Live wallpaper") puts the globe behind the desktop icons; no third-party tool.
+  Lively dropped 2026-12-02 (separate install, GPL). Plan file:
+  ~/.claude/plans/nifty-floating-ocean-of-5118f1a9-d238-4d2a-975a-a6116af2bd71.md. Branch feat/m10-wallpaper.
+- Done when: fresh NSIS install, one click -> globe behind icons; back after sign-in and sleep; Wi-Fi off shows
+  cached results + standings; rendering pauses when covered.
+- Decisions: wallpaper = globe + countdown + last winner/podium + top-3 drivers/constructors (no news/tables);
+  Windows 11, primary monitor only; hand-entered cited 2027 calendar; Jolpica NC licence out of scope.
+- Steps: 0 desktop-layer spike (Rust, classic WorkerW vs 24H2 Progman layout; this PC is build 26300)
+  -> 1 rollover -> 2 wallpaper.html view -> 3 Rust host (window, commands, config json, reattach, occlusion
+  events) -> 4 Settings toggle, tray, autostart --wallpaper, NSIS -> 5 laptop checks + GPU; low-power preset
+  only if visible GPU > ~10% or covered > ~2%.
+- Step 0 spike works 2026-12-02 (uncommitted): src-tauri/src/wallpaper/{mod,desktop}.rs, windows 0.62 crate,
+  `raceorbit.exe --wallpaper` (debug, vite :1420). Build 26300 took the Raised (24H2) path: child of Progman,
+  below SHELLDLL_DefView. Screenshot (subagent): globe fills 1920x1080 behind icons, taskbar fine, no frame.
+  User checked 2026-12-02: icon clicks, desktop right-click, Win+D, Explorer restart all fine. 150% DPI
+  not checked. Wallpaper Engine is installed on this PC: may conflict if running.
+- Step 2 done (session "m10-step-2-raceorbit-wal", uncommitted): wallpaper.html + src/wallpaper/*, vite
+  multi-page; 279 tests pass (3 reruns). Host now loads wallpaper.html.
+  Behind icons (subagent screenshot): 3 cards top-right, icons clear, no overlay/news/frame.
+- Step 3 done 2026-12-02 (steps 0+2+3 committed 3cc1f93, pushed to origin): async commands wallpaper_enable/disable (sync ones deadlock on
+  window build), wallpaper_status, wallpaper_desktop_visible; wallpaper.json {enabled} in app config dir,
+  read at startup; 1 s watcher thread: re-attach if parent gone / monitor resized, covered = foreground
+  maximised or full screen on primary -> 'wallpaper-visibility' event; useAppVisible honours it in the
+  wallpaper window; capabilities/wallpaper.json (core:default). Verified over WebView2 CDP (port 9222):
+  enable/disable + config, maximised main window -> covered, restored -> visible. clippy not installed
+  (cargo check only). GPU drop when covered not measured yet (step 5).
+- PR iam-mkd/RaceOrbit#2 (opened by user). CodeRabbit round 1 fixed in 4fbb5bf (pushed, 7 threads replied):
+  covered = any visible uncloaked window maximised/covering primary (not just focused); destroy window
+  on failed attach; watcher exits when its HWND is gone; bounds recorded after attach succeeds; initial
+  visibility reply ignored after an event; superseded season reply dropped; footer counts result failures;
+  shared cache: mergeF1Data on hydrate + rehydrate on 'storage' events (verified events cross webviews).
+  Live "visible" case untestable while Genshin Impact runs full screen (correctly reported as covered).
+- CodeRabbit round 2 fixed in 9ad1747 (pushed, 3 threads replied): watcher bound to a run number under a
+- Review round 3: failure kept for an unchanged reloaded cache (compare fetchedAt/season, not identity); sync reads, merges and writes in one synchronous step.
+  Mutex (HWND reuse safe), retries until attach fully succeeds; enable/disable main-window only, serialised,
+  enable saves->opens (reverts), disable closes->saves; cache merge clears stale failure flags and
+  syncF1DataFromStorage saves the union back (no rewrite when identical). Verified live over CDP.
+- Step 1 done 2026-12-02, approved, committed 702683c (pushed): data/calendar2027.ts (24 rounds, formula1.com +
+  Wikipedia + Madring release; Las Vegas Thu–Sat), new circuits portimao + istanbul-park (OSM-checked),
+  data/calendars.ts F1_SEASONS; domain displaySeason/dataSeason (previous season's data until the next
+  opener ends); calendarStore {seasons, focus, season, rounds=data season}; f1DataStore keyed "season-round",
+  standings carry season, persist v2 migrates v1 as 2026. Markers/CircuitCard use the display season's
+  dropped list. Verified: 270 tests, tsc, lint, vite-preview (live cache saved as v2, "2026 · After R22").
+  Rollover covered by unit tests at fixed clocks only, not seen on screen.
 
 ## Open items (not scheduled)
 - Candidates: session times (needs licensed data), MotoGP calendar, 2027 calendar, sprint results.

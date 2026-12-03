@@ -14,6 +14,7 @@ import type { Circuit } from '../domain/circuit';
  * Categories: rounds on the 2026 calendars, from
  *   https://en.wikipedia.org/wiki/2026_Formula_One_World_Championship
  *   https://en.wikipedia.org/wiki/2026_MotoGP_World_Championship
+ * and, for Formula 1, the 2027 calendar (data/calendar2027.ts).
  */
 export const CIRCUITS: readonly Circuit[] = [
   // Added 2026-11-28: original 2026 venues that did not hold their round (F1_2026_DROPPED).
@@ -330,6 +331,31 @@ export const CIRCUITS: readonly Circuit[] = [
     lon: 54.6031,
     categories: ['formula1'],
     source: 'https://en.wikipedia.org/wiki/Yas_Marina_Circuit',
+  },
+  // Added 2026-12-02 for the 2027 Formula 1 calendar (data/calendar2027.ts).
+  {
+    id: 'portimao',
+    name: 'Algarve International Circuit',
+    locality: 'Portimão, Algarve',
+    country: 'Portugal',
+    countryCode: 'PT',
+    timeZone: 'Europe/Lisbon',
+    lat: 37.23194,
+    lon: -8.63194,
+    categories: ['formula1'],
+    source: 'https://en.wikipedia.org/wiki/Algarve_International_Circuit',
+  },
+  {
+    id: 'istanbul-park',
+    name: 'Istanbul Park',
+    locality: 'Tuzla, Istanbul',
+    country: 'Turkey',
+    countryCode: 'TR',
+    timeZone: 'Europe/Istanbul',
+    lat: 40.95167,
+    lon: 29.405,
+    categories: ['formula1'],
+    source: 'https://en.wikipedia.org/wiki/Istanbul_Park',
   },
 ];
 

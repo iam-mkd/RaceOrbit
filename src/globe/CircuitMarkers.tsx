@@ -1,7 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { BufferAttribute, BufferGeometry, ShaderMaterial, Vector3 } from 'three';
-import { F1_2026_DROPPED } from '../data/calendar2026';
 import { CIRCUITS } from '../data/circuits';
 import { latLonToVector3 } from '../geo/coords';
 import { useCalendar } from '../state/calendarStore';
@@ -29,6 +28,7 @@ export function CircuitMarkers() {
   const selectedId = useSelectedCircuit((s) => s.selectedId);
   const focusCircuitId = useCalendar((s) => s.focus?.round.circuitId);
   const focusLive = useCalendar((s) => s.focus?.live ?? false);
+  const droppedRounds = useCalendar((s) => s.season?.dropped);
   const pulse = useSettings((s) => s.animationEnabled && !s.reducedMotion);
 
   const points = useMemo(() => CIRCUITS.map((c) => latLonToVector3(c.lat, c.lon)), []);
@@ -40,14 +40,14 @@ export function CircuitMarkers() {
     points.forEach((p, i) => {
       pos.set([p.x, p.y, p.z], i * 3);
       index[i] = i;
-      dropped[i] = F1_2026_DROPPED.some((d) => d.circuitId === CIRCUITS[i]!.id) ? 1 : 0;
+      dropped[i] = droppedRounds?.some((d) => d.circuitId === CIRCUITS[i]!.id) ? 1 : 0;
     });
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(pos, 3));
     g.setAttribute('aIndex', new BufferAttribute(index, 1));
     g.setAttribute('aDropped', new BufferAttribute(dropped, 1));
     return g;
-  }, [points]);
+  }, [points, droppedRounds]);
 
   const material = useMemo(
     () =>

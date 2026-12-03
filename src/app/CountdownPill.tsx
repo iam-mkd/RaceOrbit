@@ -15,7 +15,7 @@ import { formatCountdown } from './countdown';
  */
 export function CountdownPill() {
   const focus = useCalendar((s) => s.focus);
-  const season = useCalendar((s) => s.rounds[0]?.season);
+  const season = useCalendar((s) => s.season?.season);
   const compact = useLayout((s) => s.widgets.countdown.compact);
   const timeRef = useRef<HTMLSpanElement>(null);
 
