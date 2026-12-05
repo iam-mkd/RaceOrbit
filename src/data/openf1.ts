@@ -8,7 +8,7 @@ import type { ClassifiedRow, FinishStatus, Neutralised, RaceFixture } from '../d
 
 export const OPENF1_BASE = 'https://api.openf1.org/v1';
 
-export type OpenF1ErrorKind = 'busy' | 'unavailable' | 'failed';
+export type OpenF1ErrorKind = 'busy' | 'unreachable' | 'unavailable' | 'failed';
 
 export class OpenF1Error extends Error {
   readonly kind: OpenF1ErrorKind;
@@ -39,7 +39,15 @@ export function openF1Getter(fetchFn: FetchLike, base: string = OPENF1_BASE, pau
       const gap = last + pauseMs - Date.now();
       if (gap > 0) await wait(gap);
       last = Date.now();
-      const res = await fetchFn(`${base}/${path}`);
+      let res: Awaited<ReturnType<FetchLike>>;
+      try {
+        res = await fetchFn(`${base}/${path}`);
+      } catch (e) {
+        if (e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError')) throw new OpenF1Error('failed', 'OpenF1 took too long to answer. Try again.');
+        // OpenF1's live-session 401 carries no CORS header, so a browser sees it only as a failed
+        // request, the same as being offline: name both causes.
+        throw new OpenF1Error('unreachable', 'OpenF1 could not be reached. It refuses requests while a live F1 session is running (on race weekends); otherwise check the internet connection.');
+      }
       if (res.status === 429) {
         if (attempt === BACKOFF_S.length) break;
         const after = Number(res.headers?.get('retry-after'));

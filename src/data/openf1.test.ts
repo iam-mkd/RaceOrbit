@@ -130,6 +130,11 @@ describe('openF1Getter', () => {
     await expect(openF1Getter(reply(401), 'x', 0)('laps')).rejects.toMatchObject({ kind: 'busy' });
   });
 
+  it('names the live-session lock when a request cannot be read at all', async () => {
+    const blocked = async () => Promise.reject(new TypeError('Failed to fetch'));
+    await expect(openF1Getter(blocked, 'x', 0)('laps')).rejects.toMatchObject({ kind: 'unreachable', message: expect.stringContaining('live F1 session') });
+  });
+
   it('retries after a rate limit, then gives up', async () => {
     let calls = 0;
     const flaky = async () => ({ status: ++calls < 3 ? 429 : 200, ok: calls >= 3, json: async () => [1], headers: { get: () => '1' } });
