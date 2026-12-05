@@ -5,6 +5,7 @@
 // Find it with https://api.openf1.org/v1/sessions?year=2026&session_name=Race
 // Writes src/data/races/<year>-<round>-race.json. Check the output against the official classification.
 import { writeFileSync, mkdirSync } from 'node:fs';
+import { deletedLapsFrom, neutralisedPeriods } from './race-control.mjs';
 
 const [sessionKey, round] = process.argv.slice(2);
 if (!/^\d+$/.test(sessionKey ?? '') || !/^\d+$/.test(round ?? '')) {
@@ -47,19 +48,7 @@ const stints = await get(`stints?session_key=${key}`); await pause();
 const pits = await get(`pit?session_key=${key}`); await pause();
 const control = await get(`race_control?session_key=${key}`);
 
-// Race control deletes (and occasionally reinstates) lap times, e.g.
-// "CAR 6 (HAD) TIME 1:28.157 DELETED - TRACK LIMITS AT TURN 10 LAP 19 19:32:00".
-const deletedLaps = new Map();
-// Apply in time order: the API does not promise a chronological array.
-for (const m of [...control].sort((x, y) => Date.parse(x.date) - Date.parse(y.date))) {
-  const hit = m.message.match(/^CAR (\d+) \(\w+\) (?:TIME \S+ |LAP )(DELETED|REINSTATED)\b.* LAP (\d+)\b/);
-  if (!hit) continue;
-  const [, car, action, lap] = hit;
-  const set = deletedLaps.get(Number(car)) ?? new Set();
-  if (action === 'DELETED') set.add(Number(lap));
-  else set.delete(Number(lap));
-  deletedLaps.set(Number(car), set);
-}
+const deletedLaps = deletedLapsFrom(control);
 
 const totalLaps = Math.max(...results.map((r) => r.number_of_laps ?? 0));
 const lapTable = {};
@@ -77,19 +66,7 @@ for (const d of drivers) {
   lapTable[d.driver_number] = { times, pitOut, deleted };
 }
 
-// Neutralised periods from race control: VSC / safety car deployed .. ending / in this lap.
-const neutralised = [];
-let open = null;
-for (const m of control.filter((c) => c.category === 'SafetyCar')) {
-  const msg = m.message.toUpperCase();
-  const kind = msg.includes('VIRTUAL') || msg.startsWith('VSC') ? 'VSC' : 'SC';
-  if (msg.includes('DEPLOYED')) open = { kind, startLap: m.lap_number };
-  else if (open && (msg.includes('ENDING') || msg.includes('IN THIS LAP'))) {
-    neutralised.push({ ...open, endLap: m.lap_number });
-    open = null;
-  }
-}
-if (open) neutralised.push({ ...open, endLap: totalLaps });
+const neutralised = neutralisedPeriods(control, totalLaps);
 
 const status = (r) => (r.dsq ? 'dsq' : r.dns ? 'dns' : r.dnf ? 'dnf' : 'finished');
 const fixture = {

@@ -61,18 +61,20 @@ export function Strategy({ race }: { race: RaceFixture }) {
                       {result.status.toUpperCase()}
                     </span>
                   )}
-                  {stopsOf(race, num).map((stop) => {
-                    const on = selected?.number === num && selected.lap === stop.lap;
+                  {stopsOf(race, num).map((stop, i, stops) => {
+                    // Records are compared by identity: one lap can carry two (e.g. a penalty and a stop).
+                    const on = selected === stop;
+                    const sameLapBefore = stops.slice(0, i).filter((s) => s.lap === stop.lap).length;
                     return (
                       <button
-                        key={stop.lap}
+                        key={i}
                         type="button"
                         aria-pressed={on}
                         aria-label={`${d?.name ?? num} pit stop on lap ${stop.lap}`}
                         title={`Lap ${stop.lap}`}
                         onClick={() => setSelected(stop)}
                         className="absolute top-0 h-[26px] w-[23px] -translate-x-1/2 rounded-[5px] border border-ink-muted bg-[#141924] p-0 font-mono text-[11px] font-bold text-white hover:bg-[#303d51] aria-pressed:z-[1] aria-pressed:outline-2 aria-pressed:outline-select"
-                        style={{ left: pct(stop.lap) }}
+                        style={{ left: sameLapBefore ? `calc(${pct(stop.lap)} + ${sameLapBefore * 25}px)` : pct(stop.lap) }}
                       >
                         {stop.lap}
                       </button>

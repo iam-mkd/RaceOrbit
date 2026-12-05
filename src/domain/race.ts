@@ -46,7 +46,7 @@ export interface PitStop {
 }
 
 export interface Neutralised {
-  kind: 'SC' | 'VSC';
+  kind: 'SC' | 'VSC' | 'RED';
   startLap: number;
   endLap: number;
 }
@@ -285,7 +285,7 @@ export function raceTimeline(race: RaceFixture): TimelineEvent[] {
   const firstStop = [...race.pits].sort((a, b) => a.lap - b.lap)[0];
   if (firstStop) events.push({ lap: firstStop.lap, text: `First pit stop: ${name(firstStop.number)}`, view: 'strategy' });
   for (const n of race.neutralised) {
-    const label = n.kind === 'VSC' ? 'Virtual safety car' : 'Safety car';
+    const label = n.kind === 'VSC' ? 'Virtual safety car' : n.kind === 'RED' ? 'Red flag' : 'Safety car';
     events.push({ lap: n.startLap, text: n.endLap > n.startLap ? `${label}, laps ${n.startLap}–${n.endLap}` : `${label}, lap ${n.startLap}` });
   }
   for (const row of race.classification) {
