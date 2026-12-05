@@ -17,18 +17,19 @@ describe('neutralisedPeriods', () => {
     ]);
   });
 
-  it('records a red flag until the track goes green, then a safety-car restart', () => {
+  it('keeps a red flag open until the track goes green, then a safety-car restart', () => {
     const control = [
       msg(30, 'SafetyCar', 'SAFETY CAR DEPLOYED'),
       msg(31, 'Flag', 'RED FLAG', { flag: 'RED', scope: 'Track' }),
       msg(31, 'Flag', 'YELLOW IN TRACK SECTOR 4', { flag: 'YELLOW', scope: 'Sector' }),
       msg(31, 'SafetyCar', 'SAFETY CAR DEPLOYED'),
-      msg(33, 'SafetyCar', 'SAFETY CAR IN THIS LAP'),
+      msg(32, 'Flag', 'GREEN LIGHT - PIT EXIT OPEN', { flag: 'GREEN', scope: 'Track' }),
+      msg(34, 'SafetyCar', 'SAFETY CAR IN THIS LAP'),
     ];
     expect(neutralisedPeriods(control, 57)).toEqual([
       { kind: 'SC', startLap: 30, endLap: 31 },
-      { kind: 'RED', startLap: 31, endLap: 31 },
-      { kind: 'SC', startLap: 31, endLap: 33 },
+      { kind: 'RED', startLap: 31, endLap: 32 },
+      { kind: 'SC', startLap: 32, endLap: 34 },
     ]);
   });
 

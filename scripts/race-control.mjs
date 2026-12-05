@@ -22,13 +22,16 @@ export function deletedLapsFrom(control) {
 }
 
 /**
- * Neutralised periods: VSC / safety car from DEPLOYED to ENDING / IN THIS LAP, red flag until
- * the next track green. A new period (a VSC that becomes a safety car, a red flag under the
- * safety car, a safety-car restart after a red flag) closes the open one on its lap.
+ * Neutralised periods: VSC / safety car from DEPLOYED to ENDING / IN THIS LAP; red flag until
+ * the next track green. A VSC that becomes a safety car, or a red flag under a safety car,
+ * closes the open period on its lap. A safety car deployed during a red flag (a safety-car
+ * restart) does not end the red period: it starts when the track goes green.
  */
 export function neutralisedPeriods(control, totalLaps) {
   const periods = [];
   let open = null;
+  /** Safety car announced while the race is red-flagged; it takes over at the green. */
+  let restartBehind = null;
   const close = (lap) => {
     if (open) periods.push({ ...open, endLap: Math.max(open.startLap, lap) });
     open = null;
@@ -38,14 +41,23 @@ export function neutralisedPeriods(control, totalLaps) {
     if (m.category === 'SafetyCar') {
       const kind = msg.includes('VIRTUAL') || msg.startsWith('VSC') ? 'VSC' : 'SC';
       if (msg.includes('DEPLOYED')) {
-        close(m.lap_number);
-        open = { kind, startLap: m.lap_number };
-      } else if (open && open.kind !== 'RED' && (msg.includes('ENDING') || msg.includes('IN THIS LAP'))) close(m.lap_number);
+        if (open?.kind === 'RED') restartBehind = kind;
+        else {
+          close(m.lap_number);
+          open = { kind, startLap: m.lap_number };
+        }
+      } else if (msg.includes('ENDING') || msg.includes('IN THIS LAP')) {
+        if (open?.kind === 'RED') restartBehind = null;
+        else close(m.lap_number);
+      }
     } else if (m.category === 'Flag' && m.flag === 'RED') {
       close(m.lap_number);
+      restartBehind = null;
       open = { kind: 'RED', startLap: m.lap_number };
     } else if (open?.kind === 'RED' && m.category === 'Flag' && m.flag === 'GREEN' && m.scope === 'Track') {
       close(m.lap_number);
+      if (restartBehind) open = { kind: restartBehind, startLap: m.lap_number };
+      restartBehind = null;
     }
   }
   close(totalLaps);
