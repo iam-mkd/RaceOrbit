@@ -148,6 +148,9 @@
   "Failed to fetch"); Vite /openf1 proxy and http scope removed. Release app (NSIS 4.55 MB) checked over CDP :9222:
   US GP (not bundled) downloaded 50 s, replay 141 s, lap 41 tower + telemetry OK, radio clip played (media-src OK).
 - .impeccable/config.json (design-hook ignore for RaceExplorer tab underline) left uncommitted.
+- 2026-12-05 19:00 IST: OpenF1 locked again (Abu Dhabi quali); its 401 has no CORS header -> webview sees
+  "Failed to fetch". Now kind 'unreachable' naming the live-session lock (70cf130, pushed). Release exe NOT rebuilt
+  with this message yet (build interrupted by user). User re-tests after ~20:30 IST; no PR opened (user won't merge).
 - Possible follow-ups: faster first download; skipping a red-flag stoppage during playback (30+ min idle).
 
 ## Open items (not scheduled)
