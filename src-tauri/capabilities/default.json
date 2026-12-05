@@ -1,13 +1,13 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Main window capability: core defaults, news feed and OpenF1 race data fetch, opening news links.",
+  "description": "Main window capability: core defaults, news feed fetch, opening news links.",
   "windows": ["main"],
   "permissions": [
     "core:default",
     {
       "identifier": "http:default",
-      "allow": [{ "url": "https://www.autosport.com/*" }, { "url": "https://api.openf1.org/*" }]
+      "allow": [{ "url": "https://www.autosport.com/*" }]
     },
     {
       "identifier": "opener:allow-open-url",

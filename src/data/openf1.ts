@@ -7,8 +7,6 @@
 import type { ClassifiedRow, FinishStatus, Neutralised, RaceFixture } from '../domain/race';
 
 export const OPENF1_BASE = 'https://api.openf1.org/v1';
-/** Browser builds (dev, preview) go through this Vite proxy; keep in step with vite.config.ts. */
-export const OPENF1_PROXY_PATH = '/openf1';
 
 export type OpenF1ErrorKind = 'busy' | 'unavailable' | 'failed';
 

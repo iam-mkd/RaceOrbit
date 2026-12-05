@@ -143,7 +143,11 @@
 - Real Qatar replay in browser: first download 235 s (26 requests, ~8 s each server-side), 3.7 MB in IndexedDB +
   ~226 KB per car's telemetry; outline = ANT lap 37 (322 pts, closes within 0.1%), all 22 cars within 1.1% of it;
   subagent screenshot: Lusail-like closed circuit, dots on line. Header name wraps; tower drops team text (tooltip).
-- 333 tests pass, tsc + lint clean. NOT done: release build (CSP media-src + OpenF1 http scope need it), commit.
+- Committed 371a635 (feature) + fix commit. OpenF1 is fetched directly by the webview everywhere (it sends ACAO *
+  and gzip; CSP connect-src api.openf1.org); NOT the Tauri http plugin (IPC chunked bodies took >60 s per car ->
+  "Failed to fetch"); Vite /openf1 proxy and http scope removed. Release app (NSIS 4.55 MB) checked over CDP :9222:
+  US GP (not bundled) downloaded 50 s, replay 141 s, lap 41 tower + telemetry OK, radio clip played (media-src OK).
+- .impeccable/config.json (design-hook ignore for RaceExplorer tab underline) left uncommitted.
 - Possible follow-ups: faster first download; skipping a red-flag stoppage during playback (30+ min idle).
 
 ## Open items (not scheduled)
