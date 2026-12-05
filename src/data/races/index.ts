@@ -24,5 +24,7 @@ export function availableRaces(): { season: number; round: number }[] {
 export async function loadRace(season: number, round: number): Promise<RaceFixture> {
   const load = files[keyOf(season, round)];
   if (!load) throw new Error('No data for this race');
-  return parseRaceFixture((await load()).default);
+  const race = parseRaceFixture((await load()).default);
+  if (race.season !== season || race.round !== round) throw new Error('Race data is filed under the wrong round');
+  return race;
 }
