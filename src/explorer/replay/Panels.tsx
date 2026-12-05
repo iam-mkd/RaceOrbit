@@ -3,7 +3,7 @@ import { driverMap, formatLapTime, lineCrossing, type RaceFixture } from '../../
 import { battlesAt, raceStateAt, weatherAt, type CarState, type ReplayData } from '../../domain/replay';
 import { useReplayClock } from '../../state/replayStore';
 import { tyre } from '../Strategy';
-import { Panel, useReplayTime } from './Replay';
+import { Panel, useReplayTime } from './ui';
 
 function useFieldState(race: RaceFixture, data: ReplayData): CarState[] {
   const time = useReplayTime();
@@ -190,11 +190,15 @@ export function Sectors({ race }: { race: RaceFixture }) {
   const focus = useReplayClock((s) => s.focus);
   const rows = useMemo(() => {
     if (focus == null) return [];
-    // Laps completed by `time`, per driver.
+    // Laps completed by `time`, per driver: the last lap whose end is known and passed. A lap with
+    // no known end counts once a later one is done, so one gap in the timing does not stop the count.
     const done = (n: number) => {
       const own = race.laps[n];
       let k = 0;
-      while (own && k < own.times.length && (lineCrossing(race, n, k + 1) ?? Infinity) <= time) k++;
+      for (let lap = 1; own && lap <= own.times.length; lap++) {
+        const end = lineCrossing(race, n, lap);
+        if (end != null && end <= time) k = lap;
+      }
       return k;
     };
     const sessionBest: number[] = [Infinity, Infinity, Infinity, Infinity];

@@ -94,4 +94,15 @@ describe('replay state', () => {
     expect(weatherAt(data.weather, 200)?.rainfall).toBe(true);
     expect(weatherAt(data.weather, 0)?.track).toBe(35);
   });
+
+  it('marks a car out on lap 1 once the leader completes that lap, and a non-starter at once', () => {
+    const out = (status: 'dnf' | 'dns') => ({
+      ...race,
+      classification: [race.classification[0]!, { ...race.classification[1]!, status, laps: 0, duration: null, gap: null, position: null }],
+    });
+    const car2 = (r: RaceFixture, t: number) => raceStateAt(r, data, t).find((c) => c.number === 2)!.retired;
+    expect(car2(out('dnf'), 150)).toBe(false);
+    expect(car2(out('dnf'), 285)).toBe(true);
+    expect(car2(out('dns'), 101)).toBe(true);
+  });
 });

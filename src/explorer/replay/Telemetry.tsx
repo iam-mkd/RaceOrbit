@@ -2,7 +2,10 @@ import { useEffect, useRef } from 'react';
 import { COMPOUND_LABEL, type RaceFixture } from '../../domain/race';
 import { lapAt, MAX_SAMPLE_GAP_S, telemetryAt, tyreAt, type CarTrace } from '../../domain/replay';
 import { carKey, useReplayClock, useReplayData } from '../../state/replayStore';
-import { Panel, useReplayTime } from './Replay';
+import { Panel, useReplayTime } from './ui';
+
+/** Wait after the followed driver changes before downloading its telemetry. */
+const FOCUS_SETTLE_MS = 600;
 
 /** Seconds of telemetry shown in the strips, up to the replay time. */
 const WINDOW_S = 30;
@@ -24,8 +27,12 @@ export function Telemetry({ race }: { race: RaceFixture }) {
   const loadCar = useReplayData((s) => s.loadCar);
   const time = useReplayTime(200);
 
+  // Downloads once the followed driver settles, so stepping through the field with [ ] does not
+  // fetch every car passed on the way. A failure waits for "Try again".
   useEffect(() => {
-    if (focus != null && !car && status === undefined) void loadCar(race, focus);
+    if (focus == null || car || status !== undefined) return;
+    const timer = setTimeout(() => void loadCar(race, focus), FOCUS_SETTLE_MS);
+    return () => clearTimeout(timer);
   }, [focus, car, status, loadCar, race]);
 
   const now = telemetryAt(car, time);
@@ -50,11 +57,22 @@ export function Telemetry({ race }: { race: RaceFixture }) {
       {car ? (
         <Strips car={car} />
       ) : (
-        <p role="status" className="text-[13px] text-ink-muted">
-          {status === undefined || status === 'loading'
-            ? 'Downloading this car’s telemetry…'
-            : `Telemetry could not be downloaded.${error ? ` (${error})` : ''}`}
-        </p>
+        <div role="status" className="grid justify-items-start gap-2 text-[13px] text-ink-muted">
+          {status === undefined || status === 'loading' ? (
+            <p>Downloading this car’s telemetry…</p>
+          ) : (
+            <>
+              <p>Telemetry could not be downloaded.{error ? ` (${error})` : ''}</p>
+              <button
+                type="button"
+                onClick={() => focus != null && void loadCar(race, focus)}
+                className="rounded-md border border-line px-2.5 py-1 text-[12px] text-ink hover:bg-surface-raised"
+              >
+                Try again
+              </button>
+            </>
+          )}
+        </div>
       )}
     </Panel>
   );

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { driverMap, fastestLapOf, lineCrossing, type RaceFixture } from '../../domain/race';
 import { locationAt, type LocationTrace, type ReplayData } from '../../domain/replay';
 import { useReplayClock } from '../../state/replayStore';
-import { Panel } from './Replay';
+import { Panel } from './ui';
 
 /** Circuit outline: one clean lap of a car's position trace (the winner's fastest, else any timed lap). */
 export function circuitOutline(race: RaceFixture, data: ReplayData): { x: number; y: number }[] {

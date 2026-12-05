@@ -32,13 +32,14 @@ const BACKOFF_S = [5, 10, 20, 40, 60];
  * requests for any session: that is reported as 'busy' so the caller can say why and keep its copy.
  */
 export function openF1Getter(fetchFn: FetchLike, base: string = OPENF1_BASE, pauseMs = 400, backoffScale = 1): OpenF1Get {
-  let last = 0;
+  /** Earliest start of the next request; reserved synchronously, so concurrent calls are spaced too. */
+  let next = 0;
   return async (path) => {
     for (let attempt = 0; attempt <= BACKOFF_S.length; attempt++) {
       // The free tier allows a few requests a second: space them out.
-      const gap = last + pauseMs - Date.now();
-      if (gap > 0) await wait(gap);
-      last = Date.now();
+      const start = Math.max(Date.now(), next);
+      next = start + pauseMs;
+      if (start > Date.now()) await wait(start - Date.now());
       let res: Awaited<ReturnType<FetchLike>>;
       try {
         res = await fetchFn(`${base}/${path}`);

@@ -68,7 +68,7 @@ export function packPositions(rows: { t: number; row: Row }[]): PositionTrace {
 }
 
 /** Query part limiting a request to the replay's time range. */
-function window(race: RaceFixture): string {
+function replayDateFilter(race: RaceFixture): string {
   const base = Date.parse(race.startsAt);
   const { start, end } = replayRange(race);
   const iso = (s: number) => encodeURIComponent(new Date(base + s * 1000).toISOString());
@@ -79,7 +79,7 @@ function window(race: RaceFixture): string {
 export async function downloadReplay(get: OpenF1Get, race: RaceFixture, onProgress?: (done: number, total: number) => void): Promise<ReplayData> {
   const key = race.providerSessionKey;
   const base = Date.parse(race.startsAt);
-  const range = window(race);
+  const range = replayDateFilter(race);
   const total = race.drivers.length + 4;
   let done = 0;
   const step = <T>(v: T) => {
@@ -114,5 +114,5 @@ export async function downloadReplay(get: OpenF1Get, race: RaceFixture, onProgre
 
 /** One car's telemetry over the replay range. */
 export async function downloadCarData(get: OpenF1Get, race: RaceFixture, driver: number): Promise<CarTrace> {
-  return packCarData(await get(`car_data?session_key=${race.providerSessionKey}&driver_number=${driver}${window(race)}`), Date.parse(race.startsAt));
+  return packCarData(await get(`car_data?session_key=${race.providerSessionKey}&driver_number=${driver}${replayDateFilter(race)}`), Date.parse(race.startsAt));
 }

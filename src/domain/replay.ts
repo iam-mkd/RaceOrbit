@@ -193,6 +193,7 @@ export interface CarState {
 
 /** Every car at `time`, in running order (cars without a position last, by number). */
 export function raceStateAt(race: RaceFixture, data: ReplayData, time: number): CarState[] {
+  const leaderLap = leaderLapAt(race, time);
   return race.drivers
     .map((d): CarState => {
       const pos = data.positions[d.number];
@@ -202,8 +203,13 @@ export function raceStateAt(race: RaceFixture, data: ReplayData, time: number): 
       const num = (v: number | undefined) => (v == null || Number.isNaN(v) ? null : v);
       const lap = lapAt(race, d.number, time);
       const result = race.classification.find((r) => r.number === d.number);
-      const lastCrossing = result ? lineCrossing(race, d.number, Math.max(1, result.laps)) : null;
-      const retired = !!result && result.status !== 'finished' && lastCrossing != null && time > lastCrossing + 120;
+      // Out: a non-starter from the start; a retirement two minutes after its last full lap ended,
+      // or (end unknown, e.g. out on lap 1) once the leader has completed the lap after it.
+      const lastCrossing = result && result.laps > 0 ? lineCrossing(race, d.number, result.laps) : null;
+      const retired =
+        !!result &&
+        result.status !== 'finished' &&
+        (result.status === 'dns' || (lastCrossing != null ? time > lastCrossing + 120 : leaderLap > result.laps + 1));
       // The timing line sits about midway along the pit lane: a car is in it for about half its
       // pit-lane time either side of crossing the line at the end of the stop's lap.
       const inPit = race.pits.some((p) => {

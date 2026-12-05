@@ -30,8 +30,11 @@ export interface ReplaySource {
 }
 
 /** Factory so tests can inject the cache and the downloads. */
-export function createReplayStore(cache: ReplayCache, source: ReplaySource, get = appOpenF1Get) {
+export function createReplayStore(cache: ReplayCache, source: ReplaySource, makeGet = appOpenF1Get) {
   const inFlight = new Set<string>();
+  // One getter for every download of this store, so their requests share one pace.
+  let shared: ReturnType<typeof makeGet> | undefined;
+  const get = () => (shared ??= makeGet());
   return create<ReplayDataState>()((set, getState) => {
     const mark = (key: string, status: ReplayStatus | undefined, error?: string) =>
       set((s) => ({ status: { ...s.status, [key]: status }, errors: { ...s.errors, [key]: error } }));
