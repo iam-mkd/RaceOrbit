@@ -32,6 +32,7 @@ const [race] = await get(`sessions?session_key=${sessionKey}`);
 if (!race || race.session_name !== 'Race') throw new Error(`Session ${sessionKey} is not a race session`);
 const key = race.session_key;
 const year = race.year;
+if (!Number.isInteger(year) || year < 1950 || year > 2100) throw new Error(`Unexpected season ${year}`);
 await pause();
 // Qualifying from the same meeting (event), never matched by country.
 const qualis = await get(`sessions?meeting_key=${race.meeting_key}&session_name=Qualifying`);

@@ -39,6 +39,19 @@ describe('neutralisedPeriods', () => {
     expect(neutralisedPeriods([green, red], 57)).toEqual([{ kind: 'RED', startLap: 12, endLap: 13 }]);
   });
 
+  it('uses the last known lap when a message has no lap number', () => {
+    const control = [
+      msg(31, 'Flag', 'RED FLAG', { flag: 'RED', scope: 'Track' }),
+      msg(31, 'SafetyCar', 'SAFETY CAR DEPLOYED'),
+      msg(null, 'Flag', 'GREEN LIGHT - PIT EXIT OPEN', { flag: 'GREEN', scope: 'Track' }),
+      msg(34, 'SafetyCar', 'SAFETY CAR IN THIS LAP'),
+    ];
+    expect(neutralisedPeriods(control, 57)).toEqual([
+      { kind: 'RED', startLap: 31, endLap: 31 },
+      { kind: 'SC', startLap: 31, endLap: 34 },
+    ]);
+  });
+
   it('closes a period still open at the flag', () => {
     expect(neutralisedPeriods([msg(55, 'SafetyCar', 'SAFETY CAR DEPLOYED')], 57)).toEqual([{ kind: 'SC', startLap: 55, endLap: 57 }]);
   });

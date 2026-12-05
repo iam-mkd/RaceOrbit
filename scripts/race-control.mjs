@@ -36,7 +36,11 @@ export function neutralisedPeriods(control, totalLaps) {
     if (open) periods.push({ ...open, endLap: Math.max(open.startLap, lap) });
     open = null;
   };
-  for (const m of inTimeOrder(control)) {
+  // Some messages carry no lap number: use the last lap seen, so every boundary is numeric.
+  let lastLap = 1;
+  for (const raw of inTimeOrder(control)) {
+    lastLap = Number.isInteger(raw.lap_number) ? raw.lap_number : lastLap;
+    const m = { ...raw, lap_number: lastLap };
     const msg = m.message.toUpperCase();
     if (m.category === 'SafetyCar') {
       const kind = msg.includes('VIRTUAL') || msg.startsWith('VSC') ? 'VSC' : 'SC';
