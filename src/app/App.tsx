@@ -13,6 +13,9 @@ import { startCalendarClock, useCalendar } from '../state/calendarStore';
 import { startF1DataRefresh } from '../state/f1DataStore';
 import { startNewsRefresh } from '../state/newsStore';
 import { useSettings } from '../state/settingsStore';
+import { useSuite } from '../state/suiteStore';
+import { RaceExplorer } from '../explorer/RaceExplorer';
+import { WallpaperControl } from './WallpaperControl';
 
 export function App() {
   const [ready, setReady] = useState(false);
@@ -54,50 +57,90 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [setSetting]);
 
-  return (
-    <main className="relative h-full w-full bg-void">
-      <div
-        className={`absolute inset-0 transition-opacity duration-[1200ms] ease-out-quint ${ready ? 'opacity-100' : 'opacity-0'}`}
-      >
-        <GlobeCanvas onReady={onReady} onError={onError} />
-      </div>
+  const page = useSuite((s) => s.page);
+  const setPage = useSuite((s) => s.setPage);
 
-      <header className="pointer-events-none absolute left-7 top-6 flex items-baseline gap-3">
-        <button
-          type="button"
-          onClick={() => setSettingsOpen((o) => !o)}
-          aria-label="Settings"
-          aria-expanded={settingsOpen}
-          title="Settings (Ctrl+,)"
-          className="pointer-events-auto -ml-1.5 self-center rounded-md px-1.5 py-0.5 text-[15px] leading-none text-ink-faint hover:bg-surface-raised hover:text-ink"
-        >
-          ⚙
-        </button>
-        <span className="font-display text-[15px] font-semibold tracking-[0.02em] text-ink">
+  return (
+    <div className="flex h-full w-full bg-void">
+      <aside className="flex w-[188px] shrink-0 flex-col gap-7 border-r border-line bg-surface px-3 py-5">
+        <span className="px-2 font-display text-[19px] font-semibold tracking-[-0.03em] text-ink">
           Race<span className="text-accent">Orbit</span>
         </span>
-        <span className="text-[11px] uppercase tracking-[0.16em] text-ink-faint">Prototype</span>
-      </header>
-
-      {error && (
-        <div role="alert" className="absolute inset-x-0 top-1/2 mx-auto w-fit -translate-y-1/2 rounded-panel border border-line bg-surface px-5 py-4 text-sm text-ink-muted shadow-panel">
-          Earth imagery could not be loaded ({error}). Run <code className="font-mono text-ink">npm run assets</code> and restart.
+        <nav aria-label="Main navigation" className="grid gap-1">
+          {(
+            [
+              ['home', 'Home'],
+              ['race', 'Race Explorer'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={page === id ? 'page' : undefined}
+              onClick={() => setPage(id)}
+              className="rounded-lg border border-transparent px-2.5 py-2 text-left text-[13.5px] text-ink-muted hover:bg-surface-raised aria-[current=page]:border-[#39304c] aria-[current=page]:bg-[#252032] aria-[current=page]:text-[#e6ddff]"
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        <div className="mt-auto grid gap-2 px-2">
+          <button
+            type="button"
+            onClick={() => setSettingsOpen((o) => !o)}
+            aria-expanded={settingsOpen}
+            title="Settings (Ctrl+,)"
+            className="-mx-2 rounded-lg px-2 py-1.5 text-left text-[12.5px] text-ink-muted hover:bg-surface-raised hover:text-ink"
+          >
+            ⚙ Settings
+          </button>
+          <span className="text-[11px] uppercase tracking-[0.16em] text-ink-faint">Prototype</span>
         </div>
-      )}
+      </aside>
 
-      {ready && (
-        <>
-          <CountdownPill />
-          <NewsPanel />
-          <StandingsPanel />
-          <ResultsPanel />
-          <CircuitCard />
-        </>
-      )}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-h-[56px] items-center justify-between gap-3 border-b border-line px-6">
+          <Breadcrumb />
+          <WallpaperControl />
+        </div>
 
-      {settingsOpen && <SettingsPanel onClose={closeSettings} />}
+        <div className="relative min-h-0 flex-1">
+          <main className="absolute inset-0" hidden={page !== 'home'}>
+            <div
+              className={`absolute inset-0 transition-opacity duration-[1200ms] ease-out-quint ${ready ? 'opacity-100' : 'opacity-0'}`}
+            >
+              <GlobeCanvas onReady={onReady} onError={onError} paused={page !== 'home'} />
+            </div>
 
-      {showPerf && <PerfOverlay />}
-    </main>
+            {error && (
+              <div role="alert" className="absolute inset-x-0 top-1/2 mx-auto w-fit -translate-y-1/2 rounded-panel border border-line bg-surface px-5 py-4 text-sm text-ink-muted shadow-panel">
+                Earth imagery could not be loaded ({error}). Run <code className="font-mono text-ink">npm run assets</code> and restart.
+              </div>
+            )}
+
+            {ready && (
+              <>
+                <CountdownPill />
+                <NewsPanel />
+                <StandingsPanel />
+                <ResultsPanel />
+                <CircuitCard />
+              </>
+            )}
+          </main>
+
+          {page === 'race' && <RaceExplorer />}
+
+          {settingsOpen && <SettingsPanel onClose={closeSettings} />}
+
+          {showPerf && page === 'home' && <PerfOverlay />}
+        </div>
+      </div>
+    </div>
   );
+}
+
+function Breadcrumb() {
+  const page = useSuite((s) => s.page);
+  return <span className="text-[13px] text-ink-muted">{page === 'home' ? 'Home' : 'Race Explorer'}</span>;
 }

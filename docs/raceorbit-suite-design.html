@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RaceOrbit Suite · UI draft</title>
+<style>
+  :root{color-scheme:dark;--bg:#0a0d13;--panel:#10151e;--line:#242c39;--muted:#a0aabc;--ink:#f1f4fa;--accent:#ff8a69;--blue:#77c7f3;--violet:#b29dff;--green:#83d5ae;--soft:#fb8487;--medium:#f0cc73;--hard:#d1dae6}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+  button,select,input{font:inherit} button,select{color:inherit} button{cursor:pointer} button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+  button{background:none;border:1px solid transparent;border-radius:8px;padding:8px 13px} button:hover{background:#202836}
+  [hidden]{display:none!important} h1,h2,h3,p{margin:0} h1{font-size:clamp(2.2rem,4.2vw,4rem);line-height:1.02;letter-spacing:-.06em} h2{font-size:18px;letter-spacing:-.025em} h3{font-size:15px} .muted{color:var(--muted)} .label{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:650} .mono{font:13px/1.45 Consolas,monospace;font-variant-numeric:tabular-nums}
+  .shell{display:grid;grid-template-columns:205px minmax(0,1fr);min-height:100vh}
+  aside{background:#0d1119;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:28px}
+  .brand{font-weight:760;font-size:20px;letter-spacing:-.045em;padding:0 9px}.brand span{color:var(--accent)}
+  nav{display:grid;gap:5px} nav button{text-align:left;color:var(--muted);padding:9px 10px} nav button[aria-current="page"]{background:#252032;color:#e6ddff;border-color:#39304c}
+  aside small{margin-top:auto;padding:0 9px;color:var(--muted)} main{min-width:0}
+  .toolbar{min-height:69px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px clamp(18px,4vw,50px)}
+  .outline,select{border:1px solid #343f51;background:#141b26;border-radius:8px;padding:8px 12px}
+  .primary{background:var(--accent);color:#1a1212;font-weight:750}.primary:hover{background:#ffab90}
+  .page{max-width:1330px;margin:auto;padding:28px clamp(18px,4vw,50px) 46px}
+  .hero{position:relative;isolation:isolate;min-height:330px;display:flex;align-items:center;overflow:hidden;border:1px solid #2d3749;border-radius:16px;background:radial-gradient(ellipse at 72% 56%,#1e2b4a,#101724 55%,#10151e 75%)}
+  .hero-copy{z-index:1;padding:32px clamp(20px,4vw,42px);max-width:510px}.hero-copy h1{margin:11px 0}.hero-copy p{margin-bottom:23px}
+  .globe{position:absolute;inset:8px 6% auto auto;width:min(38vw,350px);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 24px #829de466,0 0 90px #3b59b743;background:#233b67 url("../public/textures/low/day.jpg") 49% 49%/225% 110%;transform:rotate(-12deg)}
+  .globe:after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset -12px -11px 40px #020610,inset 0 0 12px #b5d9ff;background:radial-gradient(circle at 26% 30%,transparent 5%,#04102622 36%,#060e25a0 66%,#05070e 95%)}
+  .home-grid,.columns{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-top:16px}.card{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:19px}
+  .card>header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.card p+p{margin-top:8px}
+  .wall-status{color:var(--green);font-weight:650}.wall-detail{margin-top:11px;min-height:21px}.wall-control{margin-top:13px}
+  .race-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:10px 0 21px}.race-heading h1{margin:6px 0 9px}
+  .tabs{display:flex;gap:5px;border-bottom:1px solid var(--line);margin-bottom:19px}.tabs button{padding:8px 16px 11px;color:var(--muted);border-radius:7px 7px 0 0}.tabs button[aria-pressed="true"]{color:var(--ink);background:#181d2b;border-bottom:2px solid var(--violet)}
+  .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.kpi{display:grid;gap:5px;text-align:left;align-content:start;min-height:107px}.kpi strong{font-size:23px;letter-spacing:-.03em}.kpi:hover{background:#1a2030}
+  table{width:100%;border-collapse:collapse;text-align:left} th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em} td,th{padding:9px 5px;border-bottom:1px solid #222938} tbody tr:last-child td{border-bottom:0} td:last-child,th:last-child{text-align:right}
+  .events{list-style:none;margin:0;padding:0;display:grid;gap:10px}.events li{display:grid;grid-template-columns:55px minmax(0,1fr);gap:10px}.lap-tag{color:var(--violet)}
+  .controls{display:flex;flex-wrap:wrap;gap:10px 14px;margin:2px 0 16px}.controls label{display:grid;gap:4px;font-size:12px;color:var(--muted)} .controls select{min-width:138px;color:var(--ink)}
+  canvas{width:100%;height:280px;display:block}.chart-key{display:flex;flex-wrap:wrap;gap:9px 18px;margin:0 0 5px}.swatch{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
+  .lap-control{display:grid;grid-template-columns:auto minmax(65px,1fr);align-items:center;gap:10px;padding:5px 0}.lap-control input{width:100%;accent-color:var(--violet)} .readout{min-height:24px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .strategy{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:16px}.stint-list{display:grid;gap:13px;margin:15px 0 8px}.stint-row,.axis-row{display:grid;grid-template-columns:50px minmax(0,1fr);align-items:center;gap:8px}.track{position:relative;display:flex;min-width:0;height:26px;border-radius:5px;background:#202838}.stint{min-width:0;overflow:hidden;white-space:nowrap;display:grid;place-items:center;border-right:1px solid #10151e;color:#161722;font-size:11px;font-weight:800}.stint:first-child{border-radius:5px 0 0 5px}.stint:last-of-type{border-radius:0 5px 5px 0}.pit{position:absolute;transform:translateX(-50%);top:0;height:26px;padding:0;width:23px;background:#141924;color:#fff;border:1px solid #a0aabc;border-radius:5px;font:700 11px Consolas,monospace}.pit[aria-pressed="true"]{outline:2px solid var(--violet);z-index:1}.pit:hover{background:#303d51}
+  .axis{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.stop-details{display:grid;gap:9px;margin:14px 0}.stop-details div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:7px}.stop-details dt{color:var(--muted)}.stop-details dd{margin:0;text-align:right}.notice{margin-top:18px;color:var(--muted);font-size:12px}
+  @media(max-width:1010px){.shell{grid-template-columns:154px minmax(0,1fr)} .page{padding-top:22px}.strategy{grid-template-columns:1fr}}
+  @media(max-width:730px){.shell{display:block}aside{padding:12px 16px;flex-direction:row;align-items:center;justify-content:space-between;gap:7px;border-right:0;border-bottom:1px solid var(--line)}aside nav{display:flex}aside small{display:none}.toolbar{min-height:0}.globe{width:280px;right:-67px;top:40px;opacity:.53}.hero{min-height:295px}.home-grid,.columns{grid-template-columns:1fr}.race-heading{align-items:start;flex-direction:column}.kpis{gap:7px}.kpi{padding:10px;min-height:92px}.kpi strong{font-size:17px}.card{padding:13px}.tabs button{padding-inline:12px}}
+  @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand">Race<span>Orbit</span></div>
+    <nav aria-label="Main navigation">
+      <button type="button" id="nav-home" aria-current="page" data-page="home">Home</button>
+      <button type="button" id="nav-race" data-page="race">Race Explorer</button>
+    </nav>
+    <small>Design draft<br>Illustrative data</small>
+  </aside>
+  <main>
+    <div class="toolbar">
+      <span id="breadcrumb" class="muted">Home</span>
+      <button type="button" class="outline" id="wall-shortcut">Wallpaper settings</button>
+    </div>
+    <section class="page" id="home">
+      <div class="hero">
+        <div class="globe" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <span class="label">Latest completed race</span>
+          <h1>Qatar Grand Prix</h1>
+          <p class="muted">Lusail International Circuit · 2026</p>
+          <button type="button" class="primary" id="explore">Explore race</button>
+        </div>
+      </div>
+      <div class="home-grid">
+        <section class="card" aria-labelledby="home-result">
+          <header><h2 id="home-result">Race snapshot</h2><span class="muted">Sample classification</span></header>
+          <table><thead><tr><th>Pos.</th><th>Driver</th><th>Result</th></tr></thead><tbody id="podium"></tbody></table>
+        </section>
+        <section class="card" id="wallpaper" aria-labelledby="wall-title">
+          <header><h2 id="wall-title">Live wallpaper</h2><span class="wall-status" id="wall-state" role="status">Off</span></header>
+          <p class="muted">Show the globe, countdown and standings behind your desktop icons.</p>
+          <button type="button" class="outline wall-control" id="wall-toggle">Apply live wallpaper</button>
+          <p class="notice wall-detail">Preview control for this design draft.</p>
+        </section>
+      </div>
+      <p class="notice">Design draft · Race figures and driver names are illustrative.</p>
+    </section>
+    <section class="page" id="race" hidden>
+      <header class="race-heading">
+        <div><p class="label">2026 season · Round 22</p><h1 id="race-title" tabindex="-1">Qatar Grand Prix</h1><p class="muted">Lusail International Circuit · Race session</p></div>
+        <span class="muted">Illustrative data</span>
+      </header>
+      <nav class="tabs" aria-label="Race views">
+        <button type="button" data-view="overview" aria-controls="overview" aria-pressed="true">Overview</button>
+        <button type="button" data-view="pace" aria-controls="pace" aria-pressed="false">Pace</button>
+        <button type="button" data-view="strategy" aria-controls="strategy" aria-pressed="false">Strategy</button>
+      </nav>
+      <section id="overview">
+        <div class="kpis">
+          <article class="card kpi"><span class="label">Race winner</span><strong>M. Varela</strong><span class="muted">Started P2</span></article>
+          <button type="button" class="card kpi" data-jump="pace"><span class="label">Fastest race lap</span><strong>1:24.681</strong><span class="muted">J. Mercer · Lap 47 →</span></button>
+          <button type="button" class="card kpi" data-jump="strategy"><span class="label">Observed pit windows</span><strong>17–19, 35–38</strong><span class="muted">Lap ranges in this sample →</span></button>
+        </div>
+        <div class="columns">
+          <section class="card"><header><h2>Classification</h2></header><table><thead><tr><th>Pos.</th><th>Driver</th><th>Grid</th><th>Result</th></tr></thead><tbody id="classification"></tbody></table></section>
+          <section class="card"><header><h2>Race timeline</h2></header>
+            <ul class="events"><li><span class="mono lap-tag">Lap 17</span><span>First scheduled tyre change</span></li><li><span class="mono lap-tag">Lap 35</span><span>Second round of stops begins</span></li><li><span class="mono lap-tag">Lap 47</span><span>Mercer sets the fastest race lap</span></li><li><span class="mono lap-tag">Lap 57</span><span>Varela takes the chequered flag</span></li></ul>
+          </section>
+        </div>
+      </section>
+      <section id="pace" hidden>
+        <div class="columns">
+          <section class="card">
+            <header><h2>Lap time comparison</h2></header>
+            <div class="controls">
+              <label>Driver 1<select id="driver-a"></select></label>
+              <label>Driver 2<select id="driver-b"></select></label>
+              <label>Lap filter<select id="lap-filter"><option value="clean">Comparable laps</option><option value="all">All timed laps</option></select></label>
+            </div>
+            <div class="chart-key" id="pace-legend"></div>
+            <canvas id="pace-chart" role="img" aria-label="Lap times in seconds by lap for the selected drivers"></canvas>
+            <label class="lap-control"><span id="lap-label">Lap 24</span><input id="lap-cursor" type="range" min="1" max="57" value="24" aria-label="Inspect a lap"></label>
+            <p class="readout" id="lap-readout" aria-live="polite"></p>
+          </section>
+          <section class="card">
+            <header><h2>Fastest race laps</h2></header>
+            <table><thead><tr><th>Driver</th><th>Time</th></tr></thead><tbody id="fastest"></tbody></table>
+            <p class="notice" id="comparison-note"></p>
+          </section>
+        </div>
+      </section>
+      <section id="strategy" hidden>
+        <div class="strategy">
+          <section class="card">
+            <header><h2>Tyre stints and pit stops</h2></header>
+            <p class="muted">Select a numbered pit marker to inspect the stop.</p>
+            <div class="stint-list" id="stints"></div>
+            <div class="axis-row"><span class="muted">Lap</span><div class="axis"><span>1</span><span>15</span><span>29</span><span>43</span><span>57</span></div></div>
+            <p class="notice">S · Soft &nbsp; M · Medium &nbsp; H · Hard</p>
+          </section>
+          <section class="card" aria-labelledby="stop-title">
+            <header><h2 id="stop-title">Pit stop details</h2></header>
+            <h3 id="stop-heading"></h3><dl class="stop-details" id="stop-data"></dl>
+            <p class="muted" id="stop-context"></p>
+          </section>
+        </div>
+      </section>
+      <p class="notice">Design draft · This sample shows six drivers. The planned app covers the full field when data is available.</p>
+    </section>
+  </main>
+</div>
+<script>
+  const drivers = [
+    {name:'M. Varela',code:'VAR',grid:2,result:'1:24:08.210',best:84.932,lap:50,stops:[18,36],comp:['M','H','M']},
+    {name:'J. Mercer',code:'MER',grid:1,result:'+5.218',best:84.681,lap:47,stops:[17,35],comp:['M','H','M']},
+    {name:'T. Sato',code:'SAT',grid:4,result:'+12.607',best:85.011,lap:49,stops:[19,38],comp:['M','H','S']},
+    {name:'A. Keller',code:'KEL',grid:5,result:'+17.415',best:85.378,lap:48,stops:[19,37],comp:['H','M','M']},
+    {name:'I. Conti',code:'CON',grid:6,result:'+24.337',best:85.580,lap:49,stops:[18,36],comp:['M','M','H']},
+    {name:'N. Rahal',code:'RAH',grid:3,result:'DNF',best:86.213,lap:25,stops:[17],comp:['M','H'],last:32}
+  ];
+  const byId = id => document.getElementById(id);
+  const raceButtons = [...document.querySelectorAll('[data-view]')];
+  const views = ['overview','pace','strategy'];
+  const formatTime = time => Number.isFinite(time) ? Math.floor(time / 60) + ':' + (time % 60).toFixed(3).padStart(6,'0') : '—';
+  const row = values => '<tr>' + values.map(value => '<td>' + value + '</td>').join('') + '</tr>';
+  byId('podium').innerHTML = drivers.slice(0,3).map((d,i) => row([i+1,d.name,d.result])).join('');
+  byId('classification').innerHTML = drivers.map((d,i) => row([d.result === 'DNF' ? '—' : i+1,d.name,d.grid,d.result])).join('');
+  byId('fastest').innerHTML = [...drivers].sort((a,b) => a.best-b.best).map(d => row([d.name,formatTime(d.best)])).join('');
+
+  function page(name, focus = false) {
+    byId('home').hidden = name !== 'home';
+    byId('race').hidden = name !== 'race';
+    document.querySelectorAll('[data-page]').forEach(button => {
+      if (button.dataset.page === name) button.setAttribute('aria-current','page');
+      else button.removeAttribute('aria-current');
+    });
+    byId('breadcrumb').textContent = name === 'home' ? 'Home' : 'Race Explorer / Qatar Grand Prix';
+    if (name === 'race' && focus) byId('race-title').focus();
+    if (name === 'race' && !byId('pace').hidden) drawPace();
+  }
+  function view(name, moveFocus = false) {
+    views.forEach(id => { byId(id).hidden = id !== name; });
+    raceButtons.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.view === name)));
+    if (name === 'pace') drawPace();
+    if (moveFocus) raceButtons.find(button => button.dataset.view === name).focus();
+  }
+  document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click',() => page(button.dataset.page)));
+  raceButtons.forEach(button => button.addEventListener('click',() => view(button.dataset.view)));
+  document.querySelectorAll('[data-jump]').forEach(button => button.addEventListener('click',() => view(button.dataset.jump,true)));
+  byId('explore').addEventListener('click',() => { view('overview'); page('race',true); });
+  byId('wall-shortcut').addEventListener('click',() => { page('home'); byId('wall-toggle').focus(); });
+  let wallpaper = false;
+  byId('wall-toggle').addEventListener('click',() => {
+    wallpaper = !wallpaper;
+    byId('wall-state').textContent = wallpaper ? 'Applied in preview' : 'Off';
+    byId('wall-toggle').textContent = wallpaper ? 'Turn off wallpaper' : 'Apply live wallpaper';
+  });
+
+  const colours = ['#77c7f3','#ff8a69'];
+  const selectors = [byId('driver-a'),byId('driver-b')];
+  selectors.forEach((select,index) => {
+    select.replaceChildren(...drivers.map((driver,i) => new Option(driver.name,i)));
+    select.value = String(index);
+    select.addEventListener('change',() => { constrainDrivers(index); drawPace(); });
+  });
+  function constrainDrivers(changed) {
+    if (selectors[0].value === selectors[1].value) {
+      selectors[1-changed].selectedIndex = drivers.findIndex((_,i) => String(i) !== selectors[changed].value);
+    }
+    selectors.forEach((select,index) => {
+      [...select.options].forEach(option => { option.disabled = option.value === selectors[1-index].value; });
+    });
+  }
+  constrainDrivers(0);
+  function lapTime(driver, lap, index, clean) {
+    if (lap > (driver.last ?? 57)) return null;
+    const stopLap = driver.stops.some(stop => stop === lap || stop + 1 === lap);
+    if (clean && (stopLap || lap === 1)) return null;
+    if (lap === driver.lap) return driver.best;
+    const stintStart = [...driver.stops].reverse().find(stop => stop < lap) ?? 0;
+    const variation = Math.sin(lap * 1.23 + index) * .43 + Math.cos(lap * .55) * .19;
+    return Math.max(driver.best + .08, 88.0 + index * .26 - lap * .039 + (lap-stintStart)*.042 + variation) + (stopLap ? 7.1 : lap === 1 ? 7.6 : 0);
+  }
+  function drawPace() {
+    const canvas = byId('pace-chart');
+    const width = canvas.clientWidth;
+    if (!width) return;
+    const height = canvas.clientHeight;
+    const scale = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width*scale);
+    canvas.height = Math.round(height*scale);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale,scale);
+    const clean = byId('lap-filter').value === 'clean';
+    const chosen = selectors.map(select => Number(select.value));
+    const series = chosen.map(i => Array.from({length:57},(_,lap) => lapTime(drivers[i],lap+1,i,clean)));
+    const x = lap => 44 + (lap-1)*(width-60)/56;
+    const top = clean ? 90 : 98;
+    const y = time => 13 + (top-time)*(height-43)/(top-84);
+    const ticks = clean ? [84,86,88,90] : [84,88,92,96,98];
+    ctx.font = '11px Consolas, monospace';
+    ctx.lineWidth = 1;
+    ticks.forEach(time => {
+      ctx.strokeStyle='#2a3343';ctx.beginPath();ctx.moveTo(x(1),y(time));ctx.lineTo(x(57),y(time));ctx.stroke();
+      ctx.fillStyle='#a0aabc';ctx.fillText(time+' s',4,y(time)+4);
+    });
+    [1,15,29,43,57].forEach(lap => {ctx.fillStyle='#a0aabc';ctx.fillText(lap,x(lap)-5,height-9);});
+    const inspected = Number(byId('lap-cursor').value);
+    ctx.strokeStyle='#77839b';ctx.beginPath();ctx.moveTo(x(inspected),13);ctx.lineTo(x(inspected),height-28);ctx.stroke();
+    series.forEach((times,i) => {
+      ctx.strokeStyle=colours[i];ctx.lineWidth=2;ctx.beginPath();
+      let previous = false;
+      times.forEach((time,j) => {
+        if (time === null) {previous=false;return;}
+        if (!previous) ctx.moveTo(x(j+1),y(time)); else ctx.lineTo(x(j+1),y(time));
+        previous=true;
+      });
+      ctx.stroke();
+      const sampled = times[inspected-1];
+      if (sampled !== null) {ctx.fillStyle=colours[i];ctx.beginPath();ctx.arc(x(inspected),y(sampled),3.5,0,2*Math.PI);ctx.fill();}
+    });
+    byId('pace-legend').innerHTML = chosen.map((i,j) => '<span><i class="swatch" style="background:'+colours[j]+'"></i>'+drivers[i].name+'</span>').join('');
+    byId('lap-label').textContent = 'Lap '+inspected;
+    byId('lap-readout').textContent = chosen.map((i,j) => drivers[i].name+' '+formatTime(series[j][inspected-1])).join(' · ');
+    const paired = series[0].flatMap((time,i) => time === null || series[1][i] === null ? [] : [time-series[1][i]]).sort((a,b) => a-b);
+    const middle = Math.floor(paired.length/2);
+    const median = paired.length % 2 ? paired[middle] : (paired[middle-1]+paired[middle])/2;
+    byId('comparison-note').textContent = paired.length < 5 ? 'Insufficient overlapping laps.' :
+      'Median paired gap '+(median >= 0 ? '+' : '−')+Math.abs(median).toFixed(3)+' s · '+paired.length+' laps with a time for both drivers. Driver 1 minus Driver 2.';
+  }
+  byId('lap-filter').addEventListener('change',drawPace);
+  byId('lap-cursor').addEventListener('input',drawPace);
+  new ResizeObserver(drawPace).observe(byId('pace-chart'));
+
+  const compounds={S:['Soft','var(--soft)'],M:['Medium','var(--medium)'],H:['Hard','var(--hard)']};
+  function selectStop(driverIndex,stopIndex) {
+    const driver = drivers[driverIndex];
+    const lap = driver.stops[stopIndex];
+    document.querySelectorAll('.pit').forEach(button => {
+      button.setAttribute('aria-pressed',String(button.dataset.driver === String(driverIndex) && button.dataset.stop === String(stopIndex)));
+    });
+    byId('stop-heading').textContent = driver.name+' · Lap '+lap;
+    const fields = [
+      ['Compound change',compounds[driver.comp[stopIndex]][0]+' → '+compounds[driver.comp[stopIndex+1]][0]],
+      ['Stationary time',(2.34+(driverIndex+stopIndex)*.12).toFixed(2)+' s'],
+      ['Pit-lane time',(24.10+(driverIndex+stopIndex)*.24).toFixed(2)+' s']
+    ];
+    byId('stop-data').innerHTML = fields.map(([label,value]) => '<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('');
+    byId('stop-context').textContent = 'Gap comparison requires timed samples against the same opponent before and after the stop.';
+  }
+  byId('stints').innerHTML = drivers.map((driver,i) => {
+    const ends = [...driver.stops,driver.last ?? 57];
+    const blocks = ends.map((end,j) => {
+      const width = (end-(ends[j-1] ?? 0))*100/57;
+      const tyre = compounds[driver.comp[j]];
+      return '<span class="stint" style="width:'+width+'%;background:'+tyre[1]+'" title="'+tyre[0]+'">'+driver.comp[j]+'</span>';
+    }).join('');
+    const stops = driver.stops.map((lap,j) => '<button type="button" class="pit" style="left:'+lap*100/57+'%" aria-label="'+driver.name+' pit stop on lap '+lap+'" data-driver="'+i+'" data-stop="'+j+'" title="Lap '+lap+'">'+lap+'</button>').join('');
+    return '<div class="stint-row"><span class="mono">'+driver.code+'</span><div class="track">'+blocks+stops+'</div></div>';
+  }).join('');
+  document.querySelectorAll('.pit').forEach(button => button.addEventListener('click',() => selectStop(Number(button.dataset.driver),Number(button.dataset.stop))));
+  selectStop(0,0);
+</script>
+</body>
+</html>

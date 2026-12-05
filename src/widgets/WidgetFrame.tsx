@@ -65,7 +65,7 @@ export function WidgetFrame({
     }
     const apply = () => {
       if (drag.current) return;
-      const c = clampPosition(pos, { w: el.offsetWidth, h: el.offsetHeight }, { w: window.innerWidth, h: window.innerHeight });
+      const c = clampPosition(pos, { w: el.offsetWidth, h: el.offsetHeight }, area(el));
       writePosition(el, c);
     };
     apply();
@@ -85,7 +85,8 @@ export function WidgetFrame({
     const el = ref.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
-    drag.current = { dx: e.clientX - r.left, dy: e.clientY - r.top, startX: e.clientX, startY: e.clientY, moved: false, last: { x: r.left, y: r.top } };
+    const a = area(el);
+    drag.current = { dx: e.clientX - r.left + a.x, dy: e.clientY - r.top + a.y, startX: e.clientX, startY: e.clientY, moved: false, last: { x: r.left - a.x, y: r.top - a.y } };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const onPointerMove = (e: ReactPointerEvent<HTMLElement>) => {
@@ -97,7 +98,7 @@ export function WidgetFrame({
     d.last = clampPosition(
       { x: e.clientX - d.dx, y: e.clientY - d.dy },
       { w: el.offsetWidth, h: el.offsetHeight },
-      { w: window.innerWidth, h: window.innerHeight },
+      area(el),
     );
     writePosition(el, d.last);
   };
@@ -112,12 +113,13 @@ export function WidgetFrame({
     // Keys pressed on the header's buttons are theirs.
     if (!el || e.target !== e.currentTarget || e.altKey || e.ctrlKey || e.metaKey) return;
     const r = el.getBoundingClientRect();
+    const a = area(el);
     const next = nudgePosition(
-      { x: r.left, y: r.top },
+      { x: r.left - a.x, y: r.top - a.y },
       e.key,
       e.shiftKey,
       { w: el.offsetWidth, h: el.offsetHeight },
-      { w: window.innerWidth, h: window.innerHeight },
+      a,
     );
     if (!next) return;
     e.preventDefault();
@@ -190,6 +192,14 @@ function FrameButton({ label, onClick, children }: { label: string; onClick: () 
       {children}
     </button>
   );
+}
+
+/** The positioned ancestor widgets move within (the globe area beside the suite sidebar). */
+function area(el: HTMLElement): { x: number; y: number; w: number; h: number } {
+  const parent = el.offsetParent;
+  if (!parent) return { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight };
+  const r = parent.getBoundingClientRect();
+  return { x: r.left, y: r.top, w: r.width, h: r.height };
 }
 
 function writePosition(el: HTMLElement, p: Point): void {

@@ -28,7 +28,7 @@ export function PerfOverlay() {
   }, []);
 
   return (
-    <div className="pointer-events-auto fixed bottom-4 left-4 z-50 w-72 rounded-lg border border-line bg-surface/85 p-3 font-mono text-[11px] leading-[1.5] text-ink-muted shadow-panel">
+    <div className="pointer-events-auto absolute bottom-4 left-4 z-50 w-72 rounded-lg border border-line bg-surface/85 p-3 font-mono text-[11px] leading-[1.5] text-ink-muted shadow-panel">
       <div className="mb-1.5 flex items-center justify-between text-[10px] uppercase tracking-[0.14em] text-ink-faint">
         <span>Dev · Performance</span>
         <span>Ctrl+Shift+P</span>

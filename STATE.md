@@ -92,6 +92,22 @@
   dropped list. Verified: 270 tests, tsc, lint, vite-preview (live cache saved as v2, "2026 · After R22").
   Rollover covered by unit tests at fixed clocks only, not seen on screen.
 
+## M11 — Race Explorer, first slice (2026-12-05, awaiting review)
+- Plan: docs/SUITE-MILESTONES.md; UI follows the draft docs/raceorbit-suite-design.html "for now" (user:
+  redesign later). User chose: Home = the live globe + widgets inside the new shell (not the draft's static hero).
+- Shell (App.tsx): sidebar Home / Race Explorer / Settings, toolbar with WallpaperControl (invokes
+  wallpaper_status/enable/disable; browser shows "desktop app only"). Globe paused (frameloop never) off Home.
+  WidgetFrame positions are now relative to the globe area (offsetParent), not the window.
+- Data: scripts/build-race-fixture.mjs pulls OpenF1 (session 11428) -> src/data/races/2026-22-race.json
+  (20 KB, schemaVersion 1); data/races/index.ts lazy-loads via import.meta.glob. Grid from starting_grid of
+  the qualifying session. Classification cross-checked with Jolpica top 10 in the app (times match).
+- domain/race.ts + tests: fastest lap, comparable laps (no lap 1, pit in/out, VSC/SC, missing), paired median
+  gap (<5 laps = insufficient), pace table, stop compound change, observed windows = middle half of each
+  round of stops, timeline. Results widget: "Explore race" when a fixture exists.
+- Views: explorer/{RaceExplorer,Overview,Pace,Strategy}.tsx. 295 tests, tsc, lint pass.
+- Left for M11: second race (different SC/stop pattern), provider adapter + local cache + offline reopen,
+  same-opponent gaps around stops, keyboard/min-size pass, release-app check.
+
 ## Open items (not scheduled)
 - Candidates: session times (needs licensed data), MotoGP calendar, 2027 calendar, sprint results.
 - Not run (needs a person or hardware): drag/zoom feel, resize flicker, mixed-DPI multi-monitor,
