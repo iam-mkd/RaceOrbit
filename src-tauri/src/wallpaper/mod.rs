@@ -134,7 +134,14 @@ pub fn open(app: &AppHandle) -> Result<(), String> {
     #[cfg(windows)]
     {
         use windows::Win32::Foundation::HWND;
-        let hwnd = HWND(window.hwnd().map_err(|e| e.to_string())?.0 as _);
+        let hwnd = match window.hwnd() {
+            Ok(h) => HWND(h.0 as _),
+            Err(e) => {
+                // Same as a failed attach: leave no hidden, unattached window registered.
+                let _ = window.destroy();
+                return Err(e.to_string());
+            }
+        };
         let screen = desktop::primary_rect();
         let run = next_run();
         let layout = match desktop::attach(hwnd, screen) {
