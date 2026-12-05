@@ -58,6 +58,11 @@ describe('Qatar 2026 race fixture', () => {
     expect(lapExclusion(qatar, 44, 12)).toBe('neutralised');
     expect(lapExclusion(qatar, 12, 20)).toBeNull();
     expect(lapExclusion(qatar, 41, 30)).toBe('no time');
+    // Race control deleted car 6's laps 19, 22 and 28 (track limits): raw times stay for "all laps".
+    expect(qatar.laps['6']?.deleted).toEqual([19, 22, 28]);
+    expect(lapExclusion(qatar, 6, 19)).toBe('deleted');
+    expect(filteredLaps(qatar, 6, 'green')[18]).toBeNull();
+    expect(filteredLaps(qatar, 6, 'all')[18]).toBe(88.157);
     const comparable = filteredLaps(qatar, 12, 'comparable');
     expect(comparable).toHaveLength(57);
     expect(comparable[0]).toBeNull();
@@ -66,8 +71,8 @@ describe('Qatar 2026 race fixture', () => {
 
   it('compares two drivers on laps both have', () => {
     const gap = pairedGap(qatar, 12, 63, 'comparable');
-    expect(gap.laps).toBe(51);
-    expect(gap.median).toBeCloseTo(-0.469, 3);
+    expect(gap.laps).toBe(50); // Russell's lap 52 was deleted
+    expect(gap.median).toBeCloseTo(-0.529, 3);
     expect(gap.laps + gap.excluded).toBe(57);
   });
 
@@ -75,6 +80,7 @@ describe('Qatar 2026 race fixture', () => {
     const table = paceTable(qatar);
     expect(table).toHaveLength(22);
     expect(table[0]?.number).toBe(12);
+    expect(table.find((r) => r.number === 63)?.fastest?.lap).not.toBe(52);
   });
 
   it('builds the timeline in lap order', () => {
@@ -97,7 +103,7 @@ describe('small samples', () => {
     totalLaps: 4,
     neutralised: [],
     pits: [],
-    laps: { '1': { times: [90, 89, 89.5, 89.2], pitOut: [] }, '2': { times: [91, 90, null, 89.9], pitOut: [] } },
+    laps: { '1': { times: [90, 89, 89.5, 89.2], pitOut: [], deleted: [] }, '2': { times: [91, 90, null, 89.9], pitOut: [], deleted: [] } },
   };
 
   it('reports insufficient comparable laps', () => {
@@ -105,6 +111,7 @@ describe('small samples', () => {
   });
 
   it('rejects an unknown schema', () => {
-    expect(() => parseRaceFixture({ ...qatar, schemaVersion: 2 })).toThrow();
+    expect(() => parseRaceFixture({ ...qatar, schemaVersion: 1 })).toThrow();
+    expect(() => parseRaceFixture({ ...qatar, laps: undefined })).toThrow();
   });
 });

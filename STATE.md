@@ -98,8 +98,8 @@
 - Shell (App.tsx): sidebar Home / Race Explorer / Settings, toolbar with WallpaperControl (invokes
   wallpaper_status/enable/disable; browser shows "desktop app only"). Globe paused (frameloop never) off Home.
   WidgetFrame positions are now relative to the globe area (offsetParent), not the window.
-- Data: scripts/build-race-fixture.mjs pulls OpenF1 (session 11428) -> src/data/races/2026-22-race.json
-  (20 KB, schemaVersion 1); data/races/index.ts lazy-loads via import.meta.glob. Grid from starting_grid of
+- Data: scripts/build-race-fixture.mjs <session_key> <round> pulls OpenF1 (session 11428) -> src/data/races/2026-22-race.json
+  (20 KB, schemaVersion 2: deleted laps from race control); data/races/index.ts lazy-loads via import.meta.glob. Grid from starting_grid of
   the qualifying session. Classification cross-checked with Jolpica top 10 in the app (times match).
 - domain/race.ts + tests: fastest lap, comparable laps (no lap 1, pit in/out, VSC/SC, missing), paired median
   gap (<5 laps = insufficient), pace table, stop compound change, observed windows = middle half of each

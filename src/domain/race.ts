@@ -6,6 +6,7 @@
 export type Compound = 'SOFT' | 'MEDIUM' | 'HARD' | 'INTERMEDIATE' | 'WET' | 'UNKNOWN';
 export type FinishStatus = 'finished' | 'dnf' | 'dns' | 'dsq';
 export type LapFilter = 'comparable' | 'green' | 'all';
+export type LapExclusion = 'no time' | 'deleted' | 'opening lap' | 'pit lap' | 'neutralised';
 
 export interface RaceDriver {
   number: number;
@@ -51,7 +52,7 @@ export interface Neutralised {
 }
 
 export interface RaceFixture {
-  schemaVersion: 1;
+  schemaVersion: 2;
   provider: string;
   providerSessionKey: number;
   season: number;
@@ -64,8 +65,11 @@ export interface RaceFixture {
   classification: ClassifiedRow[];
   /** Driver number -> starting position. Empty when the grid is not published. */
   grid: Record<string, number>;
-  /** Driver number -> lap times (index 0 = lap 1, null = no time) and pit-out laps. */
-  laps: Record<string, { times: (number | null)[]; pitOut: number[] }>;
+  /**
+   * Driver number -> raw lap times (index 0 = lap 1, null = no time), pit-out laps and laps whose
+   * time race control deleted (e.g. track limits). Deleted times stay for the all-laps view.
+   */
+  laps: Record<string, { times: (number | null)[]; pitOut: number[]; deleted: number[] }>;
   stints: Stint[];
   pits: PitStop[];
   neutralised: Neutralised[];
@@ -74,7 +78,20 @@ export interface RaceFixture {
 /** Throws on a fixture this build cannot read. */
 export function parseRaceFixture(raw: unknown): RaceFixture {
   const f = raw as Partial<RaceFixture> | null;
-  if (!f || f.schemaVersion !== 1 || f.session !== 'race' || !Array.isArray(f.drivers) || !Array.isArray(f.classification)) {
+  const laps = f?.laps;
+  if (
+    !f ||
+    f.schemaVersion !== 2 ||
+    f.session !== 'race' ||
+    !Array.isArray(f.drivers) ||
+    !Array.isArray(f.classification) ||
+    !Array.isArray(f.stints) ||
+    !Array.isArray(f.pits) ||
+    !Array.isArray(f.neutralised) ||
+    !laps ||
+    typeof laps !== 'object' ||
+    !Object.values(laps).every((l) => Array.isArray(l?.times) && Array.isArray(l.pitOut) && Array.isArray(l.deleted))
+  ) {
     throw new Error('Unsupported race data');
   }
   return f as RaceFixture;
@@ -121,9 +138,10 @@ export function isNeutralised(race: RaceFixture, lap: number): boolean {
 }
 
 /** Why a lap is left out of comparable pace, or null when it counts. */
-export function lapExclusion(race: RaceFixture, driver: number, lap: number): 'no time' | 'opening lap' | 'pit lap' | 'neutralised' | null {
+export function lapExclusion(race: RaceFixture, driver: number, lap: number): LapExclusion | null {
   const own = race.laps[driver];
   if (own?.times[lap - 1] == null) return 'no time';
+  if (own.deleted.includes(lap)) return 'deleted';
   if (lap === 1) return 'opening lap';
   if (own.pitOut.includes(lap) || race.pits.some((p) => p.number === driver && p.lap === lap)) return 'pit lap';
   if (isNeutralised(race, lap)) return 'neutralised';
@@ -137,7 +155,7 @@ export function filteredLaps(race: RaceFixture, driver: number, filter: LapFilte
     const time = race.laps[driver]?.times[i] ?? null;
     if (time == null) return null;
     if (filter === 'all') return time;
-    if (filter === 'green') return isNeutralised(race, lap) ? null : time;
+    if (filter === 'green') return isNeutralised(race, lap) || isDeleted(race, driver, lap) ? null : time;
     return lapExclusion(race, driver, lap) ? null : time;
   });
 }
@@ -155,16 +173,18 @@ export interface FastestLap {
   time: number;
 }
 
-/** A driver's quickest timed lap. */
+const isDeleted = (race: RaceFixture, driver: number, lap: number) => race.laps[driver]?.deleted.includes(lap) ?? false;
+
+/** A driver's quickest valid lap: timed and not deleted by race control. */
 export function fastestLapOf(race: RaceFixture, driver: number): FastestLap | null {
   let best: FastestLap | null = null;
   race.laps[driver]?.times.forEach((t, i) => {
-    if (t != null && (!best || t < best.time)) best = { number: driver, lap: i + 1, time: t };
+    if (t != null && !isDeleted(race, driver, i + 1) && (!best || t < best.time)) best = { number: driver, lap: i + 1, time: t };
   });
   return best;
 }
 
-/** Quickest single timed lap of the race. */
+/** Quickest single valid lap of the race. */
 export function fastestLap(race: RaceFixture): FastestLap | null {
   return race.drivers.reduce<FastestLap | null>((best, d) => {
     const own = fastestLapOf(race, d.number);

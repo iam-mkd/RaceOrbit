@@ -109,7 +109,7 @@ export function Pace({ race }: { race: RaceFixture }) {
           )}
         </p>
         <p className="mt-2 text-[12px] text-ink-faint">
-          Comparable laps leave out the opening lap, pit-in and pit-out laps, neutralised laps and laps without a time. Tyre
+          Comparable laps leave out the opening lap, pit-in and pit-out laps, neutralised laps, laps without a time and laps deleted by race control. Green-flag laps also leave out deleted laps. Tyre
           compounds may differ between the two drivers on the same lap.
         </p>
       </Card>

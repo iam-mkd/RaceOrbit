@@ -30,7 +30,11 @@ export function WallpaperControl() {
       setState(enable ? 'on' : 'off');
     } catch (e) {
       setError(String(e));
-      setState(enable ? 'off' : 'on');
+      // A command can fail after acting (e.g. disable closes the window, then cannot save),
+      // so show what the host actually has, not the state before the click.
+      const { invoke } = await import('@tauri-apps/api/core');
+      const on = await invoke<boolean>('wallpaper_status').catch(() => !enable);
+      setState(on ? 'on' : 'off');
     }
   };
 
@@ -40,8 +44,13 @@ export function WallpaperControl() {
   return (
     <div className="flex items-center gap-3">
       <span role="status" className={`text-[12px] ${state === 'on' ? 'text-live' : 'text-ink-muted'}`}>
-        {error ? 'Wallpaper failed' : state === 'on' ? 'Wallpaper on' : state === 'busy' ? 'Applying…' : 'Wallpaper off'}
+        {state === 'on' ? 'Wallpaper on' : state === 'busy' ? 'Applying…' : 'Wallpaper off'}
       </span>
+      {error && (
+        <span role="alert" title={error} className="text-[12px] text-accent">
+          Last change failed
+        </span>
+      )}
       <button
         type="button"
         onClick={() => void toggle()}
