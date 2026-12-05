@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { F1_SEASONS } from '../data/calendars';
 import { findCircuit } from '../data/circuits';
-import { availableRaces, loadRace } from '../data/races';
+import { availableRaces, hasRaceData, loadRace } from '../data/races';
 import type { RaceFixture } from '../domain/race';
+import { newerRace, raceKey, useRaceCache, type RaceStatus } from '../state/raceStore';
 import { useSuite, type RaceView } from '../state/suiteStore';
 import { Overview } from './Overview';
 import { Pace } from './Pace';
+import { Replay } from './replay/Replay';
 import { Strategy } from './Strategy';
 
 const VIEWS: { id: RaceView; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'pace', label: 'Pace' },
   { id: 'strategy', label: 'Strategy' },
+  { id: 'replay', label: 'Replay' },
 ];
 
 export function Card({ title, meta, className = '', children }: { title?: string; meta?: ReactNode; className?: string; children: ReactNode }) {
@@ -35,17 +38,23 @@ export function RaceExplorer() {
   const picked = useSuite((s) => s.race);
   const view = useSuite((s) => s.view);
   const setView = useSuite((s) => s.setView);
-  const key = picked ?? availableRaces()[0] ?? null;
-  const [loaded, setLoaded] = useState<{ key: string; race: RaceFixture | null; error?: string } | null>(null);
-  const keyId = key ? `${key.season}-${key.round}` : '';
+  const downloadedKeys = useRaceCache((s) => Object.keys(s.races).join());
+  const key = picked ?? newestRace(downloadedKeys);
+  const keyId = key ? raceKey(key.season, key.round) : '';
+  const downloaded = useRaceCache((s) => s.races[keyId]);
+  const status = useRaceCache((s) => s.status[keyId]);
+  const error = useRaceCache((s) => s.errors[keyId]);
+  const download = useRaceCache((s) => s.download);
+  // The copy bundled with the app, if any (null once known to be absent or unreadable).
+  const [bundled, setBundled] = useState<{ key: string; race: RaceFixture | null; error?: string } | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    if (!key) return;
+    if (!key || !hasRaceData(key.season, key.round)) return;
     let live = true;
     loadRace(key.season, key.round).then(
-      (race) => live && setLoaded({ key: keyId, race }),
-      (e: unknown) => live && setLoaded({ key: keyId, race: null, error: String(e) }),
+      (race) => live && setBundled({ key: keyId, race }),
+      (e: unknown) => live && setBundled({ key: keyId, race: null, error: String(e) }),
     );
     return () => {
       live = false;
@@ -54,12 +63,22 @@ export function RaceExplorer() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keyId]);
 
+  const isBundled = key ? hasRaceData(key.season, key.round) : false;
+  const bundledKnown = !isBundled || bundled?.key === keyId;
+  const race = newerRace(downloaded, isBundled && bundled?.key === keyId ? bundled.race : null);
+
+  // Nothing on this computer yet: download it once (a failure waits for "Try again").
+  useEffect(() => {
+    if (key && bundledKnown && !race && status === undefined) void download(key.season, key.round);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keyId, bundledKnown, race, status]);
+
   // Opening a race moves focus to its title for keyboard and screen-reader users.
-  useEffect(() => title.current?.focus(), [keyId, loaded]);
+  const hasRace = race !== null;
+  useEffect(() => title.current?.focus(), [keyId, hasRace]);
 
   const calendarRound = key && F1_SEASONS.find((s) => s.season === key.season)?.rounds.find((r) => r.round === key.round);
   const circuit = calendarRound ? findCircuit(calendarRound.circuitId) : undefined;
-  const race = loaded?.key === keyId ? loaded.race : null;
 
   return (
     <div className="absolute inset-0 overflow-y-auto">
@@ -78,10 +97,21 @@ export function RaceExplorer() {
                 </h1>
                 <p className="text-ink-muted">{circuit?.name ?? ''} · Race session</p>
               </div>
-              {race && (
-                <span className="text-right text-[12px] text-ink-faint">
-                  Data: OpenF1 · fetched {new Date(race.fetchedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
-                </span>
+              {race && key && (
+                <div className="grid justify-items-end gap-1 text-right text-[12px] text-ink-faint">
+                  <span>
+                    Data: OpenF1 · fetched {new Date(race.fetchedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} · saved for offline use
+                  </span>
+                  <button
+                    type="button"
+                    disabled={status === 'loading'}
+                    onClick={() => void download(key.season, key.round)}
+                    className="rounded-md border border-line px-2.5 py-1 text-ink-muted hover:bg-surface-raised disabled:opacity-60"
+                  >
+                    {status === 'loading' ? 'Refreshing…' : 'Refresh from OpenF1'}
+                  </button>
+                  {status && status !== 'loading' && <span role="status">Refresh failed: {failure(status, error)} Showing the saved copy.</span>}
+                </div>
               )}
             </header>
 
@@ -100,17 +130,47 @@ export function RaceExplorer() {
             </nav>
 
             {!race ? (
-              <p className="text-ink-muted">{loaded?.error ? `Race data could not be read (${loaded.error}).` : 'Loading race data…'}</p>
+              <div role="status" className="grid justify-items-start gap-3 text-ink-muted">
+                <p>
+                  {!bundledKnown || status === 'loading' || status === undefined
+                    ? 'Downloading race data from OpenF1…'
+                    : failure(status, error ?? (bundled?.key === keyId ? bundled.error : undefined))}
+                </p>
+                {bundledKnown && status && status !== 'loading' && (
+                  <button type="button" onClick={() => void download(key.season, key.round)} className="rounded-lg bg-accent px-3 py-1.5 text-[13px] font-semibold text-void hover:brightness-110">
+                    Try again
+                  </button>
+                )}
+              </div>
             ) : view === 'overview' ? (
               <Overview key={keyId} race={race} />
             ) : view === 'pace' ? (
               <Pace key={keyId} race={race} />
-            ) : (
+            ) : view === 'strategy' ? (
               <Strategy key={keyId} race={race} />
+            ) : (
+              <Replay key={keyId} race={race} />
             )}
           </>
         )}
       </div>
     </div>
   );
+}
+
+/** Newest race bundled or downloaded; `downloaded` is the cache's keys, comma-joined. */
+function newestRace(downloaded: string): { season: number; round: number } | null {
+  const all = [
+    ...availableRaces(),
+    ...downloaded
+      .split(',')
+      .filter(Boolean)
+      .map((k) => ({ season: Number(k.split('-')[0]), round: Number(k.split('-')[1]) })),
+  ];
+  return all.sort((a, b) => b.season - a.season || b.round - a.round)[0] ?? null;
+}
+
+function failure(status: Exclude<RaceStatus, 'loading'>, error: string | undefined): string {
+  if (status === 'failed') return `Race data could not be downloaded. Check the connection and try again.${error ? ` (${error})` : ''}`;
+  return error ?? 'Race data is not available yet.';
 }

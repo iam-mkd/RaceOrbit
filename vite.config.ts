@@ -6,21 +6,29 @@ import tailwindcss from '@tailwindcss/vite';
 
 const host = process.env.TAURI_DEV_HOST;
 
-// The news feed sends no CORS headers. The Tauri app fetches it through Rust;
-// in the browser (dev, preview) it goes through this proxy. Keep in step with src/data/news.ts.
+// Served on our origin, so never let the browser render a proxied reply as a page:
+// plain text, no sniffing, and a sandbox if it is navigated to anyway.
+const asPlainText = (p: { on: (e: 'proxyRes', cb: (res: { headers: Record<string, unknown> }) => void) => void }) =>
+  p.on('proxyRes', (res) => {
+    res.headers['content-type'] = 'text/plain; charset=utf-8';
+    res.headers['x-content-type-options'] = 'nosniff';
+    res.headers['content-security-policy'] = "sandbox; default-src 'none'";
+  });
+
+// The news feed sends no CORS headers. The Tauri app fetches it and OpenF1 through Rust; in the
+// browser (dev, preview) they go through this proxy. Keep in step with src/data/news.ts and src/data/openf1.ts.
 const proxy = {
   '/feeds/autosport': {
     target: 'https://www.autosport.com',
     changeOrigin: true,
     rewrite: () => '/rss/f1/news/',
-    // Served on our origin, so never let the browser render it as a page:
-    // plain text, no sniffing, and a sandbox if it is navigated to anyway.
-    configure: (p: { on: (e: 'proxyRes', cb: (res: { headers: Record<string, unknown> }) => void) => void }) =>
-      p.on('proxyRes', (res) => {
-        res.headers['content-type'] = 'text/plain; charset=utf-8';
-        res.headers['x-content-type-options'] = 'nosniff';
-        res.headers['content-security-policy'] = "sandbox; default-src 'none'";
-      }),
+    configure: asPlainText,
+  },
+  '/openf1': {
+    target: 'https://api.openf1.org',
+    changeOrigin: true,
+    rewrite: (path: string) => path.replace(/^\/openf1/, ''),
+    configure: asPlainText,
   },
 };
 

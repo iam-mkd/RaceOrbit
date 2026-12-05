@@ -108,6 +108,44 @@
 - Left for M11: second race (different SC/stop pattern), provider adapter + local cache + offline reopen,
   same-opponent gaps around stops, keyboard/min-size pass, release-app check.
 
+## Race Replay dashboard (milestone plan approved 2026-12-05, not started)
+- Goal: dark HUD dashboard like the user's reference image (tower, track map, telemetry, battles, weather, radio).
+- Decisions: replays of finished races only (OpenF1 historical). Live sessions / live timing are OUT OF SCOPE for
+  the whole project (user 2026-12-05; maybe a paid tier much later). Real data only:
+  no thermals/tyre pressure/steering, swapped for car_data traces, tyre age, sectors; 4th Race Explorer view "Replay".
+- Milestones R0 (finish M11) -> R1 data + replay clock -> R2 shell/HUD -> R3 track map -> R4 tower/header/battles
+  -> R5 telemetry + sectors -> R6 weather + radio -> R7 perf/release. Plan file:
+  ~/.claude/plans/so-i-m-planning-to-snazzy-umbrella-of-14fe7259-10b2-4627-a443-702c66302c02.md
+- Open: renumber SUITE-MILESTONES (replay as M12, absorbing M13 telemetry?); radio audio rights.
+- R0 in progress 2026-12-05 (uncommitted): src/data/openf1.ts = shared adapter (app + script via Node type
+  stripping; race-control parsers moved in from scripts/*.mjs), session matched by the calendar weekend window;
+  fixture schema v3 adds laps[].starts (s after session start). state/raceStore.ts `raceorbit.races` v1 =
+  downloads kept offline, failure keeps last copy; Explorer: auto-download, Refresh, Try again; Explore race on
+  any finished round. domain stopGaps (cars ahead/behind at end of lap L-1 vs L+2). Tauri http + Vite proxy /openf1.
+- OpenF1 answers 401 to everyone while any live F1 session runs (seen 2026-12-05 ~10:00 UTC): 'busy' status.
+  Qatar fixture still v2 until OpenF1 reopens -> rebuild, then pick + build the second race.
+- User 2026-12-05: replays for Qatar and every finished 2026 race (not Abu Dhabi, still running). All races come
+  from the on-demand download; only Qatar (+ a 2nd test race) is bundled. Fixture v3 also has laps[].sectors.
+- Replay built (uncommitted, unverified on screen): domain/replay.ts (stateAt queries, tests), data/openf1Replay.ts
+  (location per car, position, intervals, weather, team_radio; car_data per followed car on demand), data/replayCache.ts
+  (IndexedDB `raceorbit-replays`), state/replayStore.ts (data + clock), explorer/replay/{Replay,TrackMap,Panels,
+  Telemetry}.tsx, "Replay" tab. Tauri CSP media-src livetiming.formula1.com for radio clips.
+- Season check: OPENF1_LIVE=1 npx vitest run src/data/races/season.live.test.ts (skipped otherwise).
+- Browser check with synthetic TEST data injected into localStorage/IndexedDB (removed afterwards), vite :1420:
+  play 4x, seek, SC/pit/chequered states, sectors, weather, battles, ] focus, Strategy stop gaps; 960x600 = 2 cols,
+  no horizontal overflow; no console errors from the app. Lint clean; only Qatar-v2 tests fail (2 files).
+- User 2026-12-05: circuit map = the actual track only, drawn from the OpenF1 location stream of that race
+  (TrackMap circuitOutline: a real clean lap's positions); no hand-drawn or generic shapes, for every race.
+- Real data 2026-12-05 18:15 IST: Qatar rebuilt (v3, 57 KB); Mexico City R19 bundled (VSC, 2 SC, red flag; top 10,
+  gaps, 5 DNFs, fastest lap HAM 1:19.268 L50 match Jolpica). Season check: all 21 finished rounds OK (not Abu Dhabi).
+- Fixed: 2026 race_control red flag = Other "RED FLAG - RACE SUSPENDED", restart = SessionStatus "SESSION STARTED"
+  (+ "OVERTAKE ENABLED" after a standing restart); Monza RED 3-6, Monaco RED 68-71. 429: Retry-After or 5..60 s backoff.
+- Real Qatar replay in browser: first download 235 s (26 requests, ~8 s each server-side), 3.7 MB in IndexedDB +
+  ~226 KB per car's telemetry; outline = ANT lap 37 (322 pts, closes within 0.1%), all 22 cars within 1.1% of it;
+  subagent screenshot: Lusail-like closed circuit, dots on line. Header name wraps; tower drops team text (tooltip).
+- 333 tests pass, tsc + lint clean. NOT done: release build (CSP media-src + OpenF1 http scope need it), commit.
+- Possible follow-ups: faster first download; skipping a red-flag stoppage during playback (30+ min idle).
+
 ## Open items (not scheduled)
 - Candidates: session times (needs licensed data), MotoGP calendar, 2027 calendar, sprint results.
 - Not run (needs a person or hardware): drag/zoom feel, resize flicker, mixed-DPI multi-monitor,

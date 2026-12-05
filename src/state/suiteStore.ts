@@ -1,11 +1,11 @@
 import { create } from 'zustand';
 
 export type SuitePage = 'home' | 'race';
-export type RaceView = 'overview' | 'pace' | 'strategy';
+export type RaceView = 'overview' | 'pace' | 'strategy' | 'replay';
 
 interface SuiteState {
   page: SuitePage;
-  /** Race open in Race Explorer; null = the newest bundled race. */
+  /** Race open in Race Explorer; null = the newest bundled or downloaded race. */
   race: { season: number; round: number } | null;
   view: RaceView;
   setPage: (page: SuitePage) => void;
