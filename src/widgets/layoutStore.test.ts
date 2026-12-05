@@ -71,6 +71,17 @@ describe('layout persistence', () => {
     expect('legacy' in w).toBe(false);
   });
 
+  it('migrates v1 window coordinates to the globe area beside the suite sidebar and toolbar', () => {
+    const v1 = JSON.stringify({
+      state: { widgets: { news: { pos: { x: 1200, y: 600 }, visible: true, compact: false, opacity: 1 }, results: { pos: { x: 40, y: 20 }, visible: true, compact: false, opacity: 1 } } },
+      version: 1,
+    });
+    const w = createLayoutStore(() => memoryStorage({ [LAYOUT_STORAGE_KEY]: v1 })).getState().widgets;
+    expect(w.news.pos).toEqual({ x: 1012, y: 544 });
+    expect(w.results.pos).toEqual({ x: 0, y: 0 });
+    expect(w.standings.pos).toBeNull();
+  });
+
   it('fills in widgets missing from current-version data (added in a later release)', () => {
     const partial = JSON.stringify({ state: { widgets: { news: { pos: null, visible: false, compact: false, opacity: 1 } } }, version: LAYOUT_VERSION });
     const w = createLayoutStore(() => memoryStorage({ [LAYOUT_STORAGE_KEY]: partial })).getState().widgets;

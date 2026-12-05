@@ -17,6 +17,15 @@
   --color-ink-faint: #5f6977;
   --color-accent: #ff4b2b;
   --color-live: #2bd97c;
+  /* Race Explorer: selection, chart series and tyre compounds. */
+  --color-select: #b29dff;
+  --color-series-a: #77c7f3;
+  --color-series-b: #ff8a69;
+  --color-soft: #fb8487;
+  --color-medium: #f0cc73;
+  --color-hard: #d1dae6;
+  --color-inter: #83d5ae;
+  --color-wet: #77a7f3;
 
   --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
   --font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
-import { clampOpacity, defaultLayout, sanitizeLayout, type Layout, type Point, type WidgetId, type WidgetLayout } from './layout';
+import { clampOpacity, defaultLayout, sanitizeLayout, WIDGET_IDS, type Layout, type Point, type WidgetId, type WidgetLayout } from './layout';
 
 export interface LayoutState {
   widgets: Layout;
@@ -16,7 +16,12 @@ export interface LayoutActions {
 }
 
 export const LAYOUT_STORAGE_KEY = 'raceorbit.layout';
-export const LAYOUT_VERSION = 1;
+export const LAYOUT_VERSION = 2;
+/**
+ * v1 positions were window coordinates; from v2 they are relative to the globe area, which
+ * sits beside the suite sidebar (188 px) and below the toolbar (56 px).
+ */
+const V1_GLOBE_AREA_OFFSET = { x: 188, y: 56 };
 
 /** Separate factory so tests can inject an in-memory storage. */
 export function createLayoutStore(storage: () => StateStorage) {
@@ -40,7 +45,17 @@ export function createLayoutStore(storage: () => StateStorage) {
         storage: createJSONStorage(storage),
         // v0 = any unversioned/foreign shape (e.g. a hand-edited or pre-release
         // entry). Keep what is valid, default the rest.
-        migrate: (persisted) => ({ widgets: sanitizeLayout((persisted as Partial<LayoutState> | null)?.widgets) }) as LayoutState & LayoutActions,
+        migrate: (persisted, version) => {
+          const widgets = sanitizeLayout((persisted as Partial<LayoutState> | null)?.widgets);
+          if (version === 1) {
+            // Keep each moved widget where it was on screen.
+            for (const id of WIDGET_IDS) {
+              const pos = widgets[id].pos;
+              if (pos) widgets[id].pos = { x: Math.max(0, pos.x - V1_GLOBE_AREA_OFFSET.x), y: Math.max(0, pos.y - V1_GLOBE_AREA_OFFSET.y) };
+            }
+          }
+          return { widgets } as LayoutState & LayoutActions;
+        },
         // Also sanitise current-version data, so widgets added later get defaults.
         merge: (persisted, current) => ({
           ...current,

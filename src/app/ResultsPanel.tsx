@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { lastFinishedRound } from '../domain/calendar';
+import { hasRaceData } from '../data/races';
 import { useCalendar } from '../state/calendarStore';
 import { resultKey, useF1Data } from '../state/f1DataStore';
+import { useSuite } from '../state/suiteStore';
 import { useLayout } from '../widgets/layoutStore';
 import { WidgetFrame } from '../widgets/WidgetFrame';
 import { DataFooter } from './DataFooter';
@@ -78,6 +80,15 @@ export function ResultsPanel() {
                     ? 'The data source returned a different race for this round, so no results are shown.'
                     : 'Loading…'}
             </p>
+          )}
+          {hasRaceData(season, round) && (
+            <button
+              type="button"
+              onClick={() => useSuite.getState().openRace(season, round)}
+              className="mt-2.5 w-full rounded-lg bg-accent px-3 py-1.5 text-[12.5px] font-semibold text-void hover:brightness-110"
+            >
+              Explore race
+            </button>
           )}
           <DataFooter fetchedAt={result?.fetchedAt} failed={status === 'failed'} />
         </>

@@ -13,6 +13,8 @@ import { useAppVisible } from '../platform/windowVisibility';
 interface GlobeCanvasProps {
   onReady: () => void;
   onError: (message: string) => void;
+  /** Stop rendering while another suite page covers the globe. */
+  paused?: boolean;
 }
 
 /**
@@ -22,12 +24,13 @@ interface GlobeCanvasProps {
  *  - half frame rate on        -> 'demand' + HalfRefreshDriver (every 2nd refresh)
  *  - otherwise                -> 'always' at display refresh, delta-time driven
  */
-export function GlobeCanvas({ onReady, onError }: GlobeCanvasProps) {
+export function GlobeCanvas({ onReady, onError, paused = false }: GlobeCanvasProps) {
   const quality = useSettings((s) => s.quality);
   const animationEnabled = useSettings((s) => s.animationEnabled);
   const halfRefresh = useSettings((s) => s.halfRefresh);
   const showPerf = useSettings((s) => s.showPerfOverlay);
-  const visible = useAppVisible();
+  const appVisible = useAppVisible();
+  const visible = appVisible && !paused;
   const preset = QUALITY_PRESETS[quality];
   const half = visible && animationEnabled && halfRefresh;
   const frameloop = !visible ? 'never' : animationEnabled && !half ? 'always' : 'demand';
