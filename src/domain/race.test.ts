@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import raw from '../data/races/2026-22-race.json';
+import mexicoRaw from '../data/races/2026-19-race.json';
 import {
   compoundChange,
   fastestLap,
@@ -12,6 +13,7 @@ import {
   pitWindows,
   raceTimeline,
   resultLabel,
+  stopGaps,
   stopsOf,
   type RaceFixture,
 } from './race';
@@ -103,7 +105,7 @@ describe('small samples', () => {
     totalLaps: 4,
     neutralised: [],
     pits: [],
-    laps: { '1': { times: [90, 89, 89.5, 89.2], pitOut: [], deleted: [] }, '2': { times: [91, 90, null, 89.9], pitOut: [], deleted: [] } },
+    laps: { '1': { times: [90, 89, 89.5, 89.2], starts: [], sectors: [], pitOut: [], deleted: [] }, '2': { times: [91, 90, null, 89.9], starts: [], sectors: [], pitOut: [], deleted: [] } },
   };
 
   it('reports insufficient comparable laps', () => {
@@ -113,5 +115,75 @@ describe('small samples', () => {
   it('rejects an unknown schema', () => {
     expect(() => parseRaceFixture({ ...qatar, schemaVersion: 1 })).toThrow();
     expect(() => parseRaceFixture({ ...qatar, laps: undefined })).toThrow();
+  });
+});
+
+describe('stopGaps', () => {
+  // Car 2 runs between 1 (2 s ahead) and 3 (3 s behind), pits at the end of lap 2 and loses 20 s.
+  const lapsFrom = (offset: number, times: number[]) => ({
+    times,
+    starts: times.map((_, i) => offset + times.slice(0, i).reduce((a, b) => a + b, 0)),
+    sectors: [],
+    pitOut: [],
+    deleted: [],
+  });
+  const base: RaceFixture = {
+    ...qatar,
+    totalLaps: 5,
+    neutralised: [],
+    drivers: qatar.drivers.slice(0, 3).map((d, i) => ({ ...d, number: i + 1 })),
+    laps: {
+      '1': lapsFrom(0, [90, 90, 90, 90, 90]),
+      '2': lapsFrom(2, [90, 100, 100, 90, 90]),
+      '3': lapsFrom(5, [90, 90, 90, 90, 90]),
+    },
+    pits: [{ number: 2, lap: 2, stationary: 2.5, lane: 20 }],
+  };
+  const stop = base.pits[0]!;
+
+  it('measures the cars ahead and behind before and after the stop', () => {
+    expect(stopGaps(base, stop)).toEqual({
+      beforeLap: 1,
+      afterLap: 4,
+      rows: [
+        { opponent: 1, side: 'ahead', before: 2, after: 22 },
+        { opponent: 3, side: 'behind', before: -3, after: 17 },
+      ],
+    });
+  });
+
+  it('flags an opponent that also pitted, a neutralised window, and a missing start', () => {
+    const both = { ...base, pits: [...base.pits, { number: 3, lap: 3, stationary: null, lane: null }] };
+    expect(stopGaps(both, stop)?.rows[1]).toMatchObject({ opponent: 3, note: 'opponent pitted' });
+    const vsc = { ...base, neutralised: [{ kind: 'VSC' as const, startLap: 3, endLap: 3 }] };
+    expect(stopGaps(vsc, stop)?.rows[0]).toMatchObject({ note: 'neutralised' });
+    expect(stopGaps(base, { ...stop, lap: 1 })).toBeNull();
+  });
+});
+
+// Checked against OpenF1 session 11404 and cross-checked with Jolpica (top 10, gaps, retirements, fastest lap).
+describe('Mexico City 2026 race fixture (red flag)', () => {
+  const mexico = parseRaceFixture(mexicoRaw);
+
+  it('classifies the field and its retirements', () => {
+    expect(mexico.classification.slice(0, 3).map((r) => [r.number, resultLabel(r)])).toEqual([
+      [3, '2:20:28.772'],
+      [44, '+0.799 s'],
+      [12, '+4.006 s'],
+    ]);
+    expect(mexico.classification.filter((r) => r.status === 'dnf')).toHaveLength(5);
+  });
+
+  it('reads the 2026-format red flag between two safety cars', () => {
+    expect(mexico.neutralised).toEqual([
+      { kind: 'VSC', startLap: 7, endLap: 8 },
+      { kind: 'SC', startLap: 44, endLap: 45 },
+      { kind: 'RED', startLap: 45, endLap: 47 },
+      { kind: 'SC', startLap: 59, endLap: 62 },
+    ]);
+  });
+
+  it('finds the fastest lap', () => {
+    expect(fastestLap(mexico)).toEqual({ number: 44, lap: 50, time: 79.268 });
   });
 });

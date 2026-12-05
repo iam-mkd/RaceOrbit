@@ -108,6 +108,29 @@
 - Left for M11: second race (different SC/stop pattern), provider adapter + local cache + offline reopen,
   same-opponent gaps around stops, keyboard/min-size pass, release-app check.
 
+## Race Replay dashboard (plan approved 2026-12-05; R0-R7 built, PR #4 open, user won't merge)
+- Goal: dark HUD dashboard like the user's reference image (tower, track map, telemetry, battles, weather, radio).
+- Decisions: replays of finished races only (OpenF1 historical). Live sessions / live timing are OUT OF SCOPE for
+  the whole project (user 2026-12-05; maybe a paid tier much later). Real data only: no thermals/tyre
+  pressure/steering, swapped for car_data traces, tyre age, sectors; 4th Race Explorer view "Replay".
+- Plan file: ~/.claude/plans/so-i-m-planning-to-snazzy-umbrella-of-14fe7259-10b2-4627-a443-702c66302c02.md
+- Open: renumber SUITE-MILESTONES (replay as M12, absorbing M13 telemetry?); radio audio rights.
+- Replays for every finished 2026 race (not Abu Dhabi). Bundled: Qatar R22 + Mexico City R19 (fixture v3:
+  laps[].starts/sectors); others download on demand (state/raceStore.ts `raceorbit.races` v1, keeps last copy).
+- Circuit map = the actual track only, from that race's OpenF1 location stream (a clean lap); never hand-drawn.
+- Code: data/openf1.ts (adapter, shared with scripts/build-race-fixture.mjs), data/openf1Replay.ts, data/replayCache.ts
+  (IndexedDB `raceorbit-replays`), domain/replay.ts, state/replayStore.ts, explorer/replay/*.
+- OpenF1: 401 without CORS to everyone during any live F1 session -> webview "Failed to fetch" -> kind
+  'unreachable' naming the lock. 429: Retry-After or 5..60 s backoff. Don't poll during sessions; user says when open.
+- Fetched directly by the webview (ACAO *, CSP connect-src api.openf1.org); NOT the Tauri http plugin (IPC
+  chunking >60 s per car). 2026 red flag = Other "RED FLAG - RACE SUSPENDED", restart = "SESSION STARTED".
+- Verified: season check all 21 rounds (OPENF1_LIVE=1 npx vitest run src/data/races/season.live.test.ts);
+  Qatar replay in browser; release app over CDP :9222 (US GP download 50 s, replay 141 s, radio played).
+- Code review (8 findings) fixed 2026-12-05: sectors, telemetry retry/debounce, lap-1 retirements, import cycle,
+  shared request pacing, refresh keeps replay position. Release exe NOT rebuilt since 70cf130 (user decides).
+- .impeccable/config.json (design-hook ignore) left uncommitted.
+- Possible follow-ups: faster first download; skipping a red-flag stoppage during playback (30+ min idle).
+
 ## Open items (not scheduled)
 - Candidates: session times (needs licensed data), MotoGP calendar, 2027 calendar, sprint results.
 - Not run (needs a person or hardware): drag/zoom feel, resize flicker, mixed-DPI multi-monitor,

@@ -52,7 +52,7 @@ export interface Neutralised {
 }
 
 export interface RaceFixture {
-  schemaVersion: 2;
+  schemaVersion: 3;
   provider: string;
   providerSessionKey: number;
   season: number;
@@ -66,10 +66,14 @@ export interface RaceFixture {
   /** Driver number -> starting position. Empty when the grid is not published. */
   grid: Record<string, number>;
   /**
-   * Driver number -> raw lap times (index 0 = lap 1, null = no time), pit-out laps and laps whose
+   * Driver number -> raw lap times (index 0 = lap 1, null = no time), when each lap started
+   * (seconds after the session start, from timing; null = unknown), sector times, pit-out laps and laps whose
    * time race control deleted (e.g. track limits). Deleted times stay for the all-laps view.
    */
-  laps: Record<string, { times: (number | null)[]; pitOut: number[]; deleted: number[] }>;
+  laps: Record<
+    string,
+    { times: (number | null)[]; starts: (number | null)[]; sectors: [number | null, number | null, number | null][]; pitOut: number[]; deleted: number[] }
+  >;
   stints: Stint[];
   pits: PitStop[];
   neutralised: Neutralised[];
@@ -81,7 +85,7 @@ export function parseRaceFixture(raw: unknown): RaceFixture {
   const laps = f?.laps;
   if (
     !f ||
-    f.schemaVersion !== 2 ||
+    f.schemaVersion !== 3 ||
     f.session !== 'race' ||
     !Array.isArray(f.drivers) ||
     !Array.isArray(f.classification) ||
@@ -90,7 +94,7 @@ export function parseRaceFixture(raw: unknown): RaceFixture {
     !Array.isArray(f.neutralised) ||
     !laps ||
     typeof laps !== 'object' ||
-    !Object.values(laps).every((l) => Array.isArray(l?.times) && Array.isArray(l.pitOut) && Array.isArray(l.deleted))
+    !Object.values(laps).every((l) => Array.isArray(l?.times) && Array.isArray(l.starts) && Array.isArray(l.sectors) && Array.isArray(l.pitOut) && Array.isArray(l.deleted))
   ) {
     throw new Error('Unsupported race data');
   }
@@ -296,4 +300,70 @@ export function raceTimeline(race: RaceFixture): TimelineEvent[] {
   const winner = race.classification.find((r) => r.position === 1);
   if (winner) events.push({ lap: race.totalLaps, text: `${name(winner.number)} takes the chequered flag` });
   return events.sort((a, b) => a.lap - b.lap);
+}
+
+/** When a car crossed the line at the end of `lap` (seconds after the session start), or null. */
+export function lineCrossing(race: RaceFixture, driver: number, lap: number): number | null {
+  const own = race.laps[driver];
+  const next = own?.starts[lap];
+  if (next != null) return next;
+  // The last lap has no next start: its own start plus its time.
+  const start = own?.starts[lap - 1];
+  const time = own?.times[lap - 1];
+  return start != null && time != null ? start + time : null;
+}
+
+export interface StopGap {
+  opponent: number;
+  /** Where the opponent ran before the stop. */
+  side: 'ahead' | 'behind';
+  /** Seconds from the stopping car to the opponent at the line (positive = opponent ahead). */
+  before: number;
+  after: number | null;
+  /** Why `after` is missing or the comparison is not like for like. */
+  note?: 'opponent pitted' | 'opponent retired' | 'neutralised';
+}
+
+export interface StopGaps {
+  /** Laps whose end gives the before and after gaps. */
+  beforeLap: number;
+  afterLap: number;
+  rows: StopGap[];
+}
+
+/** Laps after the in-lap: the out-lap and one full lap, so the stop's loss has settled. */
+export const STOP_GAP_LAPS_AFTER = 2;
+
+/**
+ * Observed gaps to the same opponents (the cars directly ahead and behind at the line before
+ * the in-lap) before and after a stop. Measurements, not a strategy attribution.
+ * Null when the stopping car's own crossings are missing.
+ */
+export function stopGaps(race: RaceFixture, stop: PitStop): StopGaps | null {
+  const beforeLap = stop.lap - 1;
+  const afterLap = stop.lap + STOP_GAP_LAPS_AFTER;
+  const own = lineCrossing(race, stop.number, beforeLap);
+  if (beforeLap < 1 || own == null) return null;
+  // Running order at the end of beforeLap: everyone who completed it, by crossing time.
+  const crossed = race.drivers
+    .map((d) => ({ number: d.number, t: lineCrossing(race, d.number, beforeLap) }))
+    .filter((c): c is { number: number; t: number } => c.t != null)
+    .sort((a, b) => a.t - b.t);
+  const at = crossed.findIndex((c) => c.number === stop.number);
+  const neighbours = [
+    { c: crossed[at - 1], side: 'ahead' as const },
+    { c: crossed[at + 1], side: 'behind' as const },
+  ];
+  const ownAfter = lineCrossing(race, stop.number, afterLap);
+  const neutral = race.neutralised.some((n) => n.startLap <= afterLap && n.endLap >= beforeLap);
+  const rows = neighbours
+    .filter((n): n is { c: { number: number; t: number }; side: 'ahead' | 'behind' } => n.c !== undefined)
+    .map(({ c, side }): StopGap => {
+      const theirAfter = lineCrossing(race, c.number, afterLap);
+      const pitted = race.pits.some((p) => p.number === c.number && p.lap >= beforeLap && p.lap <= afterLap);
+      const after = ownAfter != null && theirAfter != null ? ownAfter - theirAfter : null;
+      const note = theirAfter == null && ownAfter != null ? 'opponent retired' : pitted ? 'opponent pitted' : neutral ? 'neutralised' : undefined;
+      return { opponent: c.number, side, before: own - c.t, after, ...(note ? { note } : {}) };
+    });
+  return { beforeLap, afterLap, rows };
 }

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { lastFinishedRound } from '../domain/calendar';
-import { hasRaceData } from '../data/races';
 import { useCalendar } from '../state/calendarStore';
 import { resultKey, useF1Data } from '../state/f1DataStore';
 import { useSuite } from '../state/suiteStore';
@@ -81,7 +80,8 @@ export function ResultsPanel() {
                     : 'Loading…'}
             </p>
           )}
-          {hasRaceData(season, round) && (
+          {/* Any finished round: Race Explorer uses the bundled copy or downloads it. */}
+          {calendarRound && round <= latest && (
             <button
               type="button"
               onClick={() => useSuite.getState().openRace(season, round)}

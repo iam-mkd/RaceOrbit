@@ -5,6 +5,7 @@ import {
   driverMap,
   pitWindows,
   stintsOf,
+  stopGaps,
   stopsOf,
   type PitStop,
   type RaceFixture,
@@ -18,7 +19,7 @@ const TYRE: Record<string, [letter: string, colour: string]> = {
   INTERMEDIATE: ['I', 'var(--color-inter)'],
   WET: ['W', 'var(--color-wet)'],
 };
-const tyre = (compound: string) => TYRE[compound] ?? ['?', '#5f6977'];
+export const tyre = (compound: string) => TYRE[compound] ?? ['?', '#5f6977'];
 
 export function Strategy({ race }: { race: RaceFixture }) {
   const drivers = useMemo(() => driverMap(race), [race]);
@@ -103,7 +104,7 @@ export function Strategy({ race }: { race: RaceFixture }) {
       </Card>
 
       <Card title="Pit stop details" className="sticky top-4 self-start">
-        {selected ? <StopDetails race={race} stop={selected} name={drivers.get(selected.number)?.name ?? `Car ${selected.number}`} /> : <p className="text-ink-muted">No stops recorded.</p>}
+        {selected ? <StopDetails race={race} stop={selected} drivers={drivers} /> : <p className="text-ink-muted">No stops recorded.</p>}
         {windows.length > 0 && (
           <p className="mt-4 text-[13px] text-ink-muted">
             Observed windows (middle half of each round of stops):{' '}
@@ -115,8 +116,12 @@ export function Strategy({ race }: { race: RaceFixture }) {
   );
 }
 
-function StopDetails({ race, stop, name }: { race: RaceFixture; stop: PitStop; name: string }) {
+const signed = (s: number) => `${s >= 0 ? '+' : '−'}${Math.abs(s).toFixed(1)} s`;
+
+function StopDetails({ race, stop, drivers }: { race: RaceFixture; stop: PitStop; drivers: ReturnType<typeof driverMap> }) {
+  const name = drivers.get(stop.number)?.name ?? `Car ${stop.number}`;
   const change = compoundChange(race, stop);
+  const gaps = stopGaps(race, stop);
   const label = (c: string) => COMPOUND_LABEL[c] ?? c;
   const fields: [string, string][] = [
     ['Compound change', `${label(change.from)} → ${label(change.to)}`],
@@ -136,7 +141,39 @@ function StopDetails({ race, stop, name }: { race: RaceFixture; stop: PitStop; n
           </div>
         ))}
       </dl>
-      <p className="text-[13px] text-ink-muted">Gap comparison requires timed samples against the same opponent before and after the stop.</p>
+      <h4 className="mb-1.5 mt-4 text-[13px] font-semibold">Gaps to the same cars</h4>
+      {gaps && gaps.rows.length > 0 ? (
+        <>
+          <table className="w-full text-[13px]">
+            <thead className="text-left text-ink-muted">
+              <tr>
+                <th className="font-normal">Car</th>
+                <th className="text-right font-normal">End of lap {gaps.beforeLap}</th>
+                <th className="text-right font-normal">End of lap {gaps.afterLap}</th>
+              </tr>
+            </thead>
+            <tbody className="font-mono">
+              {gaps.rows.map((g) => (
+                <tr key={g.opponent} className="border-b border-line">
+                  <td className="py-1 font-sans">
+                    {drivers.get(g.opponent)?.code ?? g.opponent} <span className="text-ink-muted">({g.side})</span>
+                  </td>
+                  <td className="text-right">{signed(g.before)}</td>
+                  <td className="text-right">
+                    {g.after != null ? signed(g.after) : '—'}
+                    {g.note && <span className="block font-sans text-[11px] text-ink-muted">{g.note}</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-2 text-[12px] text-ink-muted">
+            Time from {drivers.get(stop.number)?.code ?? stop.number} to each car at the line; + means that car is ahead. Observed gaps, not the gain or loss caused by the strategy.
+          </p>
+        </>
+      ) : (
+        <p className="text-[13px] text-ink-muted">No timed laps before this stop to compare against.</p>
+      )}
     </>
   );
 }
