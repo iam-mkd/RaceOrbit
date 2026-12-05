@@ -32,8 +32,13 @@ export function WallpaperControl() {
       setError(String(e));
       // A command can fail after acting (e.g. disable closes the window, then cannot save),
       // so show what the host actually has, not the state before the click.
-      const { invoke } = await import('@tauri-apps/api/core');
-      const on = await invoke<boolean>('wallpaper_status').catch(() => !enable);
+      let on = !enable;
+      try {
+        const { invoke } = await import('@tauri-apps/api/core');
+        on = await invoke<boolean>('wallpaper_status');
+      } catch {
+        // Status unknown: assume the change did not happen, so the button stays usable.
+      }
       setState(on ? 'on' : 'off');
     }
   };

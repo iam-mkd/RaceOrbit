@@ -50,7 +50,8 @@ const control = await get(`race_control?session_key=${key}`);
 // Race control deletes (and occasionally reinstates) lap times, e.g.
 // "CAR 6 (HAD) TIME 1:28.157 DELETED - TRACK LIMITS AT TURN 10 LAP 19 19:32:00".
 const deletedLaps = new Map();
-for (const m of control) {
+// Apply in time order: the API does not promise a chronological array.
+for (const m of [...control].sort((x, y) => Date.parse(x.date) - Date.parse(y.date))) {
   const hit = m.message.match(/^CAR (\d+) \(\w+\) (?:TIME \S+ |LAP )(DELETED|REINSTATED)\b.* LAP (\d+)\b/);
   if (!hit) continue;
   const [, car, action, lap] = hit;
