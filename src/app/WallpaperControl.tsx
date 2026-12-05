@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { isTauri } from '../platform/windowVisibility';
 
-type State = 'unknown' | 'on' | 'off' | 'busy' | 'unavailable';
+/** 'unread': the host's status could not be read, so both actions are offered. */
+type State = 'unknown' | 'unread' | 'on' | 'off' | 'busy' | 'unavailable';
 
 /** Toolbar switch for the native live wallpaper host (desktop app only). */
 export function WallpaperControl() {
@@ -14,14 +15,13 @@ export function WallpaperControl() {
     void import('@tauri-apps/api/core')
       .then(({ invoke }) => invoke<boolean>('wallpaper_status'))
       .then((on) => live && setState(on ? 'on' : 'off'))
-      .catch(() => live && setState('off'));
+      .catch(() => live && setState('unread'));
     return () => {
       live = false;
     };
   }, []);
 
-  const toggle = async () => {
-    const enable = state !== 'on';
+  const apply = async (enable: boolean) => {
     setState('busy');
     setError(null);
     try {
@@ -32,14 +32,12 @@ export function WallpaperControl() {
       setError(String(e));
       // A command can fail after acting (e.g. disable closes the window, then cannot save),
       // so show what the host actually has, not the state before the click.
-      let on = !enable;
       try {
         const { invoke } = await import('@tauri-apps/api/core');
-        on = await invoke<boolean>('wallpaper_status');
+        setState((await invoke<boolean>('wallpaper_status')) ? 'on' : 'off');
       } catch {
-        // Status unknown: assume the change did not happen, so the button stays usable.
+        setState('unread');
       }
-      setState(on ? 'on' : 'off');
     }
   };
 
@@ -49,22 +47,25 @@ export function WallpaperControl() {
   return (
     <div className="flex items-center gap-3">
       <span role="status" className={`text-[12px] ${state === 'on' ? 'text-live' : 'text-ink-muted'}`}>
-        {state === 'on' ? 'Wallpaper on' : state === 'busy' ? 'Applying…' : 'Wallpaper off'}
+        {state === 'on' ? 'Wallpaper on' : state === 'busy' ? 'Applying…' : state === 'unread' ? 'Wallpaper status unknown' : 'Wallpaper off'}
       </span>
       {error && (
         <span role="alert" title={error} className="text-[12px] text-accent">
           Last change failed
         </span>
       )}
-      <button
-        type="button"
-        onClick={() => void toggle()}
-        disabled={state === 'busy' || state === 'unknown'}
-        title={error ?? undefined}
-        className="rounded-lg border border-line-strong bg-surface-raised px-3 py-1.5 text-[12.5px] text-ink hover:border-ink-faint disabled:opacity-50"
-      >
-        {state === 'on' ? 'Turn off wallpaper' : 'Apply live wallpaper'}
-      </button>
+      {(state === 'unread' ? [true, false] : [state !== 'on']).map((enable) => (
+        <button
+          key={String(enable)}
+          type="button"
+          onClick={() => void apply(enable)}
+          disabled={state === 'busy' || state === 'unknown'}
+          title={error ?? undefined}
+          className="rounded-lg border border-line-strong bg-surface-raised px-3 py-1.5 text-[12.5px] text-ink hover:border-ink-faint disabled:opacity-50"
+        >
+          {enable ? 'Apply live wallpaper' : 'Turn off wallpaper'}
+        </button>
+      ))}
     </div>
   );
 }
