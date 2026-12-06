@@ -13,7 +13,7 @@ on:
         required: false
         default: ''
   # TEMPORARY, remove before merging: workflow_dispatch only works once this file is on main,
-  # so a push of this file to the feature branch runs a one-race test (Qatar).
+  # so a push of this file to the feature branch runs it (every finished race missing from the CDN).
   push:
     branches: [feat/m11-race-explorer]
     paths: [.github/workflows/replays.yml]
@@ -39,7 +39,7 @@ jobs:
       AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
       R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
       BUCKET: ${{ vars.R2_BUCKET }}
-      RACES: ${{ github.event_name == 'push' && '2026-22' || inputs.races }}
+      RACES: ${{ inputs.races }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

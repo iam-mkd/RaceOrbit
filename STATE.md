@@ -152,7 +152,13 @@
   this branch = Qatar-only test, remove before merge), scripts/publish-replays.mjs (missing fixture -> PR
   branch replays/fixture-<key>; missing replay -> build + upload .br as .bin, Content-Encoding br, 1-year
   immutable), scripts/lib/resolve-ts.mjs, .env VITE_REPLAY_PACK_BASE, CSP connect-src. Dry run ok (only
-  Abu Dhabi pending, not finished). Next: push -> Qatar test run -> check headers/cache -> backfill R1–R21.
+  Abu Dhabi pending, not finished). Committed 399be1d, pushed 2026-12-06.
+- Qatar test run 47665771438: 1st try failed on OpenF1 live lock (401, after Abu Dhabi race); rerun ok:
+  2026-22-replay.bin + -telemetry.bin in R2. CDN: Content-Encoding br, 1.38 MB, 1-year immutable, CORS
+  tauri.localhost, 2nd request cf-cache-status HIT, bytes identical to local build. Dev app (:1420, cache
+  cleared) loaded Qatar from the CDN (replay 2.1 s, telemetry 1.1 s), 0 OpenF1 API calls.
+- Next: backfill R1–R21 (manual run, ~50 min); remove TEMP push trigger before merge; release exe needs
+  rebuild for the CSP; Abu Dhabi R23 auto on Mon 7 Dec 12:00 UTC only once the workflow is on main.
 - OpenF1 redistribution permission not asked yet: keep the URL unlisted.
 
 ## Open items (not scheduled)
