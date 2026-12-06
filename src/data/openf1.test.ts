@@ -147,6 +147,11 @@ describe('openF1Getter', () => {
     await expect(openF1Getter(reply(500), 'x', 0)('laps')).rejects.toMatchObject({ kind: 'failed' });
     await expect(openF1Getter(reply(200, { detail: 'x' }), 'x', 0)('laps')).resolves.toEqual([]);
   });
+
+  it('reads 404 "No results found." as an empty result, other 404s as failed', async () => {
+    await expect(openF1Getter(reply(404, { detail: 'No results found.' }), 'x', 0)('team_radio')).resolves.toEqual([]);
+    await expect(openF1Getter(reply(404, { detail: 'Not Found' }), 'x', 0)('team_radio')).rejects.toMatchObject({ kind: 'failed' });
+  });
 });
 
 describe('buildRaceFixture', () => {

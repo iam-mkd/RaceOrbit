@@ -157,7 +157,14 @@
   2026-22-replay.bin + -telemetry.bin in R2. CDN: Content-Encoding br, 1.38 MB, 1-year immutable, CORS
   tauri.localhost, 2nd request cf-cache-status HIT, bytes identical to local build. Dev app (:1420, cache
   cleared) loaded Qatar from the CDN (replay 2.1 s, telemetry 1.1 s), 0 OpenF1 API calls.
-- Next: backfill R1–R21 (manual run, ~50 min); remove TEMP push trigger before merge; release exe needs
+- Backfill run 47668580326 (6702457, 44 min): R5–R21 + R22 now on the CDN. R1–R4 failed: OpenF1 answers
+  team_radio with 404 "No results found." (no radio for those races; the app's own download failed too).
+  Fixed (uncommitted): getter reads that 404 as []; R1 built locally ok. Workflow now uploads each race
+  as soon as it's built (publish-replays.mjs runs aws s3 cp; Upload step removed). Not pushed yet: a push
+  re-runs the workflow, building R1–R4 only.
+- Monaco R6: OpenF1 location stops at 14:00 UTC (race 13:00 start) -> map shows only the first part of the
+  race (replay file 0.28 MB). Source gap, not our bug; telemetry is complete.
+- Next: remove TEMP push trigger before merge; release exe needs
   rebuild for the CSP; Abu Dhabi R23 auto on Mon 7 Dec 12:00 UTC only once the workflow is on main.
 - OpenF1 redistribution permission not asked yet: keep the URL unlisted.
 

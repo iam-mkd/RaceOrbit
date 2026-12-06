@@ -39,6 +39,7 @@ jobs:
       AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
       R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
       BUCKET: ${{ vars.R2_BUCKET }}
+      REPLAY_BASE_URL: ${{ vars.REPLAY_BASE_URL }}
       RACES: ${{ inputs.races }}
     steps:
       - uses: actions/checkout@v4
@@ -51,21 +52,9 @@ jobs:
       - name: List hosted files
         run: aws s3api list-objects-v2 --bucket "$BUCKET" --endpoint-url "$R2_ENDPOINT" --query 'Contents[].Key' --output text > hosted.txt
 
-      - name: Build missing replays
+      - name: Build and upload missing replays (each race as soon as it is built)
         # RACES is a space-separated list; word splitting is wanted.
         run: node scripts/publish-replays.mjs hosted.txt out $RACES
-
-      - name: Upload
-        if: ${{ !cancelled() }}
-        run: |
-          shopt -s nullglob
-          for f in out/*.bin.br; do
-            key="$(basename "$f" .br)"
-            aws s3 cp "$f" "s3://$BUCKET/$key" --endpoint-url "$R2_ENDPOINT" \
-              --content-encoding br --content-type application/octet-stream \
-              --cache-control 'public, max-age=31536000, immutable'
-            echo "uploaded ${{ vars.REPLAY_BASE_URL }}/$key" >> "$GITHUB_STEP_SUMMARY"
-          done
 
       - name: Pull request for new race fixtures
         if: ${{ !cancelled() }}
