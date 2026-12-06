@@ -115,8 +115,10 @@
   pressure/steering, swapped for car_data traces, tyre age, sectors; 4th Race Explorer view "Replay".
 - Plan file: ~/.claude/plans/so-i-m-planning-to-snazzy-umbrella-of-14fe7259-10b2-4627-a443-702c66302c02.md
 - Open: renumber SUITE-MILESTONES (replay as M12, absorbing M13 telemetry?); radio audio rights.
-- Replays for every finished 2026 race (not Abu Dhabi). Bundled: Qatar R22 + Mexico City R19 (fixture v3:
-  laps[].starts/sectors); others download on demand (state/raceStore.ts `raceorbit.races` v1, keeps last copy).
+- Replays for every finished 2026 race (not Abu Dhabi). Bundled: R1–R22 (fixture v3, laps[].starts/sectors;
+  R1–18/20/21 added 2026-12-06, uncommitted, 1.3 MB total, lazy-loaded); Abu Dhabi R23 to add once finished
+  (OpenF1 session 11436). OpenF1 lists cancelled Sakhir 11261 / Jeddah 11269: skipped. Winners not yet
+  cross-checked with Jolpica (scripted requests 403). Location/telemetry still download on demand.
 - Circuit map = the actual track only, from that race's OpenF1 location stream (a clean lap); never hand-drawn.
 - Code: data/openf1.ts (adapter, shared with scripts/build-race-fixture.mjs), data/openf1Replay.ts, data/replayCache.ts
   (IndexedDB `raceorbit-replays`), domain/replay.ts, state/replayStore.ts, explorer/replay/*.
@@ -129,6 +131,9 @@
 - Code review (8 findings) fixed 2026-12-05: sectors, telemetry retry/debounce, lap-1 retirements, import cycle,
   shared request pacing, refresh keeps replay position. Release exe NOT rebuilt since 70cf130 (user decides).
 - .impeccable/config.json (design-hook ignore) left uncommitted.
+- `tauri build` 2026-12-06: exe builds; NSIS bundling fails ("timeout: global", GitHub ~100 KB/s) and Defender
+  flags nsis_tauri_utils v0.6.1 zip as Trojan:Win32/Suschil!rfn. NSIS 3.13 extracted by hand to
+  %LOCALAPPDATA%\tauri\NSIS; plugin DLL missing. Awaiting user's call on the Defender detection.
 - Possible follow-ups: faster first download; skipping a red-flag stoppage during playback (30+ min idle).
 
 ## Open items (not scheduled)
