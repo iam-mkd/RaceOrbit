@@ -1,0 +1,86 @@
+# Builds packed replays of finished races from OpenF1 and uploads them to the R2 bucket behind
+# REPLAY_BASE_URL (scripts/publish-replays.mjs). New race fixtures come back as a pull request.
+# Secrets: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY. Variables: R2_BUCKET, REPLAY_BASE_URL.
+name: Replays
+
+on:
+  schedule:
+    - cron: '0 12 * * 1' # Monday 12:00 UTC, after every race weekend has settled
+  workflow_dispatch:
+    inputs:
+      races:
+        description: 'Only these races, e.g. "2026-22 2026-23" (empty: every finished race missing from the CDN)'
+        required: false
+        default: ''
+  # TEMPORARY, remove before merging: workflow_dispatch only works once this file is on main,
+  # so a push of this file to the feature branch runs a one-race test (Qatar).
+  push:
+    branches: [feat/m11-race-explorer]
+    paths: [.github/workflows/replays.yml]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: replays
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      # R2 rejects the newer default checksum headers of AWS CLI v2.
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      BUCKET: ${{ vars.R2_BUCKET }}
+      RACES: ${{ github.event_name == 'push' && '2026-22' || inputs.races }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: List hosted files
+        run: aws s3api list-objects-v2 --bucket "$BUCKET" --endpoint-url "$R2_ENDPOINT" --query 'Contents[].Key' --output text > hosted.txt
+
+      - name: Build missing replays
+        # RACES is a space-separated list; word splitting is wanted.
+        run: node scripts/publish-replays.mjs hosted.txt out $RACES
+
+      - name: Upload
+        if: ${{ !cancelled() }}
+        run: |
+          shopt -s nullglob
+          for f in out/*.bin.br; do
+            key="$(basename "$f" .br)"
+            aws s3 cp "$f" "s3://$BUCKET/$key" --endpoint-url "$R2_ENDPOINT" \
+              --content-encoding br --content-type application/octet-stream \
+              --cache-control 'public, max-age=31536000, immutable'
+            echo "uploaded ${{ vars.REPLAY_BASE_URL }}/$key" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Pull request for new race fixtures
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
+          for f in $(git ls-files --others --exclude-standard src/data/races); do
+            key="$(basename "$f" -race.json)"
+            git switch -c "replays/fixture-$key" "$GITHUB_SHA"
+            git add "$f"
+            git commit -m "Add race fixture $key from OpenF1"
+            git push origin "replays/fixture-$key"
+            gh pr create --base main --head "replays/fixture-$key" --title "Race fixture $key" \
+              --body "Built from OpenF1 by the Replays workflow. Check the classification against the official result before merging."
+            git switch --detach "$GITHUB_SHA"
+          done

@@ -3,6 +3,7 @@ import { OpenF1Error, type OpenF1ErrorKind } from '../data/openf1';
 import { downloadCarData, downloadReplay } from '../data/openf1Replay';
 import { appOpenF1Get } from '../data/races/download';
 import { indexedDbReplayCache, type ReplayCache } from '../data/replayCache';
+import { packedReplayDownloads } from '../data/replayPack';
 import type { RaceFixture } from '../domain/race';
 import type { CarTrace, ReplayData } from '../domain/replay';
 import { raceKey } from './raceStore';
@@ -88,7 +89,11 @@ export function createReplayStore(cache: ReplayCache, source: ReplaySource, make
   });
 }
 
-export const useReplayData = createReplayStore(indexedDbReplayCache, { replay: downloadReplay, car: downloadCarData });
+/** Packed files from VITE_REPLAY_PACK_BASE when set (see data/replayPack.ts), else OpenF1. */
+export const useReplayData = createReplayStore(
+  indexedDbReplayCache,
+  packedReplayDownloads(import.meta.env.VITE_REPLAY_PACK_BASE, { replay: downloadReplay, car: downloadCarData }),
+);
 
 export const REPLAY_SPEEDS = [1, 4, 16, 64] as const;
 

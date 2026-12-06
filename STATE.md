@@ -135,6 +135,25 @@
   flags nsis_tauri_utils v0.6.1 zip as Trojan:Win32/Suschil!rfn. NSIS 3.13 extracted by hand to
   %LOCALAPPDATA%\tauri\NSIS; plugin DLL missing. Awaiting user's call on the Defender detection.
 - Possible follow-ups: faster first download; skipping a red-flag stoppage during playback (30+ min idle).
+- Faster download (2026-12-06, proposed, not approved): pre-build packed replay per race, host on CDN, app
+  fetches one file. FastF1 3.10 tested and ruled out: livetiming.formula1.com/static now 401 without an
+  F1 TV subscription sign-in (all seasons), FastF1 mirror 404. OpenF1 stays the source.
+- scripts/build-replay-pack.mjs (uncommitted): replay (+ --telemetry all cars) -> "RORP" packed file, round
+  trip checked. Qatar R22: replay 60 MB JSON / 37 s from OpenF1 -> 3.9 MB packed, 1.38 MB brotli;
+  telemetry 73 MB / 110 s -> 5.1 MB, 1.09 MB brotli.
+- Loader (uncommitted): data/replayPack.ts (pack/unpack shared with the script; packedReplayDownloads tries
+  <base>/<s>-<r>-replay.bin and -telemetry.bin, else OpenF1). Base = VITE_REPLAY_PACK_BASE; unset = OpenF1
+  only (current default). Host must send Content-Encoding br; Tauri CSP connect-src needs the host added.
+  361 tests, tsc, lint pass. Browser check (temp /replays + .env.packed, port 1432): Qatar replay +
+  telemetry from the 2 files, 0 OpenF1 API requests, playback runs.
+- CDN (user set up 2026-12-06): R2 bucket raceorbit-replays at https://replays.mrinmoydas.dev (CORS ok for
+  tauri.localhost, verified). GitHub secrets R2_ACCOUNT_ID/ACCESS_KEY_ID/SECRET_ACCESS_KEY, vars R2_BUCKET,
+  REPLAY_BASE_URL. Uncommitted: .github/workflows/replays.yml (Mon 12:00 UTC + manual; TEMP push trigger on
+  this branch = Qatar-only test, remove before merge), scripts/publish-replays.mjs (missing fixture -> PR
+  branch replays/fixture-<key>; missing replay -> build + upload .br as .bin, Content-Encoding br, 1-year
+  immutable), scripts/lib/resolve-ts.mjs, .env VITE_REPLAY_PACK_BASE, CSP connect-src. Dry run ok (only
+  Abu Dhabi pending, not finished). Next: push -> Qatar test run -> check headers/cache -> backfill R1–R21.
+- OpenF1 redistribution permission not asked yet: keep the URL unlisted.
 
 ## Open items (not scheduled)
 - Candidates: session times (needs licensed data), MotoGP calendar, 2027 calendar, sprint results.
