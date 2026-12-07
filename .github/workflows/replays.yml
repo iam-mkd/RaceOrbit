@@ -1,0 +1,85 @@
+# Builds packed replays of finished races from OpenF1 and uploads them to the R2 bucket behind
+# REPLAY_BASE_URL (scripts/publish-replays.mjs). New race fixtures come back as a pull request.
+# Secrets: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY. Variables: R2_BUCKET, REPLAY_BASE_URL.
+name: Replays
+
+on:
+  schedule:
+    # Monday 20:00 UTC: after every race has settled (publish-replays.mjs waits 12 h after the
+    # weekend's local midnight; the latest is Mexico City, 18:00 UTC on Monday).
+    - cron: '0 20 * * 1'
+  workflow_dispatch:
+    inputs:
+      races:
+        description: 'Only these races, e.g. "2026-22 2026-23" (empty: every finished race missing from the CDN)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: replays
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    # The R2 keys are given only to the steps that use R2, not to npm ci and its install scripts.
+    env:
+      AWS_DEFAULT_REGION: auto
+      # R2 rejects the newer default checksum headers of AWS CLI v2.
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      BUCKET: ${{ vars.R2_BUCKET }}
+      REPLAY_BASE_URL: ${{ vars.REPLAY_BASE_URL }}
+      RACES: ${{ inputs.races }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: List hosted files
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: aws s3api list-objects-v2 --bucket "$BUCKET" --endpoint-url "$R2_ENDPOINT" --query 'Contents[].Key' --output text > hosted.txt
+
+      - name: Build and upload missing replays (each race as soon as it is built)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        # RACES is a space-separated list; word splitting is wanted.
+        run: node scripts/publish-replays.mjs hosted.txt out $RACES
+
+      - name: Pull request for new race fixtures
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
+          for f in $(git ls-files --others --exclude-standard src/data/races); do
+            key="$(basename "$f" -race.json)"
+            git switch -c "replays/fixture-$key" "$GITHUB_SHA"
+            git add "$f"
+            git commit -m "Add race fixture $key from OpenF1"
+            git push origin "replays/fixture-$key"
+            gh pr create --base main --head "replays/fixture-$key" --title "Race fixture $key" \
+              --body "Built from OpenF1 by the Replays workflow. Check the classification against the official result before merging."
+            git switch --detach "$GITHUB_SHA"
+          done
+          # A fixture branch whose pull request was never opened (e.g. gh failed after the push).
+          # Branches with any pull request, open or closed, are left alone.
+          for b in $(git ls-remote --heads origin 'replays/fixture-*' | sed 's#.*refs/heads/##'); do
+            if [ "$(gh pr list --head "$b" --state all --json number --jq length)" = 0 ]; then
+              gh pr create --base main --head "$b" --title "Race fixture ${b#replays/fixture-}" \
+                --body "Built from OpenF1 by the Replays workflow. Check the classification against the official result before merging."
+            fi
+          done

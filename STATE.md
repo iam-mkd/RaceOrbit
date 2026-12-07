@@ -115,8 +115,10 @@
   pressure/steering, swapped for car_data traces, tyre age, sectors; 4th Race Explorer view "Replay".
 - Plan file: ~/.claude/plans/so-i-m-planning-to-snazzy-umbrella-of-14fe7259-10b2-4627-a443-702c66302c02.md
 - Open: renumber SUITE-MILESTONES (replay as M12, absorbing M13 telemetry?); radio audio rights.
-- Replays for every finished 2026 race (not Abu Dhabi). Bundled: Qatar R22 + Mexico City R19 (fixture v3:
-  laps[].starts/sectors); others download on demand (state/raceStore.ts `raceorbit.races` v1, keeps last copy).
+- Replays for every finished 2026 race (not Abu Dhabi). Bundled: R1–R22 (fixture v3, laps[].starts/sectors;
+  R1–18/20/21 added 2026-12-06, uncommitted, 1.3 MB total, lazy-loaded); Abu Dhabi R23 to add once finished
+  (OpenF1 session 11436). OpenF1 lists cancelled Sakhir 11261 / Jeddah 11269: skipped. Winners not yet
+  cross-checked with Jolpica (scripted requests 403). Location/telemetry still download on demand.
 - Circuit map = the actual track only, from that race's OpenF1 location stream (a clean lap); never hand-drawn.
 - Code: data/openf1.ts (adapter, shared with scripts/build-race-fixture.mjs), data/openf1Replay.ts, data/replayCache.ts
   (IndexedDB `raceorbit-replays`), domain/replay.ts, state/replayStore.ts, explorer/replay/*.
@@ -129,7 +131,71 @@
 - Code review (8 findings) fixed 2026-12-05: sectors, telemetry retry/debounce, lap-1 retirements, import cycle,
   shared request pacing, refresh keeps replay position. Release exe NOT rebuilt since 70cf130 (user decides).
 - .impeccable/config.json (design-hook ignore) left uncommitted.
+- `tauri build` 2026-12-06: exe builds; NSIS bundling fails ("timeout: global", GitHub ~100 KB/s) and Defender
+  flags nsis_tauri_utils v0.6.1 zip as Trojan:Win32/Suschil!rfn. NSIS 3.13 extracted by hand to
+  %LOCALAPPDATA%\tauri\NSIS; plugin DLL missing. Awaiting user's call on the Defender detection.
 - Possible follow-ups: faster first download; skipping a red-flag stoppage during playback (30+ min idle).
+- Faster download (2026-12-06, proposed, not approved): pre-build packed replay per race, host on CDN, app
+  fetches one file. FastF1 3.10 tested and ruled out: livetiming.formula1.com/static now 401 without an
+  F1 TV subscription sign-in (all seasons), FastF1 mirror 404. OpenF1 stays the source.
+- scripts/build-replay-pack.mjs (uncommitted): replay (+ --telemetry all cars) -> "RORP" packed file, round
+  trip checked. Qatar R22: replay 60 MB JSON / 37 s from OpenF1 -> 3.9 MB packed, 1.38 MB brotli;
+  telemetry 73 MB / 110 s -> 5.1 MB, 1.09 MB brotli.
+- Loader (uncommitted): data/replayPack.ts (pack/unpack shared with the script; packedReplayDownloads tries
+  <base>/<s>-<r>-replay.bin and -telemetry.bin, else OpenF1). Base = VITE_REPLAY_PACK_BASE; unset = OpenF1
+  only (current default). Host must send Content-Encoding br; Tauri CSP connect-src needs the host added.
+  361 tests, tsc, lint pass. Browser check (temp /replays + .env.packed, port 1432): Qatar replay +
+  telemetry from the 2 files, 0 OpenF1 API requests, playback runs.
+- CDN (user set up 2026-12-06): R2 bucket raceorbit-replays at https://replays.mrinmoydas.dev (CORS ok for
+  tauri.localhost, verified). GitHub secrets R2_ACCOUNT_ID/ACCESS_KEY_ID/SECRET_ACCESS_KEY, vars R2_BUCKET,
+  REPLAY_BASE_URL. Uncommitted: .github/workflows/replays.yml (Mon 12:00 UTC + manual; TEMP push trigger on
+  this branch = Qatar-only test, remove before merge), scripts/publish-replays.mjs (missing fixture -> PR
+  branch replays/fixture-<key>; missing replay -> build + upload .br as .bin, Content-Encoding br, 1-year
+  immutable), scripts/lib/resolve-ts.mjs, .env VITE_REPLAY_PACK_BASE, CSP connect-src. Dry run ok (only
+  Abu Dhabi pending, not finished). Committed 399be1d, pushed 2026-12-06.
+- Qatar test run 47665771438: 1st try failed on OpenF1 live lock (401, after Abu Dhabi race); rerun ok:
+  2026-22-replay.bin + -telemetry.bin in R2. CDN: Content-Encoding br, 1.38 MB, 1-year immutable, CORS
+  tauri.localhost, 2nd request cf-cache-status HIT, bytes identical to local build. Dev app (:1420, cache
+  cleared) loaded Qatar from the CDN (replay 2.1 s, telemetry 1.1 s), 0 OpenF1 API calls.
+- Backfill run 47668580326 (6702457, 44 min): R5–R21 + R22 now on the CDN. R1–R4 failed: OpenF1 answers
+  team_radio with 404 "No results found." (no radio for those races; the app's own download failed too).
+  Fixed in fbe48ee (pushed): getter reads that 404 as []; workflow uploads each race as soon as it's built.
+  Run 47674458345 built R1–R4: all 44 files (R1–R22 replay + telemetry) answer 200 on the CDN.
+- Abu Dhabi R23 done 2026-12-07 (run 47779373760, 0fd932a): replay 1.38 MB + telemetry 1.13 MB on the CDN
+  (200). Fixture PR iam-mkd/RaceOrbit#5 (session 11436; podium VER, PIA, ANT; gaps 1.672 / 2.315 s):
+  user to check against the official result before merging. All 23 rounds of 2026 now on the CDN.
+- 2026-12-07: temporary push trigger removed (workflow = Mon schedule + manual, runs once on main).
+  R23 fixture copied into this branch too (same file as PR #5). User: OpenF1 agreed to public hosting
+  (open data, non-commercial project) -> licence question closed.
+- Release exe rebuilt 2026-12-07 14:00 (`tauri build --no-bundle`, installer still blocked by NSIS/Defender):
+  CSP + CDN base + R1–R23 fixtures. Over CDP :9222 (R23 cache cleared): Replay fetched 2026-23-replay.bin
+  (1.4 s) + telemetry (1.3 s) from the CDN, 0 OpenF1 calls, no error text.
+- PR #4 was merged 2026-12-05 (before the CDN work). The CDN commits have no PR of their own; fixture PR #5
+  (branched from this branch) shows them all, and CodeRabbit reviewed them there (11 findings).
+- CodeRabbit round on #5, fixed (uncommitted): cron Mon 20:00 UTC (Mexico settles 18:00); CDN fetch 30 s
+  timeout -> OpenF1 fallback; telemetry files carry providerSessionKey (missing = older file, accepted);
+  pending fixture branch -> packs built from its copy; orphan fixture branch -> PR created. Push trigger
+  finding already fixed (2b02f02). 364 tests, tsc, lint pass.
+- Data findings (all verified, all copied as-is from OpenF1): R1 pit laps wrong/missing vs pitOut + stints;
+  R20 car 18 stint starts 6 laps before its stop; R23 car 63 lap-1 time copied from lap 20, car 3 lap
+  starts jump/duplicate, 6 cars with overlapping stints. User chose (2026-12-07): reconcile in the builder.
+- Done (uncommitted), data/openf1.ts: lap 1 time dropped when lap 1 has no start; repairLapStarts (single
+  off start; run stamped one lap late up to a repeated start; lone jumps kept, e.g. R12 red flag);
+  reconcilePits (stop matched to a pit-out lap by lap number or nearest pit-out start <= 90 s; stops a
+  pit-out lap implies added without durations; lap-0 rows dropped); alignStints (stints = stops + 1:
+  start on pit-out lap, else overlaps trimmed). All 23 fixtures rebuilt (same session keys/results):
+  0 pit/pit-out mismatches, 0 overlaps, 0 lap-1 copies; 5 stints left unaligned where stints != stops + 1.
+  374 tests pass. Strategy view R23 checked in dev. Exe + PR #5 copy of R23 now stale (rebuild / close).
+- Monaco R6: OpenF1 location stops at 14:00 UTC (race 13:00 start) -> map shows only the first part of the
+  race (replay file 0.28 MB). Source gap, not our bug; telemetry is complete.
+- CodeRabbit PR #6 round: lap-start run left alone when any start unknown; stops numbered lap 0 after
+  pit-out correction dropped; pit lanes > 120 s (red flag) -> null; clipStints drops/clamps stints past
+  a car's classified laps; CDN replay/telemetry shape-checked (typed arrays, equal lengths, weather/radio entries) else OpenF1.
+  R6/7/9/10/12/13/19/21 rebuilt: 0 lap-0 stops, 0 lanes > 120 s, 0 stints past the finish. 379 tests.
+  User to add localhost:4173 + :1431 to R2 CORS. 404 "No results" = empty only for team_radio; R2 keys
+  only on the R2 steps (not npm ci). All 46 hosted packs checked: no empty traces. Release exe now stale (fixtures changed).
+- Next: remove TEMP push trigger before merge; release exe needs
+  rebuild for the CSP; Abu Dhabi R23 auto on Mon 7 Dec 12:00 UTC only once the workflow is on main.
 
 ## Open items (not scheduled)
 - Candidates: session times (needs licensed data), MotoGP calendar, 2027 calendar, sprint results.
