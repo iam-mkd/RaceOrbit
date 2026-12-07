@@ -12,12 +12,6 @@ on:
         description: 'Only these races, e.g. "2026-22 2026-23" (empty: every finished race missing from the CDN)'
         required: false
         default: ''
-  # TEMPORARY, remove before merging: workflow_dispatch only works once this file is on main,
-  # so a push of this file to the feature branch runs it (every finished race missing from the CDN;
-  # last used for Abu Dhabi 2026-23).
-  push:
-    branches: [feat/m11-race-explorer]
-    paths: [.github/workflows/replays.yml]
 
 permissions:
   contents: write

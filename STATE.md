@@ -161,13 +161,19 @@
   team_radio with 404 "No results found." (no radio for those races; the app's own download failed too).
   Fixed in fbe48ee (pushed): getter reads that 404 as []; workflow uploads each race as soon as it's built.
   Run 47674458345 built R1–R4: all 44 files (R1–R22 replay + telemetry) answer 200 on the CDN.
-- Abu Dhabi R23 build started Mon 7 Dec 08:19 UTC via the push trigger (OpenF1 open): builds fixture ->
-  PR replays/fixture-2026-23, uploads R23 replay + telemetry.
+- Abu Dhabi R23 done 2026-12-07 (run 47779373760, 0fd932a): replay 1.38 MB + telemetry 1.13 MB on the CDN
+  (200). Fixture PR iam-mkd/RaceOrbit#5 (session 11436; podium VER, PIA, ANT; gaps 1.672 / 2.315 s):
+  user to check against the official result before merging. All 23 rounds of 2026 now on the CDN.
+- 2026-12-07: temporary push trigger removed (workflow = Mon schedule + manual, runs once on main).
+  R23 fixture copied into this branch too (same file as PR #5). User: OpenF1 agreed to public hosting
+  (open data, non-commercial project) -> licence question closed.
+- Release exe rebuilt 2026-12-07 14:00 (`tauri build --no-bundle`, installer still blocked by NSIS/Defender):
+  CSP + CDN base + R1–R23 fixtures. Over CDP :9222 (R23 cache cleared): Replay fetched 2026-23-replay.bin
+  (1.4 s) + telemetry (1.3 s) from the CDN, 0 OpenF1 calls, no error text.
 - Monaco R6: OpenF1 location stops at 14:00 UTC (race 13:00 start) -> map shows only the first part of the
   race (replay file 0.28 MB). Source gap, not our bug; telemetry is complete.
 - Next: remove TEMP push trigger before merge; release exe needs
   rebuild for the CSP; Abu Dhabi R23 auto on Mon 7 Dec 12:00 UTC only once the workflow is on main.
-- OpenF1 redistribution permission not asked yet: keep the URL unlisted.
 
 ## Open items (not scheduled)
 - Candidates: session times (needs licensed data), MotoGP calendar, 2027 calendar, sprint results.
