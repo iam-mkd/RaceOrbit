@@ -159,9 +159,10 @@
   cleared) loaded Qatar from the CDN (replay 2.1 s, telemetry 1.1 s), 0 OpenF1 API calls.
 - Backfill run 47668580326 (6702457, 44 min): R5–R21 + R22 now on the CDN. R1–R4 failed: OpenF1 answers
   team_radio with 404 "No results found." (no radio for those races; the app's own download failed too).
-  Fixed (uncommitted): getter reads that 404 as []; R1 built locally ok. Workflow now uploads each race
-  as soon as it's built (publish-replays.mjs runs aws s3 cp; Upload step removed). Not pushed yet: a push
-  re-runs the workflow, building R1–R4 only.
+  Fixed in fbe48ee (pushed): getter reads that 404 as []; workflow uploads each race as soon as it's built.
+  Run 47674458345 built R1–R4: all 44 files (R1–R22 replay + telemetry) answer 200 on the CDN.
+- Abu Dhabi R23 build started Mon 7 Dec 08:19 UTC via the push trigger (OpenF1 open): builds fixture ->
+  PR replays/fixture-2026-23, uploads R23 replay + telemetry.
 - Monaco R6: OpenF1 location stops at 14:00 UTC (race 13:00 start) -> map shows only the first part of the
   race (replay file 0.28 MB). Source gap, not our bug; telemetry is complete.
 - Next: remove TEMP push trigger before merge; release exe needs
