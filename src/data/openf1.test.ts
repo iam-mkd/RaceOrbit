@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildRaceFixture, deletedLapsFrom, neutralisedPeriods, OpenF1Error, openF1Getter, pickRaceSession } from './openf1';
+import { alignStints, buildRaceFixture, deletedLapsFrom, neutralisedPeriods, OpenF1Error, openF1Getter, pickRaceSession, reconcilePits, repairLapStarts } from './openf1';
+import type { Stint } from '../domain/race';
 
 let t = 0;
 const msg = (lap: number | null, category: string, message: string, extra: Record<string, unknown> = {}) => ({ date: new Date(Date.UTC(2026, 0, 1, 0, 0, t++)).toISOString(), lap_number: lap, category, message, flag: null, scope: null, ...extra });
@@ -176,5 +177,77 @@ describe('buildRaceFixture', () => {
     expect(fixture).toMatchObject({ schemaVersion: 3, season: 2026, round: 22, totalLaps: 2, grid: { '1': 3 } });
     expect(fixture.laps['1']).toEqual({ times: [null, 90.25], starts: [null, 190.25], sectors: [[null, null, null], [30, 30.25, null]], pitOut: [], deleted: [] });
     expect(fixture.classification[0]).toMatchObject({ number: 1, status: 'finished', duration: 180.5, gap: 0 });
+  });
+});
+
+describe('repairLapStarts', () => {
+  it('leaves consistent starts alone', () => {
+    expect(repairLapStarts([0, 90, 180], [90, 90, 90])).toEqual([0, 90, 180]);
+  });
+
+  it('fixes one start that is off by a second or two', () => {
+    expect(repairLapStarts([0, 90, 182.5, 270], [90, 90, 90, 90])).toEqual([0, 90, 180, 270]);
+  });
+
+  it('shifts back a run stamped one lap late, up to the duplicated start where it lines up again', () => {
+    // Laps 3-5 carry the next lap's start; lap 6 repeats lap 5's start (the missed crossing returns).
+    expect(repairLapStarts([0, 90, 270, 360, 450, 450, 540], [90, 90, 90, 90, null, 90, 90])).toEqual([0, 90, 180, 270, 360, 450, 540]);
+  });
+
+  it('keeps a lone jump: the lap time is the odd one (e.g. a red-flag stoppage left out of it)', () => {
+    expect(repairLapStarts([0, 90, 180, 300, 390], [90, 90, 64.4, 90, 90])).toEqual([0, 90, 180, 300, 390]);
+  });
+});
+
+describe('reconcilePits', () => {
+  const laps = { 1: { times: [], starts: [0, 90, 180, 270, 360, 450], sectors: [], pitOut: [3, 6], deleted: [] } };
+
+  it('keeps a stop whose lap matches a pit-out lap', () => {
+    expect(reconcilePits(laps, [{ number: 1, lap: 2, stationary: 2.4, lane: 20, t: 175 }])).toEqual([
+      { number: 1, lap: 2, stationary: 2.4, lane: 20 },
+      { number: 1, lap: 5, stationary: null, lane: null },
+    ]);
+  });
+
+  it('takes the lap from the timestamp when the lap number fits no pit-out lap, and drops duplicates', () => {
+    const rows = [
+      { number: 1, lap: 46, stationary: 2.9, lane: 18.3, t: 440 },
+      { number: 1, lap: 5, stationary: null, lane: 18.3, t: null },
+      { number: 1, lap: 2, stationary: 2.5, lane: 19, t: 170 },
+    ];
+    expect(reconcilePits(laps, rows)).toEqual([
+      { number: 1, lap: 2, stationary: 2.5, lane: 19 },
+      { number: 1, lap: 5, stationary: 2.9, lane: 18.3 },
+    ]);
+  });
+
+  it('moves a stop numbered by its pit-out lap, or timed just after the line, to the lap before', () => {
+    expect(reconcilePits(laps, [{ number: 1, lap: 3, stationary: 2.5, lane: 19, t: null }])).toEqual([
+      { number: 1, lap: 2, stationary: 2.5, lane: 19 },
+      { number: 1, lap: 5, stationary: null, lane: null },
+    ]);
+    expect(reconcilePits(laps, [{ number: 1, lap: 46, stationary: 2.9, lane: 18.3, t: 185 }])).toEqual([
+      { number: 1, lap: 2, stationary: 2.9, lane: 18.3 },
+      { number: 1, lap: 5, stationary: null, lane: null },
+    ]);
+  });
+
+  it('does not count a pit-lane start as a stop', () => {
+    const fromPits = { 1: { ...laps[1], pitOut: [1] } };
+    expect(reconcilePits(fromPits, [{ number: 1, lap: 0, stationary: null, lane: 40, t: -300 }])).toEqual([]);
+  });
+});
+
+describe('alignStints', () => {
+  const stint = (n: number, lapStart: number, lapEnd: number, compound: string): Stint => ({ number: 1, stint: n, lapStart, lapEnd, compound, tyreAge: 0 });
+
+  it('starts each stint on the lap after its stop', () => {
+    const stints = [stint(1, 1, 9, 'INTERMEDIATE'), stint(2, 10, 30, 'SOFT')];
+    expect(alignStints(stints, [{ number: 1, lap: 16, stationary: 2.7, lane: 24 }])).toEqual([stint(1, 1, 16, 'INTERMEDIATE'), stint(2, 17, 30, 'SOFT')]);
+  });
+
+  it('trims overlaps when stints and stops do not pair up (e.g. a drive-through)', () => {
+    const stints = [stint(1, 1, 20, 'UNKNOWN'), stint(2, 15, 34, 'MEDIUM'), stint(3, 35, 58, 'SOFT')];
+    expect(alignStints(stints, [])).toEqual([stint(1, 1, 14, 'UNKNOWN'), stint(2, 15, 34, 'MEDIUM'), stint(3, 35, 58, 'SOFT')]);
   });
 });

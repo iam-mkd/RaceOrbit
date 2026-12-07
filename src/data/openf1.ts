@@ -4,7 +4,7 @@
  * scripts/build-race-fixture.mjs, which runs this file under Node's type stripping, so it has
  * no value imports: callers pass the fetch function and the weekend's time window.
  */
-import type { ClassifiedRow, FinishStatus, Neutralised, RaceFixture } from '../domain/race';
+import type { ClassifiedRow, FinishStatus, Neutralised, PitStop, RaceFixture, Stint } from '../domain/race';
 
 export const OPENF1_BASE = 'https://api.openf1.org/v1';
 
@@ -162,9 +162,11 @@ export function buildRaceFixture(raw: RawRace, round: number, fetchedAt: string)
       sectors[i] = [num(l.duration_sector_1), num(l.duration_sector_2), num(l.duration_sector_3)];
       if (l.is_pit_out_lap === true) pitOut.push(i + 1);
     }
+    // OpenF1 sometimes fills a lap 1 without a start with a copy of a later lap's time: drop it.
+    if (times.length && starts[0] == null) times[0] = null;
     // Raw times stay for the all-laps view; deleted laps are listed so metrics can exclude them.
     const deleted = [...(deletedLaps.get(driver) ?? [])].sort((a, b) => a - b);
-    laps[driver] = { times, starts, sectors, pitOut: pitOut.sort((a, b) => a - b), deleted };
+    laps[driver] = { times, starts: repairLapStarts(starts, times), sectors, pitOut: pitOut.sort((a, b) => a - b), deleted };
   }
 
   const status = (r: Row): FinishStatus => (r.dsq === true ? 'dsq' : r.dns === true ? 'dns' : r.dnf === true ? 'dnf' : 'finished');
@@ -180,6 +182,31 @@ export function buildRaceFixture(raw: RawRace, round: number, fetchedAt: string)
       points: num(r.points) ?? 0,
     }))
     .sort((a, b) => (a.position ?? 99) - (b.position ?? 99) || b.laps - a.laps);
+
+  const pits = reconcilePits(
+    laps,
+    raw.pits.map((p) => {
+      const t = time(p.date);
+      return {
+        number: num(p.driver_number) ?? 0,
+        lap: num(p.lap_number) ?? 0,
+        stationary: num(p.stop_duration),
+        lane: num(p.lane_duration) ?? num(p.pit_duration),
+        t: t != null && start != null ? (t - start) / 1000 : null,
+      };
+    }),
+  );
+  const stints = alignStints(
+    raw.stints.map((s) => ({
+      number: num(s.driver_number) ?? 0,
+      stint: num(s.stint_number) ?? 0,
+      lapStart: num(s.lap_start) ?? 0,
+      lapEnd: num(s.lap_end) ?? 0,
+      compound: str(s.compound) ?? 'UNKNOWN',
+      tyreAge: num(s.tyre_age_at_start),
+    })),
+    pits,
+  );
 
   return {
     schemaVersion: 3,
@@ -203,22 +230,134 @@ export function buildRaceFixture(raw: RawRace, round: number, fetchedAt: string)
     classification,
     grid: Object.fromEntries(raw.grid.filter((g) => num(g.position) != null).map((g) => [String(g.driver_number), num(g.position)!])),
     laps,
-    stints: raw.stints.map((s) => ({
-      number: num(s.driver_number) ?? 0,
-      stint: num(s.stint_number) ?? 0,
-      lapStart: num(s.lap_start) ?? 0,
-      lapEnd: num(s.lap_end) ?? 0,
-      compound: str(s.compound) ?? 'UNKNOWN',
-      tyreAge: num(s.tyre_age_at_start),
-    })),
-    pits: raw.pits.map((p) => ({
-      number: num(p.driver_number) ?? 0,
-      lap: num(p.lap_number) ?? 0,
-      stationary: num(p.stop_duration),
-      lane: num(p.lane_duration) ?? num(p.pit_duration),
-    })),
+    stints,
+    pits,
     neutralised: neutralisedPeriods(raw.control, totalLaps),
   };
+}
+
+// --- Repairs for OpenF1 lap, pit and stint rows that contradict each other (seen in 2026 races). ---
+
+/** Seconds a lap start may differ from the previous start plus its lap time before it counts as wrong. */
+const START_SLACK_S = 1;
+
+/**
+ * Lap starts (s after the session start) made consistent with the lap times where OpenF1 is off:
+ * - one start off by a little, with the next lap back in line: that start is recomputed;
+ * - a run stamped one lap late (a missed line crossing: a jump of one lap time) that lines up again
+ *   at a repeated start: the run is recomputed from the lap times.
+ * Any other jump is kept: there the lap time is the odd one (e.g. a red-flag stoppage left out of it).
+ */
+export function repairLapStarts(starts: (number | null)[], times: (number | null)[]): (number | null)[] {
+  const s = [...starts];
+  /** Start of lap i+1 minus (start + time of lap i), or null if any is unknown. */
+  const gap = (i: number) => {
+    const a = s[i - 1], b = s[i], t = times[i - 1];
+    return a != null && b != null && t != null ? b - a - t : null;
+  };
+  const chain = (i: number) => Math.round((s[i - 1]! + times[i - 1]!) * 1000) / 1000;
+  for (let i = 1; i < s.length; i++) {
+    const g = gap(i);
+    if (g == null || Math.abs(g) <= START_SLACK_S) continue;
+    const next = i + 1 < s.length ? gap(i + 1) : null;
+    if (next != null && Math.abs(g + next) <= 2 * START_SLACK_S) {
+      s[i] = chain(i);
+      continue;
+    }
+    const lapTime = times[i];
+    if (lapTime == null || Math.abs(g - lapTime) > 3) continue;
+    // A missed crossing: find where the run lines up again (a start repeated from the lap before).
+    let end = -1;
+    for (let j = i + 1; j < s.length; j++) {
+      if (s[j] != null && s[j] === s[j - 1]) {
+        end = j;
+        break;
+      }
+      const inRun = gap(j);
+      if (inRun != null && Math.abs(inRun) > START_SLACK_S) break;
+    }
+    if (end < 0) continue;
+    for (let k = i; k < end; k++) s[k] = times[k - 1] != null && s[k - 1] != null ? chain(k) : Math.round((s[k]! - g) * 1000) / 1000;
+    i = end;
+  }
+  return s;
+}
+
+/** Seconds between a stop's time and its pit-out lap's start for the two to be matched. */
+const PIT_MATCH_S = 90;
+
+/** A pit row as read, with its time (s after the session start) when known. */
+export interface PitRow extends PitStop {
+  t: number | null;
+}
+
+/**
+ * Pit stops checked against the laps: a stop's lap is kept when the next lap is a pit-out lap; one
+ * numbered by its pit-out lap moves back a lap; any other is matched by its time (OpenF1 has numbered
+ * some stops with a wrong lap). Stops a pit-out lap
+ * implies but OpenF1 does not list are added without durations; one stop per car and lap.
+ * A pit-out lap 1 is a pit-lane start, not a stop.
+ */
+export function reconcilePits(laps: RaceFixture['laps'], rows: PitRow[]): PitStop[] {
+  const byKey = new Map<string, PitStop>();
+  const add = (stop: PitStop) => {
+    const key = `${stop.number}-${stop.lap}`;
+    const had = byKey.get(key);
+    if (!had || (had.stationary == null && stop.stationary != null)) byKey.set(key, stop);
+  };
+  for (const { t, ...row } of rows) {
+    if (row.lap < 1) continue; // "lap 0": a pit-lane start, not a stop
+    const own = laps[row.number];
+    let lap = row.lap;
+    if (own && !own.pitOut.includes(lap + 1)) {
+      if (own.pitOut.includes(lap)) lap -= 1; // numbered by its pit-out lap
+      else if (t != null) {
+        // Wrong lap number: the pit-out lap that starts nearest the stop's time (the line is in the
+        // pit lane, so the pit-out lap starts during the stop), else the lap the time falls in.
+        let best: { out: number; off: number } | null = null;
+        for (const out of own.pitOut) {
+          const start = own.starts[out - 1];
+          const off = start != null ? Math.abs(start - t) : Infinity;
+          if (out > 1 && off <= PIT_MATCH_S && (!best || off < best.off)) best = { out, off };
+        }
+        const inLap = own.starts.reduce<number | null>((found, start, i) => (start != null && start <= t ? i + 1 : found), null);
+        if (best) lap = best.out - 1;
+        else if (inLap != null) lap = inLap;
+      }
+    }
+    add({ ...row, lap });
+  }
+  for (const [number, own] of Object.entries(laps)) {
+    for (const out of own.pitOut) {
+      if (out > 1 && !byKey.has(`${number}-${out - 1}`)) add({ number: Number(number), lap: out - 1, stationary: null, lane: null });
+    }
+  }
+  return [...byKey.values()].sort((a, b) => a.number - b.number || a.lap - b.lap);
+}
+
+/**
+ * Stints lined up with the stops: with one more stint than stops, each stint after a stop starts on
+ * the lap after it (the pit-out lap, as most OpenF1 stints do) and the one before ends on the stop's
+ * lap. Otherwise (e.g. a drive-through) overlapping stints are only trimmed.
+ */
+export function alignStints(stints: Stint[], pits: PitStop[]): Stint[] {
+  const out: Stint[] = [];
+  for (const number of new Set(stints.map((s) => s.number))) {
+    const own = stints.filter((s) => s.number === number).sort((a, b) => a.stint - b.stint).map((s) => ({ ...s }));
+    const stops = pits.filter((p) => p.number === number).sort((a, b) => a.lap - b.lap);
+    if (own.length === stops.length + 1) {
+      stops.forEach((stop, k) => {
+        own[k]!.lapEnd = stop.lap;
+        own[k + 1]!.lapStart = stop.lap + 1;
+      });
+      const last = own[own.length - 1]!;
+      last.lapEnd = Math.max(last.lapEnd, last.lapStart);
+    } else {
+      for (let k = 1; k < own.length; k++) if (own[k]!.lapStart <= own[k - 1]!.lapEnd) own[k - 1]!.lapEnd = own[k]!.lapStart - 1;
+    }
+    out.push(...own);
+  }
+  return out;
 }
 
 // --- race_control parsers. The API does not promise a chronological array: apply in time order. ---

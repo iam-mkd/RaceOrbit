@@ -170,6 +170,22 @@
 - Release exe rebuilt 2026-12-07 14:00 (`tauri build --no-bundle`, installer still blocked by NSIS/Defender):
   CSP + CDN base + R1–R23 fixtures. Over CDP :9222 (R23 cache cleared): Replay fetched 2026-23-replay.bin
   (1.4 s) + telemetry (1.3 s) from the CDN, 0 OpenF1 calls, no error text.
+- PR #4 was merged 2026-12-05 (before the CDN work). The CDN commits have no PR of their own; fixture PR #5
+  (branched from this branch) shows them all, and CodeRabbit reviewed them there (11 findings).
+- CodeRabbit round on #5, fixed (uncommitted): cron Mon 20:00 UTC (Mexico settles 18:00); CDN fetch 30 s
+  timeout -> OpenF1 fallback; telemetry files carry providerSessionKey (missing = older file, accepted);
+  pending fixture branch -> packs built from its copy; orphan fixture branch -> PR created. Push trigger
+  finding already fixed (2b02f02). 364 tests, tsc, lint pass.
+- Data findings (all verified, all copied as-is from OpenF1): R1 pit laps wrong/missing vs pitOut + stints;
+  R20 car 18 stint starts 6 laps before its stop; R23 car 63 lap-1 time copied from lap 20, car 3 lap
+  starts jump/duplicate, 6 cars with overlapping stints. User chose (2026-12-07): reconcile in the builder.
+- Done (uncommitted), data/openf1.ts: lap 1 time dropped when lap 1 has no start; repairLapStarts (single
+  off start; run stamped one lap late up to a repeated start; lone jumps kept, e.g. R12 red flag);
+  reconcilePits (stop matched to a pit-out lap by lap number or nearest pit-out start <= 90 s; stops a
+  pit-out lap implies added without durations; lap-0 rows dropped); alignStints (stints = stops + 1:
+  start on pit-out lap, else overlaps trimmed). All 23 fixtures rebuilt (same session keys/results):
+  0 pit/pit-out mismatches, 0 overlaps, 0 lap-1 copies; 5 stints left unaligned where stints != stops + 1.
+  374 tests pass. Strategy view R23 checked in dev. Exe + PR #5 copy of R23 now stale (rebuild / close).
 - Monaco R6: OpenF1 location stops at 14:00 UTC (race 13:00 start) -> map shows only the first part of the
   race (replay file 0.28 MB). Source gap, not our bug; telemetry is complete.
 - Next: remove TEMP push trigger before merge; release exe needs
