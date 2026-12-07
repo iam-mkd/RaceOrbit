@@ -12,6 +12,8 @@ interface SuiteState {
   setView: (view: RaceView) => void;
   /** Opens a race on its Overview. */
   openRace: (season: number, round: number) => void;
+  /** Switches Race Explorer to another race, keeping the current view. */
+  pickRace: (season: number, round: number) => void;
 }
 
 /** Main-window navigation. Not persisted: the app opens on Home. */
@@ -22,4 +24,5 @@ export const useSuite = create<SuiteState>()((set) => ({
   setPage: (page) => set({ page }),
   setView: (view) => set({ view }),
   openRace: (season, round) => set({ page: 'race', race: { season, round }, view: 'overview' }),
+  pickRace: (season, round) => set({ race: { season, round } }),
 }));

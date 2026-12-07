@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { F1_SEASONS } from '../data/calendars';
 import { findCircuit } from '../data/circuits';
 import { availableRaces, hasRaceData, loadRace } from '../data/races';
@@ -38,8 +38,10 @@ export function RaceExplorer() {
   const picked = useSuite((s) => s.race);
   const view = useSuite((s) => s.view);
   const setView = useSuite((s) => s.setView);
+  const pickRace = useSuite((s) => s.pickRace);
   const downloadedKeys = useRaceCache((s) => Object.keys(s.races).join());
-  const key = picked ?? newestRace(downloadedKeys);
+  const races = allRaces(downloadedKeys);
+  const key = picked ?? races[0] ?? null;
   const keyId = key ? raceKey(key.season, key.round) : '';
   const downloaded = useRaceCache((s) => s.races[keyId]);
   const status = useRaceCache((s) => s.status[keyId]);
@@ -48,6 +50,7 @@ export function RaceExplorer() {
   // The copy bundled with the app, if any (null once known to be absent or unreadable).
   const [bundled, setBundled] = useState<{ key: string; race: RaceFixture | null; error?: string } | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
+  const picker = useRef<HTMLSelectElement>(null);
 
   useEffect(() => {
     if (!key || !hasRaceData(key.season, key.round)) return;
@@ -73,9 +76,12 @@ export function RaceExplorer() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keyId, bundledKnown, race, status]);
 
-  // Opening a race moves focus to its title for keyboard and screen-reader users.
+  // Opening a race moves focus to its title for keyboard and screen-reader users,
+  // unless the race was chosen in the picker, which keeps focus for the next pick.
   const hasRace = race !== null;
-  useEffect(() => title.current?.focus(), [keyId, hasRace]);
+  useEffect(() => {
+    if (document.activeElement !== picker.current) title.current?.focus();
+  }, [keyId, hasRace]);
 
   const calendarRound = key && F1_SEASONS.find((s) => s.season === key.season)?.rounds.find((r) => r.round === key.round);
   const circuit = calendarRound ? findCircuit(calendarRound.circuitId) : undefined;
@@ -89,6 +95,7 @@ export function RaceExplorer() {
           <>
             <header className="mb-5 mt-2 flex items-end justify-between gap-3">
               <div>
+                <RacePicker races={races} current={key} selectRef={picker} onPick={pickRace} />
                 <p className={LABEL}>
                   {key.season} season · Round {key.round}
                 </p>
@@ -158,8 +165,10 @@ export function RaceExplorer() {
   );
 }
 
-/** Newest race bundled or downloaded; `downloaded` is the cache's keys, comma-joined. */
-function newestRace(downloaded: string): { season: number; round: number } | null {
+type RaceRef = { season: number; round: number };
+
+/** Every race bundled or downloaded, newest first, once each; `downloaded` is the cache's keys, comma-joined. */
+function allRaces(downloaded: string): RaceRef[] {
   const all = [
     ...availableRaces(),
     ...downloaded
@@ -167,7 +176,63 @@ function newestRace(downloaded: string): { season: number; round: number } | nul
       .filter(Boolean)
       .map((k) => ({ season: Number(k.split('-')[0]), round: Number(k.split('-')[1]) })),
   ];
-  return all.sort((a, b) => b.season - a.season || b.round - a.round)[0] ?? null;
+  const seen = new Set<string>();
+  return all
+    .filter((r) => !seen.has(raceKey(r.season, r.round)) && seen.add(raceKey(r.season, r.round)))
+    .sort((a, b) => b.season - a.season || b.round - a.round);
+}
+
+/** Choose which race Race Explorer shows, grouped by season. */
+function RacePicker({
+  races,
+  current,
+  selectRef,
+  onPick,
+}: {
+  races: RaceRef[];
+  current: RaceRef;
+  selectRef: RefObject<HTMLSelectElement | null>;
+  onPick: (season: number, round: number) => void;
+}) {
+  const value = raceKey(current.season, current.round);
+  const seasons = [...new Set(races.map((r) => r.season))];
+  // The open race may have no data here yet (downloading or failed): show it, but not as a choice.
+  const listed = races.some((r) => raceKey(r.season, r.round) === value);
+  return (
+    <label className="mb-3 flex items-center gap-2 text-[13px] text-ink-muted">
+      Race
+      <select
+        ref={selectRef}
+        value={value}
+        onChange={(e) => {
+          const r = races.find((x) => raceKey(x.season, x.round) === e.target.value);
+          if (r) onPick(r.season, r.round);
+        }}
+        className="min-w-[260px] rounded-lg border border-line-strong bg-surface-raised px-2.5 py-1.5 text-[13px] text-ink"
+      >
+        {!listed && (
+          <option value={value} disabled>
+            R{current.round} · {raceName(current)}
+          </option>
+        )}
+        {seasons.map((season) => (
+          <optgroup key={season} label={`${season} season`}>
+            {races
+              .filter((r) => r.season === season)
+              .map((r) => (
+                <option key={r.round} value={raceKey(r.season, r.round)}>
+                  R{r.round} · {raceName(r)}
+                </option>
+              ))}
+          </optgroup>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function raceName({ season, round }: RaceRef): string {
+  return F1_SEASONS.find((s) => s.season === season)?.rounds.find((r) => r.round === round)?.name ?? `Round ${round}`;
 }
 
 function failure(status: Exclude<RaceStatus, 'loading'>, error: string | undefined): string {
