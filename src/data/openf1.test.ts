@@ -149,9 +149,11 @@ describe('openF1Getter', () => {
     await expect(openF1Getter(reply(200, { detail: 'x' }), 'x', 0)('laps')).resolves.toEqual([]);
   });
 
-  it('reads 404 "No results found." as an empty result, other 404s as failed', async () => {
-    await expect(openF1Getter(reply(404, { detail: 'No results found.' }), 'x', 0)('team_radio')).resolves.toEqual([]);
-    await expect(openF1Getter(reply(404, { detail: 'Not Found' }), 'x', 0)('team_radio')).rejects.toMatchObject({ kind: 'failed' });
+  it('reads 404 "No results found." as no team radio, and as failed for other streams or 404s', async () => {
+    await expect(openF1Getter(reply(404, { detail: 'No results found.' }), 'x', 0)('team_radio?session_key=1')).resolves.toEqual([]);
+    await expect(openF1Getter(reply(404, { detail: 'Not Found' }), 'x', 0)('team_radio?session_key=1')).rejects.toMatchObject({ kind: 'failed' });
+    for (const path of ['car_data?session_key=1&driver_number=1', 'location?session_key=1&driver_number=1', 'laps?session_key=1'])
+      await expect(openF1Getter(reply(404, { detail: 'No results found.' }), 'x', 0)(path)).rejects.toMatchObject({ kind: 'failed' });
   });
 });
 

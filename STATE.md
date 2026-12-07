@@ -192,7 +192,8 @@
   pit-out correction dropped; pit lanes > 120 s (red flag) -> null; clipStints drops/clamps stints past
   a car's classified laps; CDN replay/telemetry shape-checked (typed arrays, equal lengths, weather/radio entries) else OpenF1.
   R6/7/9/10/12/13/19/21 rebuilt: 0 lap-0 stops, 0 lanes > 120 s, 0 stints past the finish. 379 tests.
-  User to add localhost:4173 + :1431 to R2 CORS. Release exe now stale (fixtures changed).
+  User to add localhost:4173 + :1431 to R2 CORS. 404 "No results" = empty only for team_radio; R2 keys
+  only on the R2 steps (not npm ci). All 46 hosted packs checked: no empty traces. Release exe now stale (fixtures changed).
 - Next: remove TEMP push trigger before merge; release exe needs
   rebuild for the CSP; Abu Dhabi R23 auto on Mon 7 Dec 12:00 UTC only once the workflow is on main.
 

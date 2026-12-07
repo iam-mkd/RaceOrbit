@@ -27,9 +27,8 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    # The R2 keys are given only to the steps that use R2, not to npm ci and its install scripts.
     env:
-      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       AWS_DEFAULT_REGION: auto
       # R2 rejects the newer default checksum headers of AWS CLI v2.
       AWS_REQUEST_CHECKSUM_CALCULATION: when_required
@@ -47,9 +46,15 @@ jobs:
       - run: npm ci
 
       - name: List hosted files
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: aws s3api list-objects-v2 --bucket "$BUCKET" --endpoint-url "$R2_ENDPOINT" --query 'Contents[].Key' --output text > hosted.txt
 
       - name: Build and upload missing replays (each race as soon as it is built)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         # RACES is a space-separated list; word splitting is wanted.
         run: node scripts/publish-replays.mjs hosted.txt out $RACES
 

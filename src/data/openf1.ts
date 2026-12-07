@@ -56,8 +56,9 @@ export function openF1Getter(fetchFn: FetchLike, base: string = OPENF1_BASE, pau
         continue;
       }
       if (res.status === 401) throw new OpenF1Error('busy', 'OpenF1 limits access while a live session is running. Try again after it ends.');
-      // OpenF1 answers an empty result (e.g. a race without team radio) with 404 "No results found."
-      if (res.status === 404) {
+      // OpenF1 answers an empty result with 404 "No results found." Only team radio may really be
+      // empty (races without clips); for any other stream it means data is missing, so it fails.
+      if (res.status === 404 && path.startsWith('team_radio?')) {
         const detail: unknown = await res.json().then((b) => (b as { detail?: unknown } | null)?.detail, () => undefined);
         if (typeof detail === 'string' && /no results/i.test(detail)) return [];
       }
