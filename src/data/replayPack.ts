@@ -82,6 +82,40 @@ export interface ReplayDownloads {
 
 type FetchFn = (url: string) => Promise<Pick<Response, 'ok' | 'arrayBuffer'>>;
 
+type ArrayType = Float32ArrayConstructor | Int16ArrayConstructor | Uint16ArrayConstructor | Uint8ArrayConstructor;
+
+/** An object whose `fields` are typed arrays of the given types, all as long as its `t`. */
+function isTrace(v: unknown, fields: Record<string, ArrayType>): boolean {
+  if (!v || typeof v !== 'object') return false;
+  const o = v as Record<string, unknown>;
+  const t = o.t;
+  if (!(t instanceof Float32Array)) return false;
+  return Object.entries(fields).every(([k, T]) => o[k] instanceof T && (o[k] as Float32Array).length === t.length);
+}
+
+const isTraces = (v: unknown, fields: Record<string, ArrayType>) =>
+  !!v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every((x) => isTrace(x, fields));
+
+const CAR_FIELDS = { speed: Uint16Array, throttle: Uint8Array, brake: Uint8Array, gear: Uint8Array, rpm: Uint16Array, drs: Uint8Array };
+
+/** A complete replay for `sessionKey`: every collection present, every trace's arrays matching. */
+export function isPackedReplay(v: unknown, sessionKey: number): v is ReplayData {
+  const r = v as Partial<ReplayData> | null;
+  return (
+    !!r &&
+    r.schemaVersion === 1 &&
+    r.providerSessionKey === sessionKey &&
+    isTraces(r.location, { x: Int16Array, y: Int16Array }) &&
+    isTraces(r.positions, { position: Uint8Array }) &&
+    isTraces(r.intervals, { gap: Float32Array, interval: Float32Array, lapsDown: Uint8Array }) &&
+    Array.isArray(r.weather) &&
+    Array.isArray(r.radio)
+  );
+}
+
+/** One car's complete telemetry: all channels, as long as its times. */
+export const isCarTrace = (v: unknown): v is CarTrace => isTrace(v, CAR_FIELDS);
+
 /** A stalled CDN request (or body) gives up after this, so the OpenF1 fallback can start. */
 const CDN_TIMEOUT_MS = 30_000;
 /** The signal also aborts reading the body, so a stall anywhere ends in the fallback. */
@@ -89,7 +123,7 @@ const timedFetch: FetchFn = (url) => fetch(url, { signal: AbortSignal.timeout(CD
 
 /**
  * Downloads that read the race's packed files under `base` first and fall back to OpenF1 when a file
- * is missing, unreadable or for another session. No `base`: OpenF1 only.
+ * is missing, unreadable, incomplete or for another session. No `base`: OpenF1 only.
  */
 export function packedReplayDownloads(base: string | undefined, fallback: ReplayDownloads, fetchFn: FetchFn = timedFetch): ReplayDownloads {
   if (!base) return fallback;
@@ -105,8 +139,8 @@ export function packedReplayDownloads(base: string | undefined, fallback: Replay
     replay: async (get, race, onProgress) => {
       try {
         onProgress?.(0, 1);
-        const v = (await file(`${race.season}-${race.round}-replay.bin`)) as ReplayData;
-        if (v?.schemaVersion === 1 && v.providerSessionKey === race.providerSessionKey) {
+        const v = await file(`${race.season}-${race.round}-replay.bin`);
+        if (isPackedReplay(v, race.providerSessionKey)) {
           onProgress?.(1, 1);
           return v;
         }
@@ -127,7 +161,7 @@ export function packedReplayDownloads(base: string | undefined, fallback: Replay
         const v = await pending;
         const sameSession = v.providerSessionKey === undefined || v.providerSessionKey === race.providerSessionKey;
         const car = v.season === race.season && v.round === race.round && sameSession ? v.cars[driver] : undefined;
-        if (car?.t instanceof Float32Array) return car;
+        if (isCarTrace(car)) return car;
       } catch {
         // Not hosted or unreadable: OpenF1 below.
       }

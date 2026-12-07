@@ -100,6 +100,22 @@ describe('packed replay files', () => {
     }
   });
 
+  it('falls back to OpenF1 for a readable file that is incomplete', async () => {
+    const fallback = openF1();
+    const d = packedReplayDownloads(
+      'https://cdn.example',
+      fallback,
+      hosted({
+        '2026-22-replay.bin': { schemaVersion: 1, providerSessionKey: 7 },
+        '2026-22-telemetry.bin': { season: 2026, round: 22, cars: { 1: { t: Float32Array.of(0) }, 4: { ...car, rpm: Uint16Array.of(1) } } },
+      }),
+    );
+    expect(await d.replay(get, race)).toEqual({ from: 'openf1' });
+    expect(await d.car(get, race, 1)).toEqual({ from: 'openf1' });
+    expect(await d.car(get, race, 4)).toEqual({ from: 'openf1' });
+    expect(fallback.car).toHaveBeenCalledTimes(2);
+  });
+
   it('uses OpenF1 only when no host is configured', () => {
     const fallback = openF1();
     expect(packedReplayDownloads(undefined, fallback)).toBe(fallback);

@@ -188,6 +188,11 @@
   374 tests pass. Strategy view R23 checked in dev. Exe + PR #5 copy of R23 now stale (rebuild / close).
 - Monaco R6: OpenF1 location stops at 14:00 UTC (race 13:00 start) -> map shows only the first part of the
   race (replay file 0.28 MB). Source gap, not our bug; telemetry is complete.
+- CodeRabbit PR #6 round: lap-start run left alone when any start unknown; stops numbered lap 0 after
+  pit-out correction dropped; pit lanes > 120 s (red flag) -> null; clipStints drops/clamps stints past
+  a car's classified laps; CDN replay/telemetry shape-checked (typed arrays, equal lengths) else OpenF1.
+  R6/7/9/10/12/13/19/21 rebuilt: 0 lap-0 stops, 0 lanes > 120 s, 0 stints past the finish. 379 tests.
+  User to add localhost:4173 + :1431 to R2 CORS. Release exe now stale (fixtures changed).
 - Next: remove TEMP push trigger before merge; release exe needs
   rebuild for the CSP; Abu Dhabi R23 auto on Mon 7 Dec 12:00 UTC only once the workflow is on main.
 
