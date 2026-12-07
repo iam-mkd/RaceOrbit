@@ -96,6 +96,14 @@ function isTrace(v: unknown, fields: Record<string, ArrayType>): boolean {
 const isTraces = (v: unknown, fields: Record<string, ArrayType>) =>
   !!v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every((x) => isTrace(x, fields));
 
+/** An array of objects whose `fields` have the given `typeof` (NaN counts as a number). */
+const isRecords = (v: unknown, fields: Record<string, 'number' | 'boolean' | 'string'>) =>
+  Array.isArray(v) &&
+  v.every((x) => !!x && typeof x === 'object' && Object.entries(fields).every(([k, type]) => typeof (x as Record<string, unknown>)[k] === type));
+
+const WEATHER_FIELDS = { t: 'number', air: 'number', track: 'number', humidity: 'number', rainfall: 'boolean', windSpeed: 'number', windDirection: 'number' } as const;
+const RADIO_FIELDS = { t: 'number', driver: 'number', url: 'string' } as const;
+
 const CAR_FIELDS = { speed: Uint16Array, throttle: Uint8Array, brake: Uint8Array, gear: Uint8Array, rpm: Uint16Array, drs: Uint8Array };
 
 /** A complete replay for `sessionKey`: every collection present, every trace's arrays matching. */
@@ -108,8 +116,8 @@ export function isPackedReplay(v: unknown, sessionKey: number): v is ReplayData 
     isTraces(r.location, { x: Int16Array, y: Int16Array }) &&
     isTraces(r.positions, { position: Uint8Array }) &&
     isTraces(r.intervals, { gap: Float32Array, interval: Float32Array, lapsDown: Uint8Array }) &&
-    Array.isArray(r.weather) &&
-    Array.isArray(r.radio)
+    isRecords(r.weather, WEATHER_FIELDS) &&
+    isRecords(r.radio, RADIO_FIELDS)
   );
 }
 

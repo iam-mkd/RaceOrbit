@@ -116,6 +116,15 @@ describe('packed replay files', () => {
     expect(fallback.car).toHaveBeenCalledTimes(2);
   });
 
+  it('falls back to OpenF1 for malformed weather or radio samples', async () => {
+    const { t: _t, ...noTime } = replay.radio[0]!;
+    for (const bad of [{ weather: [null] }, { weather: [{ ...replay.weather[0], rainfall: 0 }] }, { radio: [null] }, { radio: [noTime] }]) {
+      const fallback = openF1();
+      const d = packedReplayDownloads('https://cdn.example', fallback, hosted({ '2026-22-replay.bin': { ...replay, ...bad } }));
+      expect(await d.replay(get, race)).toEqual({ from: 'openf1' });
+    }
+  });
+
   it('uses OpenF1 only when no host is configured', () => {
     const fallback = openF1();
     expect(packedReplayDownloads(undefined, fallback)).toBe(fallback);
