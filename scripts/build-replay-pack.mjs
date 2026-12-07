@@ -58,5 +58,5 @@ if (telemetry) {
     cars[d.number] = await downloadCarData(get, race, d.number);
   }
   console.log(`\ntelemetry download from OpenF1: ${((performance.now() - t1) / 1000).toFixed(0)} s, ${mb(received)} of JSON`);
-  write(`${season}-${round}-telemetry.bin`, { season: race.season, round: race.round, cars });
+  write(`${season}-${round}-telemetry.bin`, { season: race.season, round: race.round, providerSessionKey: race.providerSessionKey, cars });
 }

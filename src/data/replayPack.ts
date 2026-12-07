@@ -70,6 +70,8 @@ export function unpackReplay(buffer: ArrayBuffer): unknown {
 export interface PackedTelemetry {
   season: number;
   round: number;
+  /** OpenF1 session the cars come from. Files built before 2026-12-07 lack it (all from current sessions). */
+  providerSessionKey?: number;
   cars: Record<string, CarTrace>;
 }
 
@@ -80,11 +82,16 @@ export interface ReplayDownloads {
 
 type FetchFn = (url: string) => Promise<Pick<Response, 'ok' | 'arrayBuffer'>>;
 
+/** A stalled CDN request (or body) gives up after this, so the OpenF1 fallback can start. */
+const CDN_TIMEOUT_MS = 30_000;
+/** The signal also aborts reading the body, so a stall anywhere ends in the fallback. */
+const timedFetch: FetchFn = (url) => fetch(url, { signal: AbortSignal.timeout(CDN_TIMEOUT_MS) });
+
 /**
  * Downloads that read the race's packed files under `base` first and fall back to OpenF1 when a file
  * is missing, unreadable or for another session. No `base`: OpenF1 only.
  */
-export function packedReplayDownloads(base: string | undefined, fallback: ReplayDownloads, fetchFn: FetchFn = (url) => fetch(url)): ReplayDownloads {
+export function packedReplayDownloads(base: string | undefined, fallback: ReplayDownloads, fetchFn: FetchFn = timedFetch): ReplayDownloads {
   if (!base) return fallback;
   const root = base.replace(/\/+$/, '');
   const file = async (name: string) => {
@@ -118,7 +125,8 @@ export function packedReplayDownloads(base: string | undefined, fallback: Replay
       }
       try {
         const v = await pending;
-        const car = v.season === race.season && v.round === race.round ? v.cars[driver] : undefined;
+        const sameSession = v.providerSessionKey === undefined || v.providerSessionKey === race.providerSessionKey;
+        const car = v.season === race.season && v.round === race.round && sameSession ? v.cars[driver] : undefined;
         if (car?.t instanceof Float32Array) return car;
       } catch {
         // Not hosted or unreadable: OpenF1 below.

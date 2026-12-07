@@ -76,6 +76,30 @@ describe('packed replay files', () => {
     expect(fallback.replay).toHaveBeenCalledTimes(3);
   });
 
+  it('uses hosted telemetry only for the same session (files without a session key still count)', async () => {
+    const tel = (providerSessionKey?: number) => ({ season: 2026, round: 22, ...(providerSessionKey ? { providerSessionKey } : {}), cars: { 1: car } });
+    for (const [key, hostedCar] of [[7, true], [undefined, true], [99, false]] as const) {
+      const fallback = openF1();
+      const d = packedReplayDownloads('https://cdn.example', fallback, hosted({ '2026-22-telemetry.bin': tel(key) }));
+      expect(await d.car(get, race, 1)).toEqual(hostedCar ? car : { from: 'openf1' });
+    }
+  });
+
+  it('gives the CDN request a deadline and falls back to OpenF1 when it runs out', async () => {
+    const fetchSpy = vi.fn((_url: string, init?: RequestInit) => {
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
+      return Promise.reject(new DOMException('The operation timed out.', 'TimeoutError'));
+    });
+    vi.stubGlobal('fetch', fetchSpy);
+    try {
+      const fallback = openF1();
+      expect(await packedReplayDownloads('https://cdn.example', fallback).replay(get, race)).toEqual({ from: 'openf1' });
+      expect(fetchSpy).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('uses OpenF1 only when no host is configured', () => {
     const fallback = openF1();
     expect(packedReplayDownloads(undefined, fallback)).toBe(fallback);

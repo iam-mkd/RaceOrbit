@@ -5,7 +5,9 @@ name: Replays
 
 on:
   schedule:
-    - cron: '0 12 * * 1' # Monday 12:00 UTC, after every race weekend has settled
+    # Monday 20:00 UTC: after every race has settled (publish-replays.mjs waits 12 h after the
+    # weekend's local midnight; the latest is Mexico City, 18:00 UTC on Monday).
+    - cron: '0 20 * * 1'
   workflow_dispatch:
     inputs:
       races:
@@ -67,4 +69,12 @@ jobs:
             gh pr create --base main --head "replays/fixture-$key" --title "Race fixture $key" \
               --body "Built from OpenF1 by the Replays workflow. Check the classification against the official result before merging."
             git switch --detach "$GITHUB_SHA"
+          done
+          # A fixture branch whose pull request was never opened (e.g. gh failed after the push).
+          # Branches with any pull request, open or closed, are left alone.
+          for b in $(git ls-remote --heads origin 'replays/fixture-*' | sed 's#.*refs/heads/##'); do
+            if [ "$(gh pr list --head "$b" --state all --json number --jq length)" = 0 ]; then
+              gh pr create --base main --head "$b" --title "Race fixture ${b#replays/fixture-}" \
+                --body "Built from OpenF1 by the Replays workflow. Check the classification against the official result before merging."
+            fi
           done
