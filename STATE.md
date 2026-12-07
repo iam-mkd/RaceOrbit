@@ -197,6 +197,11 @@
 - Next: remove TEMP push trigger before merge; release exe needs
   rebuild for the CSP; Abu Dhabi R23 auto on Mon 7 Dec 12:00 UTC only once the workflow is on main.
 
+## Race picker (2026-12-07, awaiting review, uncommitted on main)
+- RaceExplorer header: "Race" select, all bundled + downloaded races, newest first, optgroup per season.
+  suiteStore.pickRace switches race and keeps the current view (openRace still resets to Overview).
+- Verified: tsc, lint, 380 tests; dev :1420 shows 23 options, picking Monaco on Strategy loads Monaco Strategy.
+
 ## Open items (not scheduled)
 - Candidates: session times (needs licensed data), MotoGP calendar, 2027 calendar, sprint results.
 - Not run (needs a person or hardware): drag/zoom feel, resize flicker, mixed-DPI multi-monitor,
