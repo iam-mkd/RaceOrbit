@@ -73,7 +73,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
               aria-label={t.label}
               checked={settings[t.key]}
               onChange={(e) => settings.set(t.key, e.target.checked)}
-              className="h-4 w-4 accent-ink"
+              className="checkbox"
             />
           </Row>
         ))}
@@ -84,7 +84,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
           <span />
           <span className="text-[12px] text-ink-faint">Show</span>
           <span className="text-[12px] text-ink-faint">Compact</span>
-          <span className="text-[12px] text-ink-faint">Opacity</span>
+          <span className="justify-self-center text-[12px] text-ink-faint">Opacity</span>
           {SHOWN_WIDGETS.map((id) => {
             const w = widgets[id];
             const name = WIDGET_LABEL[id];
@@ -95,14 +95,14 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
                   aria-label={`Show ${name}`}
                   checked={w.visible}
                   onChange={(e) => layout.setVisible(id, e.target.checked)}
-                  className="h-4 w-4 justify-self-center accent-ink"
+                  className="checkbox justify-self-center"
                 />
                 <input
                   type="checkbox"
                   aria-label={`Compact ${name}`}
                   checked={w.compact}
                   onChange={(e) => layout.setCompact(id, e.target.checked)}
-                  className="h-4 w-4 justify-self-center accent-ink"
+                  className="checkbox justify-self-center"
                 />
                 <input
                   type="range"
@@ -118,7 +118,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
             );
           })}
         </div>
-        <p className="mt-2 text-[12px] text-ink-faint">Drag a widget by its header (the countdown by its body).</p>
+        <p className="mt-2 text-[12px] text-ink-faint">Drag a widget by its header to move it.</p>
       </Group>
 
       <div className="mt-4 flex justify-end gap-2">

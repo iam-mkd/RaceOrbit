@@ -91,6 +91,41 @@
   }
 }
 
+/* Checkbox in the palette: a painted outline, filled with ink and a void tick when on. */
+@layer components {
+  .checkbox {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1px solid var(--color-ink-faint);
+    border-radius: 4px;
+    background: var(--color-void);
+    cursor: pointer;
+    transition: background-color 150ms var(--ease-out-strong), border-color 150ms var(--ease-out-strong);
+  }
+  .checkbox:hover {
+    border-color: var(--color-ink-muted);
+  }
+  .checkbox::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    background: var(--color-void);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+    opacity: 0;
+  }
+  .checkbox:checked {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+  }
+  .checkbox:checked::after {
+    opacity: 1;
+  }
+}
+
 /* Kerb stripes: only where something is marked (current place, active tab). */
 @utility kerb-x {
   background: repeating-linear-gradient(90deg, var(--color-kerb) 0 7px, var(--color-ink) 7px 14px);

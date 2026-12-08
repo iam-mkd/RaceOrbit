@@ -4,6 +4,7 @@ import { leaderLapAt, replayRange, trackStatusAt, type ReplayData, type TrackSta
 import { raceKey } from '../../state/raceStore';
 import { REPLAY_SPEEDS, useReplayClock, useReplayData } from '../../state/replayStore';
 import { useSuite } from '../../state/suiteStore';
+import { useAppVisible } from '../../platform/windowVisibility';
 import { MomentTicks, Moments } from './Moments';
 import { Battles, DriverHeader, Radio, Sectors, Tower, Weather } from './Panels';
 import { Telemetry } from './Telemetry';
@@ -46,6 +47,12 @@ export function Replay({ race }: { race: RaceFixture }) {
 function Dashboard({ race, data }: { race: RaceFixture; data: ReplayData }) {
   const range = useMemo(() => replayRange(race), [race]);
   const playing = useReplayClock((s) => s.playing);
+
+  // Minimised or hidden: pause, so the race does not run on unseen and nothing draws.
+  const visible = useAppVisible();
+  useEffect(() => {
+    if (!visible) useReplayClock.setState({ playing: false });
+  }, [visible]);
 
   // A new race starts paused at lights out, following the winner. Keyed on the race, not the
   // fixture object: refreshing the same race from OpenF1 keeps the replay where it is.

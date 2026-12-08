@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { driverMap, fastestLapOf, lineCrossing, type RaceFixture } from '../../domain/race';
 import { locationAt, type LocationTrace, type ReplayData } from '../../domain/replay';
 import { useReplayClock } from '../../state/replayStore';
+import { useAppVisible } from '../../platform/windowVisibility';
 import { Panel } from './ui';
 
 /** Circuit outline: one clean lap of a car's position trace (the winner's fastest, else any timed lap). */
@@ -43,11 +44,13 @@ export function TrackMap({ race, data }: { race: RaceFixture; data: ReplayData }
   const drivers = useMemo(() => driverMap(race), [race]);
   // Projected car positions of the last frame, for clicks.
   const drawn = useRef<{ number: number; x: number; y: number }[]>([]);
+  // The draw loop stops while the window is minimised or hidden, and redraws on return.
+  const visible = useAppVisible();
 
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx || !Number.isFinite(box.minX)) return;
+    if (!visible || !canvas || !ctx || !Number.isFinite(box.minX)) return;
     let frame = 0;
     let lastTime = NaN;
     let lastFocus: number | null = null;
@@ -130,7 +133,7 @@ export function TrackMap({ race, data }: { race: RaceFixture; data: ReplayData }
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [race, data, outline, box, drivers]);
+  }, [race, data, outline, box, drivers, visible]);
 
   const onClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();

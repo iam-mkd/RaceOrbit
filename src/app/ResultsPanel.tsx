@@ -40,7 +40,7 @@ export function ResultsPanel() {
   return (
     <WidgetFrame id="results" title="Race results" meta="Top 10" anchorClassName="relative" className="w-[300px] px-4 py-3">
       {past.length === 0 ? (
-        <p className="mt-2 text-[12.5px] text-ink-muted">No race has finished yet.</p>
+        <p className="mt-2 text-[13px] text-ink-muted">No race has finished yet.</p>
       ) : (
         <>
           <div className="mt-2 flex items-center gap-1">
@@ -71,7 +71,7 @@ export function ResultsPanel() {
               items={result.rows.map((r) => ({ position: r.position, name: r.name, detail: r.team, value: r.time }))}
             />
           ) : (
-            <p className="mt-2 text-[12.5px] text-ink-muted">
+            <p className="mt-2 text-[13px] text-ink-muted">
               {status === 'unpublished'
                 ? 'Results not published yet.'
                 : status === 'failed'

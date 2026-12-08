@@ -223,7 +223,7 @@
   seeing the globe glide to a news circuit on screen.
 - Still open: dGPU vs iGPU; low-power ambient preset (e.g. on battery).
 
-## UI redesign (2026-12-08, A chosen, port in progress, branch feat/floodlit-ui, uncommitted)
+## UI redesign (2026-12-08, A chosen and ported, committed 3143c2d on feat/floodlit-ui, not pushed)
 - User asked: redesign all screens (shell+Home, Race Explorer, Replay, Settings+wallpaper) as 3 static HTML
   directions in docs/drafts/ (real Qatar R22 data). Skills: taste, frontend-design, interaction-design
   (stand-in for the missing Emil Kowalski skill), impeccable. User kept: globe central, dark UI.
@@ -237,8 +237,6 @@
 - Built + verified 2026-12-08 (2 subagent screenshot reviews, fixes applied: B view visibility, C track plate,
   A pace table, even y-axis, top speed 322 not 327, ANT on Hard at lap 30). Detector: cramped-padding ignored
   per draft file (.impeccable/config.json); stripes/halo left (kerb signature, legend dashes, atmosphere).
-- Known draft limits: Headlines shown in offline state (no real headlines fetched); team logos not yet placed;
-  telemetry trace = one lap of car 12, lap number not verified; standings = race points only.
 - 2026-12-08 user chose A (Floodlit). Port into React on branch feat/floodlit-ui (uncommitted):
   tokens in src/styles/index.css (kerb-x/-y, flood, flood-edge utilities), lucide-react icons, 84px rail,
   no caps/tracked labels, min 12px text, Overview facts band (no KPI tiles), useFloodlight (Floodlight.tsx).
@@ -258,7 +256,25 @@
 - 3rd capture review fixed: camera fov 35->40 (smaller globe), season chip "Next: 2027 · Round 1 of 24",
   Settings panel aligned to widget inset, widget label "Next race", selected pit marker dark + yellow ring.
 - Kept by choice: Race results "Top 10" (list scrolls), data footer on each data widget.
-- DESIGN.md + .impeccable/design.json written (documenter, 2026-12-08). Port complete; commit on ask.
-  Open: 960x600 left column covers globe edge; pit markers collide on short stints; heavy checkboxes;
-  README GIF purple; unused TimingPanel.tsx at 11.5px.
-- Minor open: Strategy markers overlap on 1-2 lap stints; native Settings checkboxes look heavy.
+- DESIGN.md + .impeccable/design.json written (documenter). Port committed 3143c2d.
+- Unslop polish (user said apply all, 2026-12-08): type scale 12/13/15/17/22/30/34, tyre letters 600,
+  tower rows py-1, Strategy bars/markers 24px r6, widget gaps 16; below 1280px one widget column + globe beside.
+  Then: Speed readout condensed (fits "338 km/h"), close pit markers split left/right (0 overlaps of 38),
+  gap table top-aligned. Impeccable polish: custom .checkbox (Settings), News error copy matches others,
+  orphan pill variant removed, DESIGN.md + sidecar synced. Uncommitted. Open: README GIF purple;
+  unused TimingPanel.tsx at 11.5px.
+
+## Pre-release review (2026-12-08; bugs 1-2 fixed, uncommitted)
+- Security (branch diff + exe surface): no findings. Capabilities scoped to autosport.com, CSP script-src 'self', no HTML sinks.
+- Release exe rebuilt 19:47 (`tauri build --no-bundle`). Perf run over CDP, 16 logical cores, CPU as % of all cores:
+  Home 3.8% (~0.6 core), Overview 0.1%, Replay playing 5.4%, paused 0.7%, minimised 0.2%, restore resumes.
+  Private memory 560 MB -> ~600 MB after 15 page cycles, flat afterwards; JS heap 6-9 MB after GC. No leak trend.
+- Code review, confirmed: (1) no single-instance + window close keeps process alive with wallpaper on -> relaunch
+  attaches a 2nd wallpaper; (2) replay rAF loops + playback keep running when minimised.
+  Unverified minor: replay position resets on navigation; replay data never evicted; countdown role=status
+  announces every second; news retries every 60 s when offline.
+- Fixed 1: tauri-plugin-single-instance; 2nd launch focuses main, or rebuilds it from config if it was closed
+  while the wallpaper kept the process alive (lib.rs show_main). Verified on release exe: 1 process, same PID, main back.
+- Fixed 2: Replay pauses when useAppVisible() is false; TrackMap/Telemetry draw loops stop while hidden.
+  Verified: playing 5.0% -> minimised 0.1%, scrubber frozen, Play resumes. tsc, eslint, 453 tests pass.
+- Minor items above still open (user's call).

@@ -25,7 +25,7 @@ function TyreChip({ state }: { state: CarState }) {
   const [letter, colour] = tyre(state.tyre.compound);
   return (
     <span className="inline-flex items-center gap-1" title={`${state.tyre.compound.toLowerCase()} tyre${state.tyre.age != null ? `, ${state.tyre.age} laps old` : ''}`}>
-      <span className="grid h-[18px] w-[18px] place-items-center rounded-full border-2 text-[12px] font-extrabold" style={{ borderColor: colour, color: colour }}>
+      <span className="grid h-[18px] w-[18px] place-items-center rounded-full border-2 text-[12px] font-semibold" style={{ borderColor: colour, color: colour }}>
         {letter}
       </span>
       {state.tyre.age != null && <span className="text-ink-faint">{state.tyre.age}</span>}
@@ -105,10 +105,10 @@ export function Tower({ race, data }: { race: RaceFixture; data: ReplayData }) {
                 aria-pressed={c.number === focus}
                 title={d ? `${d.name} · ${d.team}` : undefined}
                 onClick={() => useReplayClock.getState().setFocus(c.number)}
-                className={`grid w-full grid-cols-[26px_4px_minmax(0,1fr)_auto_44px] items-center gap-2 rounded-md px-1 py-[3px] text-left text-[13px] transition-colors duration-150 ease-out-strong hover:bg-ink/[0.04] ${c.retired ? 'opacity-45' : ''}`}
+                className={`grid w-full grid-cols-[28px_4px_minmax(0,1fr)_auto_44px] items-center gap-2 rounded-md px-1 py-1 text-left text-[13px] transition-colors duration-150 ease-out-strong hover:bg-ink/[0.04] ${c.retired ? 'opacity-45' : ''}`}
               >
                 <span className="font-mono text-ink-muted tabular-nums">
-                  {c.number === focus && <span aria-hidden className="kerb-y mr-1 inline-block h-3 w-1 align-[-1px]" />}
+                  {c.number === focus && <span aria-hidden className="kerb-y mr-1.5 inline-block h-3 w-1 align-[-1px]" />}
                   {c.position ?? '–'}
                 </span>
                 <span className="h-3.5 rounded-sm" style={{ background: d?.colour }} />
@@ -244,7 +244,7 @@ export function Sectors({ race }: { race: RaceFixture }) {
         <p className="text-[13px] text-ink-muted">No completed laps yet.</p>
       ) : (
         <>
-          <table className="w-full text-[12.5px]">
+          <table className="w-full text-[13px]">
             <thead className="text-[12px] text-ink-faint">
               <tr>
                 <th className="text-left font-normal">Lap</th>

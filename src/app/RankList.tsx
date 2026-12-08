@@ -15,7 +15,7 @@ export function RankList({ label, items, compact }: { label: string; items: Rank
     <ol
       aria-label={label}
       tabIndex={0}
-      className={`mt-1.5 snap-y overflow-y-auto text-[12.5px] text-ink [scrollbar-width:thin] ${compact ? 'max-h-[4.5rem]' : 'max-h-[7.5rem]'}`}
+      className={`mt-1.5 snap-y overflow-y-auto text-[13px] text-ink [scrollbar-width:thin] ${compact ? 'max-h-[4.5rem]' : 'max-h-[7.5rem]'}`}
     >
       {items.map((item, i) => (
         <li key={i} className="relative flex h-6 snap-start items-center gap-2 pr-1">

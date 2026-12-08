@@ -161,17 +161,17 @@ function LastRace({ roundKey, name, number }: { roundKey: string | undefined; na
         <>
           <p className="mt-1.5 flex items-baseline gap-2">
             <span className="font-mono text-[12px] text-accent">P1</span>
-            <span className="min-w-0 flex-1 truncate font-display text-[16px] font-semibold text-ink">{winner.name}</span>
+            <span className="min-w-0 flex-1 truncate font-display text-[17px] font-semibold text-ink">{winner.name}</span>
           </p>
           <p className="truncate pl-7 text-[12px] text-ink-faint">{winner.team}</p>
-          <ol className="mt-1.5 text-[12.5px] text-ink">
+          <ol className="mt-1.5 text-[13px] text-ink">
             {rest.map((r) => (
               <Row key={r.position} position={`P${r.position}`} name={r.name} detail={r.team} value={r.time} />
             ))}
           </ol>
         </>
       ) : (
-        <p className="mt-1.5 text-[12.5px] text-ink-muted">
+        <p className="mt-1.5 text-[13px] text-ink-muted">
           {status === 'unpublished'
             ? 'Results not published yet.'
             : status === 'failed'
@@ -195,7 +195,7 @@ function StandingsCard() {
           <Top3 label="Constructors" rows={standings.constructors} />
         </>
       ) : (
-        <p className="mt-1.5 text-[12.5px] text-ink-muted">Loading…</p>
+        <p className="mt-1.5 text-[13px] text-ink-muted">Loading…</p>
       )}
     </Card>
   );
@@ -205,7 +205,7 @@ function Top3({ label, rows }: { label: string; rows: readonly StandingRow[] }) 
   return (
     <div className="mt-2">
       <h3 className="text-[12px] text-ink-faint">{label}</h3>
-      <ol aria-label={`Top 3 ${label.toLowerCase()}`} className="mt-0.5 text-[12.5px] text-ink">
+      <ol aria-label={`Top 3 ${label.toLowerCase()}`} className="mt-0.5 text-[13px] text-ink">
         {rows.slice(0, 3).map((r) => (
           <Row key={r.position} position={r.position} name={r.name} detail={r.team} value={r.points} />
         ))}

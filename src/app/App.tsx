@@ -110,13 +110,13 @@ export function App() {
         <div className="relative min-h-0 flex-1">
           <main className="absolute inset-0" hidden={page !== 'home'}>
             {/* Night sky over asphalt, and the floodlight's pool under the globe. */}
-            <div aria-hidden className="absolute inset-0 bg-[radial-gradient(50%_60%_at_50%_45%,#1b2430_0%,transparent_70%)]" />
+            <div aria-hidden className="absolute inset-0 bg-[radial-gradient(50%_60%_at_50%_45%,#1b2430_0%,transparent_70%)] max-[1280px]:left-[340px]" />
             <div
               aria-hidden
-              className="absolute left-1/2 top-[58%] aspect-square w-[min(62vh,36vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(245_248_255/0.07),transparent)]"
+              className="absolute left-1/2 top-[58%] max-[1280px]:left-[calc(50%+170px)] aspect-square w-[min(62vh,36vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(245_248_255/0.07),transparent)]"
             />
             <div
-              className={`absolute inset-0 transition-opacity duration-[1200ms] ease-out-quint ${ready ? 'opacity-100' : 'opacity-0'}`}
+              className={`absolute inset-0 transition-opacity duration-[1200ms] ease-out-quint max-[1280px]:left-[340px] ${ready ? 'opacity-100' : 'opacity-0'}`}
             >
               <GlobeCanvas onReady={onReady} onError={onError} paused={page !== 'home'} ground="clear" />
             </div>
@@ -128,14 +128,15 @@ export function App() {
             )}
 
             {ready && (
-              // Two columns beside the globe. They are unpositioned, so a widget dragged out of
-              // its column is placed against <main>, like every widget with a saved position.
-              <div className="pointer-events-none flex h-full justify-between gap-5 p-5">
-                <div className="flex min-h-0 flex-col gap-3.5 overflow-y-auto [scrollbar-width:none]">
+              // Two columns beside the globe; in a narrow window one column on the left, with the
+              // globe beside it. The columns are unpositioned, so a widget dragged out of its column
+              // is placed against <main>, like every widget with a saved position.
+              <div className="pointer-events-none flex h-full justify-between gap-5 p-5 max-[1280px]:w-fit max-[1280px]:flex-col max-[1280px]:justify-start max-[1280px]:gap-4 max-[1280px]:overflow-y-auto max-[1280px]:[scrollbar-width:none]">
+                <div className="flex min-h-0 flex-col gap-4 overflow-y-auto [scrollbar-width:none] max-[1280px]:contents">
                   <CountdownPill />
                   <NewsPanel />
                 </div>
-                <div className="flex min-h-0 flex-col gap-3.5 overflow-y-auto [scrollbar-width:none]">
+                <div className="flex min-h-0 flex-col gap-4 overflow-y-auto [scrollbar-width:none] max-[1280px]:contents">
                   <ResultsPanel />
                   <StandingsPanel />
                 </div>
@@ -172,7 +173,7 @@ function SeasonChip() {
       ? `${focus.round.season} · Round ${focus.round.round} of ${total} · this weekend`
       : `Next: ${focus.round.season} · Round ${focus.round.round} of ${total}`
     : `${season.season} season complete`;
-  return <span className="rounded-full border border-line-strong px-2.5 py-0.5 text-[12.5px] text-ink-muted">{text}</span>;
+  return <span className="rounded-full border border-line-strong px-2.5 py-0.5 text-[13px] text-ink-muted">{text}</span>;
 }
 
 /** A rail destination: icon over label; the current one is floodlit and kerb-marked. */

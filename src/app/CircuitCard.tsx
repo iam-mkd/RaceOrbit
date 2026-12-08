@@ -31,7 +31,7 @@ export function CircuitCard() {
     <WidgetFrame
       id="circuit"
       title="Circuit"
-      anchorClassName="absolute bottom-5 left-1/2 -translate-x-1/2"
+      anchorClassName="absolute bottom-5 left-1/2 -translate-x-1/2 max-[1280px]:left-[calc(50%+170px)]"
       className="w-[320px] px-5 py-4"
       onClose={() => select(null)}
       closeLabel="Close circuit details"
@@ -41,14 +41,14 @@ export function CircuitCard() {
         {circuit.locality} · {circuit.country}
       </p>
       {round && (
-        <p className="mt-2 text-[12.5px] text-ink">
+        <p className="mt-2 text-[13px] text-ink">
           F1 {round.season} · Round {round.round} · {round.name}
           <span className="text-ink-muted"> · {formatRoundDates(round)}</span>
           {round.note && !compact && <span className="mt-0.5 block text-[12px] text-ink-faint">{round.note}</span>}
         </p>
       )}
       {dropped && (
-        <p className="mt-2 text-[12.5px] text-ink">
+        <p className="mt-2 text-[13px] text-ink">
           <span className="mr-2 rounded-full border border-accent px-2 py-px text-[12px] font-semibold text-accent">
             {dropped.status === 'cancelled' ? 'Cancelled' : 'Relocated'}
           </span>

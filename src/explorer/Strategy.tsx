@@ -43,14 +43,14 @@ export function Strategy({ race }: { race: RaceFixture }) {
                 <span className={`-ml-1.5 rounded-md py-1 pl-1.5 font-mono text-[13px] ${selected?.number === num ? 'flood flood-edge text-ink' : ''}`} title={d?.name}>
                   {d?.code ?? num}
                 </span>
-                <div className="relative h-[26px] min-w-0 rounded-[5px] bg-surface-raised">
+                <div className="relative h-6 min-w-0 rounded-md bg-surface-raised">
                   {stintsOf(race, num).map((s) => {
                     const [letter, colour] = tyre(s.compound);
                     return (
                       <span
                         key={s.stint}
                         title={`${COMPOUND_LABEL[s.compound] ?? s.compound}, laps ${s.lapStart}–${s.lapEnd}${s.tyreAge ? ` (${s.tyreAge} laps old)` : ''}`}
-                        className="absolute top-0 grid h-full place-items-center overflow-hidden whitespace-nowrap border-r border-surface text-[12px] font-extrabold text-void"
+                        className="absolute top-0 grid h-full place-items-center overflow-hidden whitespace-nowrap border-r border-surface text-[12px] font-semibold text-void"
                         style={{ left: pct(s.lapStart - 1), width: pct(s.lapEnd - s.lapStart + 1), background: colour }}
                       >
                         {letter}
@@ -66,6 +66,9 @@ export function Strategy({ race }: { race: RaceFixture }) {
                     // Records are compared by identity: one lap can carry two (e.g. a penalty and a stop).
                     const on = selected === stop;
                     const sameLapBefore = stops.slice(0, i).filter((s) => s.lap === stop.lap).length;
+                    // Stops a lap or two apart would cover each other: the earlier one moves left of its lap, the later right.
+                    const close = (a?: PitStop, b?: PitStop) => !!a && !!b && b.lap > a.lap && b.lap - a.lap <= 2;
+                    const shift = close(stop, stops[i + 1]) ? '-translate-x-full' : close(stops[i - 1], stop) ? 'translate-x-0' : '-translate-x-1/2';
                     return (
                       <button
                         key={i}
@@ -74,7 +77,7 @@ export function Strategy({ race }: { race: RaceFixture }) {
                         aria-label={`${d?.name ?? num} pit stop on lap ${stop.lap}`}
                         title={`Lap ${stop.lap}`}
                         onClick={() => setSelected(stop)}
-                        className="absolute top-0 h-[26px] w-[23px] -translate-x-1/2 rounded-[5px] border border-ink-muted bg-void p-0 font-mono text-[12px] font-bold text-ink transition-[background-color,color,transform] duration-150 ease-out-strong hover:bg-surface-raised active:scale-[0.94] aria-pressed:z-[1] aria-pressed:border-2 aria-pressed:border-select aria-pressed:bg-void aria-pressed:text-select"
+                        className={`absolute top-0 h-6 w-6 ${shift} rounded-md border border-ink-muted bg-void p-0 font-mono text-[12px] font-bold text-ink transition-[background-color,color,transform] duration-150 ease-out-strong hover:bg-surface-raised active:scale-[0.94] aria-pressed:z-[1] aria-pressed:border-2 aria-pressed:border-select aria-pressed:bg-void aria-pressed:text-select`}
                         style={{ left: sameLapBefore ? `calc(${pct(stop.lap)} + ${sameLapBefore * 25}px)` : pct(stop.lap) }}
                       >
                         {stop.lap}
@@ -154,12 +157,12 @@ function StopDetails({ race, stop, drivers }: { race: RaceFixture; stop: PitStop
             </thead>
             <tbody className="font-mono">
               {gaps.rows.map((g) => (
-                <tr key={g.opponent} className="border-b border-line">
+                <tr key={g.opponent} className="border-b border-line align-top">
                   <td className="py-1 font-sans">
                     {drivers.get(g.opponent)?.code ?? g.opponent} <span className="text-ink-muted">({g.side})</span>
                   </td>
-                  <td className="text-right">{signed(g.before)}</td>
-                  <td className="text-right">
+                  <td className="py-1 text-right">{signed(g.before)}</td>
+                  <td className="py-1 text-right">
                     {g.after != null ? signed(g.after) : '—'}
                     {g.note && <span className="block font-sans text-[12px] text-ink-muted">{g.note}</span>}
                   </td>

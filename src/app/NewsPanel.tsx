@@ -41,8 +41,8 @@ export function NewsPanel() {
 
   return (
     <WidgetFrame id="news" title="News" meta={NEWS_FEED.source} anchorClassName="relative" className="w-[300px] px-4 py-3">
-      {items.length === 0 && <p className="mt-2 text-[12px] text-ink-faint">{failed ? 'News unavailable' : 'Loading…'}</p>}
-      <ul className="mt-2 space-y-1.5 text-[12.5px] leading-snug text-ink">
+      {items.length === 0 && <p className="mt-2 text-[12px] text-ink-faint">{failed ? 'News unavailable. Retrying later.' : 'Loading…'}</p>}
+      <ul className="mt-2 space-y-1.5 text-[13px] leading-snug text-ink">
         {items.map((n) => {
           const isOpen = n.id === shownId;
           const circuit = findCircuit(n.circuitId);

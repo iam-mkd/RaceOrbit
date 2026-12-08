@@ -60,7 +60,7 @@ typography:
     fontWeight: 400
     letterSpacing: "0em"
 rounded:
-  pit: "5px"
+  pit: "6px"
   md: "6px"
   lg: "8px"
   panel: "10px"
@@ -69,7 +69,7 @@ spacing:
   xs: "4px"
   sm: "8px"
   md: "12px"
-  gap: "14px"
+  gap: "16px"
   lg: "20px"
 components:
   panel:
@@ -176,13 +176,13 @@ Asphalt and painted lines, with racing's own signal colours used strictly for wh
 **Character:** One signage face at every size. Tabular figures are set on the root so timing columns align; big numbers go condensed bold (font-stretch 87.5%) like a timing board.
 
 ### Hierarchy
-- **Numeral** (700, 34px, condensed 87.5%): countdown clock, followed driver's position in Replay. Telemetry speed uses 28px semibold; the wallpaper countdown 22px bold condensed.
+- **Numeral** (700, 34px, condensed 87.5%): countdown clock, followed driver's position in Replay. Telemetry speed uses 30px semibold; the wallpaper countdown 22px bold condensed.
 - **Headline** (600, 30px): Race Explorer race name.
 - **Stat** (700, 22px, condensed 87.5%): Overview headline facts (winner, fastest lap, margin).
 - **Title** (600, 17px): toolbar page title.
 - **Panel title** (600, 13px): panel and widget headers.
 - **Body** (400, 13px): rows, tables, selects.
-- **Label** (400, 12-12.5px): meta, rail labels (condensed 87.5%), chips, legends. Sentence case, no tracking.
+- **Label** (400, 12px; 13px for list rows): meta, rail labels (condensed 87.5%), chips, legends. Sentence case, no tracking.
 
 ### Named Rules
 **The 12px Floor Rule.** No text below 12px anywhere.
@@ -191,7 +191,7 @@ Asphalt and painted lines, with racing's own signal colours used strictly for wh
 
 ## Layout
 
-A fixed shell: 84px side rail (Home, Races, Replay, Settings; icon over label) beside a column of a 56px toolbar (page title, season chip, Live wallpaper switch) and the work area. Home is a floodlit stage: the globe centred over an asphalt sky (a soft blue-grey radial at 50% 45%) with a faint light pool under it, no stars; two widget columns (left: Next race, Headlines; right: Last race, Drivers' championship) inset 20px with 14px gaps, draggable and remembered per user. The live wallpaper keeps black space with stars and a compact stack (globe, countdown, podium, top-3).
+A fixed shell: 84px side rail (Home, Races, Replay, Settings; icon over label) beside a column of a 56px toolbar (page title, season chip, Live wallpaper switch) and the work area. Home is a floodlit stage: the globe centred over an asphalt sky (a soft blue-grey radial at 50% 45%) with a faint light pool under it, no stars; two widget columns (left: Next race, Headlines; right: Last race, Drivers' championship) inset 20px with 16px gaps, draggable and remembered per user. Below 1280px wide they merge into one scrolling column on the left and the globe, sky and light pool centre in the space beside it. The live wallpaper keeps black space with stars and a compact stack (globe, countdown, podium, top-3).
 
 Race Explorer reads as a race report: race headline, kerb-tabbed views (Overview, Pace, Strategy, Replay), then a grid of panels. Panel headers are 12px x 8px, bodies 12px. Rhythm runs on 4px: 4, 8, 12, 14, 20.
 
@@ -200,7 +200,7 @@ Race Explorer reads as a race report: race headline, kerb-tabbed views (Overview
 Depth is mostly tonal (rail darker than void, panels lighter) with one soft offset shadow under panels and widgets. Light, not shadow, does the emphasis: the floodlight is a radial wash from above with a 1px top highlight.
 
 ### Shadow Vocabulary
-- **Panel** (`box-shadow: 0 1px 0 0 rgb(237 239 242 / 0.04) inset, 0 14px 30px -18px rgb(0 0 0 / 0.8)`): every panel, widget and the collapsed widget pill.
+- **Panel** (`box-shadow: 0 1px 0 0 rgb(237 239 242 / 0.04) inset, 0 14px 30px -18px rgb(0 0 0 / 0.8)`): every panel and widget.
 - **Flood edge** (`box-shadow: inset 0 1px 0 rgb(245 248 255 / 0.1)`): the top edge of a floodlit item.
 
 ### Named Rules
@@ -208,7 +208,7 @@ Depth is mostly tonal (rail darker than void, panels lighter) with one soft offs
 
 ## Shapes
 
-Softly squared: 10px panels, 8px rail items and selects, 6px rows and icon buttons, 5px pit markers, full pills for chips and the collapsed widget. Borders are 1px seams; the selected pit marker steps to a 2px yellow border. Kerb stripes are hard-edged: 7px blocks horizontally, 4px vertically.
+Softly squared: 10px panels, 8px rail items and selects, 6px rows and icon buttons, 6px pit markers (24px square; markers a lap or two apart split left and right of their laps), full pills for chips and the collapsed widget. Borders are 1px seams; the selected pit marker steps to a 2px yellow border. Kerb stripes are hard-edged: 7px blocks horizontally, 4px vertically.
 
 ## Components
 
@@ -218,7 +218,7 @@ Softly squared: 10px panels, 8px rail items and selects, 6px rows and icon butto
 - **Hover / Press:** raise to asphalt-raised with ink text over 150ms ease-out-strong; press scales to 0.97 (0.94 for small icon buttons and pit markers).
 
 ### Chips
-- **Season chip:** pill, strong seam border, 12.5px muted text ("Next: 2026 · Round N of 23").
+- **Season chip:** pill, strong seam border, 13px muted text ("Next: 2026 · Round N of 23").
 - **Moments:** 6px chip on panel ground with a coloured dot (driver colour, or sodium amber for restarts); clicking jumps the replay.
 
 ### Cards / Containers
@@ -231,6 +231,7 @@ Softly squared: 10px panels, 8px rail items and selects, 6px rows and icon butto
 ### Inputs / Fields
 - **Select:** asphalt raised, strong seam, 8px radius, 13px ink, min-width 150px.
 - **Segmented toggles** (Settings quality, Replay speed): bare text segments; the on segment gets the floodlight, the flood edge and a panel fill.
+- **Checkbox** (`.checkbox`): 16px, 4px radius, ink-faint outline on void; checked fills with ink and shows a void tick. No native checkboxes.
 - **Focus:** 2px flag-yellow outline, 2px offset, everywhere.
 
 ### Navigation
@@ -241,7 +242,7 @@ Softly squared: 10px panels, 8px rail items and selects, 6px rows and icon butto
 `useFloodlight(key)` renders one lamp per list: the radial flood plus flood edge, 6px radius, positioned on the row marked `data-lit`, sliding to the next choice over 240ms ease-out-strong (transform, height, opacity) instead of switching. Under reduced motion it jumps. Used on the Overview classification and the Replay tower for the followed driver, one followed driver shared across Overview and Replay; that row also carries a vertical kerb stub.
 
 ### Pit marker (Strategy)
-23x26px, 5px radius, muted border on void, 12px bold lap number. Selected: 2px flag-yellow border and yellow text, lifted above neighbours.
+24x24px, 6px radius, muted border on void, 12px bold lap number. Stops a lap or two apart sit left and right of their laps so neither hides. Selected: 2px flag-yellow border and yellow text, lifted above neighbours.
 
 ### Globe markers
 Circuit sprites in the shader: live in flag green, the next round in kerb red with a steady glow behind the marker plus a pulse and expanding blip ring.
@@ -266,10 +267,12 @@ Circuit sprites in the shader: live in flag green, the next round in kerb red wi
 
 ## Decisions and Open Items
 
+Type scale (unslop pass, 2026-12-08): 12 / 13 / 15 / 17 / 22 / 30 / 34 px only; spacing on the 4px grid.
+
+
 Decisions confirmed by the user (2026-12-08): team logos allowed, never F1/FIA logos; dark UI with the globe central; next-round marker in kerb red (replaces purple); Home uses an asphalt sky without stars while the live wallpaper keeps black space and stars; Home widgets in two draggable columns; one followed driver shared across Overview and Replay.
 
 Open, not yet fixed:
-- Strategy pit markers collide on 1-2 lap stints.
-- Native Settings checkboxes look heavy against the system.
+
 - The README demo GIF still shows the old purple next-round marker.
 - `src/app/TimingPanel.tsx` (not imported anywhere) still sets 11.5px text; remove or lift to 12px if revived.

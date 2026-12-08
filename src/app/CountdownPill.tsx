@@ -56,7 +56,7 @@ export function CountdownPill() {
         <span className="text-[13px] text-ink-muted">{live ? 'Ends in' : 'Starts in'}</span>
       </p>
       <p ref={timeRef} className="font-display text-[34px] font-bold leading-tight tabular-nums text-ink [font-stretch:87.5%]" />
-      <p className={`${compact ? 'mt-1 text-[14px]' : 'mt-2 text-[17px]'} truncate font-semibold text-ink`} title={round.name}>
+      <p className={`${compact ? 'mt-1 text-[15px]' : 'mt-2 text-[17px]'} truncate font-semibold text-ink`} title={round.name}>
         {round.name}
       </p>
       {!compact && (

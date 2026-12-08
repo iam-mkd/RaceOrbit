@@ -54,7 +54,7 @@ export function StandingsPanel() {
           }))}
         />
       ) : (
-        <p className="mt-2 text-[12.5px] text-ink-muted">{failed ? 'Standings unavailable. Retrying later.' : 'Loading…'}</p>
+        <p className="mt-2 text-[13px] text-ink-muted">{failed ? 'Standings unavailable. Retrying later.' : 'Loading…'}</p>
       )}
       <DataFooter fetchedAt={standings?.fetchedAt} failed={failed} />
     </WidgetFrame>

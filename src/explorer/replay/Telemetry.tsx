@@ -3,6 +3,7 @@ import { COMPOUND_LABEL, type RaceFixture } from '../../domain/race';
 import { lapAt, MAX_SAMPLE_GAP_S, telemetryAt, tyreAt, type CarTrace } from '../../domain/replay';
 import { carKey, useReplayClock, useReplayData } from '../../state/replayStore';
 import { Panel, useReplayTime } from './ui';
+import { useAppVisible } from '../../platform/windowVisibility';
 
 /** Wait after the followed driver changes before downloading its telemetry. */
 const FOCUS_SETTLE_MS = 600;
@@ -82,7 +83,7 @@ function Readout({ label, value, unit, big }: { label: string; value: string; un
   return (
     <div className="min-w-0 rounded-md border border-line bg-surface-raised px-2 py-1.5">
       <p className="text-[12px] text-ink-muted">{label}</p>
-      <p className={`truncate font-display font-semibold tabular-nums ${big ? 'text-[28px] leading-tight' : 'text-[17px] leading-snug'}`}>
+      <p className={`truncate whitespace-nowrap font-display font-semibold tabular-nums ${big ? 'text-[30px] leading-tight [font-stretch:87.5%]' : 'text-[17px] leading-snug'}`}>
         {value}
         {unit && <span className="ml-1 text-[12px] font-normal text-ink-muted">{unit}</span>}
       </p>
@@ -92,10 +93,12 @@ function Readout({ label, value, unit, big }: { label: string; value: string; un
 
 function Strips({ car }: { car: CarTrace }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  // The draw loop stops while the window is minimised or hidden, and redraws on return.
+  const visible = useAppVisible();
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) return;
+    if (!visible || !canvas || !ctx) return;
     let frame = 0;
     let last = NaN;
     let lastSize = '';
@@ -148,6 +151,6 @@ function Strips({ car }: { car: CarTrace }) {
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [car]);
+  }, [car, visible]);
   return <canvas ref={ref} role="img" aria-label="Throttle, brake, speed and gear over the last 30 seconds" className="block h-[200px] w-full" />;
 }

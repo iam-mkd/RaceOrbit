@@ -128,7 +128,7 @@ export function RaceExplorer() {
                   type="button"
                   aria-pressed={view === v.id}
                   onClick={() => setView(v.id)}
-                  className="relative px-3.5 pb-3 pt-2 text-[14px] font-semibold text-ink-muted transition-colors duration-150 ease-out-strong hover:text-ink aria-pressed:text-ink"
+                  className="relative px-3.5 pb-3 pt-2 text-[15px] font-semibold text-ink-muted transition-colors duration-150 ease-out-strong hover:text-ink aria-pressed:text-ink"
                 >
                   {v.label}
                   {view === v.id && <span className="kerb-x absolute inset-x-2.5 -bottom-px h-1" aria-hidden />}

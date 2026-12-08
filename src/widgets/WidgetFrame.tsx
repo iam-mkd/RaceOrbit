@@ -22,8 +22,6 @@ interface Props {
   anchorClassName: string;
   /** Size and padding classes. */
   className?: string;
-  /** "pill": the whole widget is the drag handle and it has no header buttons. */
-  variant?: 'panel' | 'pill';
   role?: string;
   /** Replaces the default "hide widget" action of the header × (e.g. close the circuit card). */
   onClose?: () => void;
@@ -43,7 +41,6 @@ export function WidgetFrame({
   meta,
   anchorClassName,
   className = '',
-  variant = 'panel',
   role,
   onClose,
   closeLabel,
@@ -130,23 +127,6 @@ export function WidgetFrame({
   const dragHandlers = { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp, onKeyDown, tabIndex: 0 };
 
   const background = { backgroundColor: `color-mix(in srgb, var(--color-surface) ${Math.round(opacity * 100)}%, transparent)` };
-
-  if (variant === 'pill') {
-    return (
-      <section
-        ref={ref}
-        role={role}
-        aria-label={title}
-        style={background}
-        title={MOVE_HINT}
-        aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
-        className={`pointer-events-auto cursor-grab touch-none select-none rounded-full border border-line shadow-panel active:cursor-grabbing ${pos ? 'absolute' : anchorClassName} ${className}`}
-        {...dragHandlers}
-      >
-        {children}
-      </section>
-    );
-  }
 
   return (
     <section
