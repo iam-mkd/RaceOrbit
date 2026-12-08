@@ -222,3 +222,43 @@
 - Not run (needs a person or hardware): drag/zoom feel, resize flicker, mixed-DPI multi-monitor,
   seeing the globe glide to a news circuit on screen.
 - Still open: dGPU vs iGPU; low-power ambient preset (e.g. on battery).
+
+## UI redesign (2026-12-08, A chosen, port in progress, branch feat/floodlit-ui, uncommitted)
+- User asked: redesign all screens (shell+Home, Race Explorer, Replay, Settings+wallpaper) as 3 static HTML
+  directions in docs/drafts/ (real Qatar R22 data). Skills: taste, frontend-design, interaction-design
+  (stand-in for the missing Emil Kowalski skill), impeccable. User kept: globe central, dark UI.
+- PRODUCT.md written (impeccable init). User changed brand rule: team logos allowed, never F1/FIA logos.
+- Impeccable roll (seed:c298405d0e0979c3, operate): A Floodlit (assigned: night-race floodlights, Bahnschrift,
+  kerb stripes, sliding floodlight on selection), B Lap chart (my pick: press-box lap chart braid, Archivo,
+  blue pencil), C Star atlas (challenger: navy chart, dot size = rank, night-vision red ring, graticule).
+- Files: docs/drafts/shared/{data,kit,views}.js, a-floodlit.html, b-lapchart.html, c-staratlas.html, index.html.
+  Serve: launch.json "drafts" (python http.server :4180), open /docs/drafts/.
+- Data in drafts is real (fixture, CDN pack, app moments); standings = race points only (sprints excluded).
+- Built + verified 2026-12-08 (2 subagent screenshot reviews, fixes applied: B view visibility, C track plate,
+  A pace table, even y-axis, top speed 322 not 327, ANT on Hard at lap 30). Detector: cramped-padding ignored
+  per draft file (.impeccable/config.json); stripes/halo left (kerb signature, legend dashes, atmosphere).
+- Known draft limits: Headlines shown in offline state (no real headlines fetched); team logos not yet placed;
+  telemetry trace = one lap of car 12, lap number not verified; standings = race points only.
+- 2026-12-08 user chose A (Floodlit). Port into React on branch feat/floodlit-ui (uncommitted):
+  tokens in src/styles/index.css (kerb-x/-y, flood, flood-edge utilities), lucide-react icons, 84px rail,
+  no caps/tracked labels, min 12px text, Overview facts band (no KPI tiles), useFloodlight (Floodlight.tsx).
+- Decision: one followed driver shared app-wide (suiteStore.driver): picked in Overview classification,
+  Replay opens on it, Replay focus writes back. Floodlight lights it in Overview + Replay tower.
+- Globe next-round strobe purple -> kerb red #e2231a (user approved 2026-12-08, overrides 2026-11-30 purple; README line 38 updated,
+  demo GIF caption at README line 10 still says purple: needs a new GIF). Live green -> #22b35e.
+- Checks: tsc, eslint, vitest 453 pass. Floodlight move + Overview->Replay follow verified by DOM.
+- 2 subagent screenshot reviews + impeccable finish review (captures in .impeccable/review/, made by headless
+  Edge CDP script) applied: no eyebrow, Pace driver 2 = dashed white (amber only for neutralised), scrubber ink,
+  pit marker yellow, Moments lit state, condensed bold numerals, season chip, Settings not kerb-marked.
+- Wallpaper rail item dropped (toolbar switch only), recorded in the surface brief.
+- User chose (2026-12-08): Home asphalt sky + light pool, no stars (GlobeCanvas ground="clear"; wallpaper keeps
+  space + stars); Home widgets in two columns as drafted (left Next race panel + News, right Race results +
+  Standings with share bars); still draggable: a widget with a saved pos is absolute against <main>.
+- Countdown pill became the "Next race" panel (pill variant now unused in WidgetFrame).
+- 3rd capture review fixed: camera fov 35->40 (smaller globe), season chip "Next: 2027 · Round 1 of 24",
+  Settings panel aligned to widget inset, widget label "Next race", selected pit marker dark + yellow ring.
+- Kept by choice: Race results "Top 10" (list scrolls), data footer on each data widget.
+- DESIGN.md + .impeccable/design.json written (documenter, 2026-12-08). Port complete; commit on ask.
+  Open: 960x600 left column covers globe edge; pit markers collide on short stints; heavy checkboxes;
+  README GIF purple; unused TimingPanel.tsx at 11.5px.
+- Minor open: Strategy markers overlap on 1-2 lap stints; native Settings checkboxes look heavy.

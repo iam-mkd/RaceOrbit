@@ -4,10 +4,10 @@ import { useReplayClock } from '../../state/replayStore';
 /** A dashboard panel: title bar over a dark surface. */
 export function Panel({ title, meta, className = '', children }: { title: string; meta?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section className={`min-w-0 rounded-lg border border-line bg-surface ${className}`}>
-      <header className="flex items-center justify-between gap-2 border-b border-line bg-surface-raised px-3 py-1.5">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-muted">{title}</h2>
-        {meta && <span className="text-[11px] uppercase tracking-[0.1em] text-ink-faint">{meta}</span>}
+    <section className={`min-w-0 rounded-panel border border-line bg-surface shadow-panel ${className}`}>
+      <header className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
+        <h2 className="text-[13px] font-semibold">{title}</h2>
+        {meta && <span className="text-[12px] text-ink-muted">{meta}</span>}
       </header>
       <div className="p-3">{children}</div>
     </section>

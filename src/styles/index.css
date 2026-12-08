@@ -1,40 +1,50 @@
 @import 'tailwindcss';
 
 /*
- * RaceOrbit design tokens.
- * Dark, restrained, cinematic. One accent colour; everything else is neutral.
- * Panels: near-opaque surfaces with a hairline border — translucency is used
- * sparingly so text stays legible over the globe.
+ * RaceOrbit design tokens: Floodlit.
+ * A night race under the lights: asphalt grounds, painted-line ink, kerb red and white
+ * only where something is marked, and one floodlight that falls on what you chose.
+ * Direction contract: .impeccable/surfaces/src-app-app-tsx.md.
  */
 @theme {
-  --color-void: #05070a;
-  --color-surface: #0d1117;
-  --color-surface-raised: #141a22;
-  --color-line: rgb(255 255 255 / 0.08);
-  --color-line-strong: rgb(255 255 255 / 0.14);
-  --color-ink: #e8edf2;
-  --color-ink-muted: #9aa4b2;
-  --color-ink-faint: #5f6977;
-  --color-accent: #ff4b2b;
-  --color-live: #2bd97c;
-  /* Race Explorer: selection, chart series and tyre compounds. */
-  --color-select: #b29dff;
-  --color-series-a: #77c7f3;
-  --color-series-b: #ff8a69;
-  --color-soft: #fb8487;
-  --color-medium: #f0cc73;
-  --color-hard: #d1dae6;
-  --color-inter: #83d5ae;
-  --color-wet: #77a7f3;
+  /* Asphalt */
+  --color-void: #15171a;
+  --color-rail: #0e1013;
+  --color-surface: #1c1f23;
+  --color-surface-raised: #24282d;
+  --color-line: rgb(237 239 242 / 0.09);
+  --color-line-strong: rgb(237 239 242 / 0.16);
+  /* Painted lines */
+  --color-ink: #edeff2;
+  --color-ink-muted: #a9afb8;
+  --color-ink-faint: #858c96;
+  /* Kerb red: stripes and markers. Accent is its lighter cut for text and errors. */
+  --color-kerb: #e2231a;
+  --color-accent: #ff6b5e;
+  /* Flags: green for live and gains, yellow for focus and the selection, sodium amber for neutralised running. */
+  --color-live: #22b35e;
+  --color-select: #ffd21f;
+  --color-sodium: #ffb547;
+  /* F1 timing's own convention: purple = best of the session. Used only for that. */
+  --color-best: #c58aff;
+  /* Race Explorer: chart series and tyre compounds. */
+  --color-series-a: #edeff2;
+  --color-soft: #ef4a3c;
+  --color-medium: #f2c230;
+  --color-hard: #bfc5cd;
+  --color-inter: #2fae5e;
+  --color-wet: #2f7fe0;
 
-  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
-  --font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'Cascadia Mono', 'Cascadia Code', Consolas, ui-monospace, monospace;
+  /* Bahnschrift is Windows' DIN: the lettering of trackside signs. Tabular figures throughout. */
+  --font-sans: 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Text', sans-serif;
+  --font-display: 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Display', sans-serif;
+  --font-mono: 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Text', sans-serif;
 
-  --radius-panel: 14px;
-  --shadow-panel: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 12px 40px -12px rgb(0 0 0 / 0.7);
+  --radius-panel: 10px;
+  --shadow-panel: 0 1px 0 0 rgb(237 239 242 / 0.04) inset, 0 14px 30px -18px rgb(0 0 0 / 0.8);
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @layer base {
@@ -52,9 +62,23 @@
     user-select: none;
   }
 
+  :root {
+    color-scheme: dark;
+  }
+
   :focus-visible {
-    outline: 1.5px solid var(--color-accent);
+    outline: 2px solid var(--color-select);
     outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgb(245 248 255 / 0.28);
+    color: #fff;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-surface-raised) transparent;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -65,4 +89,19 @@
       animation-duration: 0.01ms !important;
     }
   }
+}
+
+/* Kerb stripes: only where something is marked (current place, active tab). */
+@utility kerb-x {
+  background: repeating-linear-gradient(90deg, var(--color-kerb) 0 7px, var(--color-ink) 7px 14px);
+}
+@utility kerb-y {
+  background: repeating-linear-gradient(180deg, var(--color-kerb) 0 4px, var(--color-ink) 4px 8px);
+}
+/* The floodlight: a light falling from above onto the chosen thing. */
+@utility flood {
+  background-image: radial-gradient(75% 160% at 30% 0%, rgb(245 248 255 / 0.17), rgb(245 248 255 / 0.06) 55%, transparent 85%);
+}
+@utility flood-edge {
+  box-shadow: inset 0 1px 0 rgb(245 248 255 / 0.1);
 }

@@ -31,7 +31,7 @@ export function CircuitCard() {
     <WidgetFrame
       id="circuit"
       title="Circuit"
-      anchorClassName="bottom-7 left-7"
+      anchorClassName="absolute bottom-5 left-1/2 -translate-x-1/2"
       className="w-[320px] px-5 py-4"
       onClose={() => select(null)}
       closeLabel="Close circuit details"
@@ -44,17 +44,17 @@ export function CircuitCard() {
         <p className="mt-2 text-[12.5px] text-ink">
           F1 {round.season} · Round {round.round} · {round.name}
           <span className="text-ink-muted"> · {formatRoundDates(round)}</span>
-          {round.note && !compact && <span className="mt-0.5 block text-[11.5px] text-ink-faint">{round.note}</span>}
+          {round.note && !compact && <span className="mt-0.5 block text-[12px] text-ink-faint">{round.note}</span>}
         </p>
       )}
       {dropped && (
         <p className="mt-2 text-[12.5px] text-ink">
-          <span className="mr-2 rounded-full border border-accent px-2 py-px text-[10.5px] font-semibold uppercase tracking-[0.12em] text-accent">
+          <span className="mr-2 rounded-full border border-accent px-2 py-px text-[12px] font-semibold text-accent">
             {dropped.status === 'cancelled' ? 'Cancelled' : 'Relocated'}
           </span>
           F1 {season?.season} · {dropped.name}
           <span className="text-ink-muted"> · was {formatRoundDates(dropped)}</span>
-          {!compact && <span className="mt-0.5 block text-[11.5px] text-ink-faint">{dropped.detail}</span>}
+          {!compact && <span className="mt-0.5 block text-[12px] text-ink-faint">{dropped.detail}</span>}
         </p>
       )}
       {!compact && (
@@ -63,13 +63,13 @@ export function CircuitCard() {
             {circuit.categories.map((c) => (
               <li
                 key={c}
-                className="rounded-full border border-line-strong px-2.5 py-0.5 text-[11px] uppercase tracking-[0.12em] text-ink-muted"
+                className="rounded-full border border-line-strong px-2.5 py-0.5 text-[12px] text-ink-muted"
               >
                 {CATEGORY_LABEL[c]}
               </li>
             ))}
           </ul>
-          <p className="mt-3 font-mono text-[11px] text-ink-faint">
+          <p className="mt-3 font-mono text-[12px] text-ink-faint">
             {Math.abs(circuit.lat).toFixed(4)}° {circuit.lat >= 0 ? 'N' : 'S'}, {Math.abs(circuit.lon).toFixed(4)}°{' '}
             {circuit.lon >= 0 ? 'E' : 'W'}
           </p>

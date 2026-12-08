@@ -1,3 +1,4 @@
+import { Minus, Plus, X } from 'lucide-react';
 import {
   useLayoutEffect,
   useRef,
@@ -17,7 +18,7 @@ interface Props {
   title: string;
   /** Small right-aligned label in the header, e.g. "Fictional". */
   meta?: ReactNode;
-  /** Tailwind position classes used while the widget has no saved position. */
+  /** Tailwind position classes used while the widget has no saved position ("relative" to sit in a Home column). */
   anchorClassName: string;
   /** Size and padding classes. */
   className?: string;
@@ -139,7 +140,7 @@ export function WidgetFrame({
         style={background}
         title={MOVE_HINT}
         aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
-        className={`absolute cursor-grab touch-none select-none rounded-full border border-line shadow-panel active:cursor-grabbing ${pos ? '' : anchorClassName} ${className}`}
+        className={`pointer-events-auto cursor-grab touch-none select-none rounded-full border border-line shadow-panel active:cursor-grabbing ${pos ? 'absolute' : anchorClassName} ${className}`}
         {...dragHandlers}
       >
         {children}
@@ -153,7 +154,7 @@ export function WidgetFrame({
       role={role}
       aria-label={title}
       style={background}
-      className={`absolute rounded-panel border border-line shadow-panel ${pos ? '' : anchorClassName} ${className}`}
+      className={`pointer-events-auto shrink-0 rounded-panel border border-line shadow-panel ${pos ? 'absolute' : anchorClassName} ${className}`}
     >
       <header
         className="flex cursor-grab touch-none select-none items-center justify-between gap-2 active:cursor-grabbing"
@@ -161,17 +162,17 @@ export function WidgetFrame({
         aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
         {...dragHandlers}
       >
-        <h2 className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">{title}</h2>
+        <h2 className="truncate text-[13px] font-semibold text-ink">{title}</h2>
         <div className="flex items-center gap-1.5">
-          {meta && <span className="text-[10px] uppercase tracking-[0.12em] text-ink-faint">{meta}</span>}
+          {meta && <span className="text-[12px] text-ink-faint">{meta}</span>}
           <FrameButton
             label={compact ? `Expand ${title}` : `Compact ${title}`}
             onClick={() => setCompact(id, !compact)}
           >
-            {compact ? '+' : '−'}
+            {compact ? <Plus /> : <Minus />}
           </FrameButton>
           <FrameButton label={closeLabel ?? `Hide ${title}`} onClick={onClose ?? (() => setVisible(id, false))}>
-            ×
+            <X />
           </FrameButton>
         </div>
       </header>
@@ -187,7 +188,7 @@ function FrameButton({ label, onClick, children }: { label: string; onClick: () 
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="grid h-5 w-5 place-items-center rounded-md text-[14px] leading-none text-ink-faint hover:bg-surface-raised hover:text-ink"
+      className="grid h-6 w-6 place-items-center rounded-md text-ink-faint transition-[color,background-color,transform] duration-150 ease-out-strong hover:bg-surface-raised hover:text-ink active:scale-[0.94] [&_svg]:size-3.5 [&_svg]:stroke-2"
     >
       {children}
     </button>

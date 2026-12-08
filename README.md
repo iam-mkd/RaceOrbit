@@ -35,7 +35,7 @@ or night there, and how long until the weekend starts, without opening a browser
 - **The whole 2026 F1 calendar on the globe.** All 23 rounds and their 24 circuits as
   clickable markers. The cancelled Saudi Arabian round (Jeddah) and the relocated
   Bahrain round (Sakhir, run at Sepang) are shown with grey crosses.
-- **Live status at a glance.** The next round's circuit strobes **purple**. During a race
+- **Live status at a glance.** The next round's circuit strobes **kerb red**. During a race
   weekend it strobes **green**. Past rounds look normal.
 - **Countdown pill.** "Next · R23 Abu Dhabi Grand Prix · in 3d 02h", and "This weekend
   · ends in …" while it runs. After the last round it reads "Season complete".

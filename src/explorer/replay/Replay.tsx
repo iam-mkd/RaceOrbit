@@ -3,6 +3,7 @@ import type { RaceFixture } from '../../domain/race';
 import { leaderLapAt, replayRange, trackStatusAt, type ReplayData, type TrackStatus } from '../../domain/replay';
 import { raceKey } from '../../state/raceStore';
 import { REPLAY_SPEEDS, useReplayClock, useReplayData } from '../../state/replayStore';
+import { useSuite } from '../../state/suiteStore';
 import { MomentTicks, Moments } from './Moments';
 import { Battles, DriverHeader, Radio, Sectors, Tower, Weather } from './Panels';
 import { Telemetry } from './Telemetry';
@@ -24,7 +25,7 @@ export function Replay({ race }: { race: RaceFixture }) {
   if (data) return <Dashboard key={key} race={race} data={data} />;
   const busy = status === undefined || status === 'loading';
   return (
-    <div role="status" className="grid justify-items-start gap-3 rounded-lg border border-line bg-surface p-5 text-ink-muted">
+    <div role="status" className="grid justify-items-start gap-3 rounded-panel border border-line bg-surface p-5 text-ink-muted shadow-panel">
       {busy ? (
         <>
           <p>Downloading the replay from OpenF1 (car positions, running order, intervals, weather and team radio). It is saved on this computer for next time.</p>
@@ -33,7 +34,7 @@ export function Replay({ race }: { race: RaceFixture }) {
       ) : (
         <>
           <p>{status === 'failed' ? `The replay could not be downloaded. Check the connection and try again.${error ? ` (${error})` : ''}` : error}</p>
-          <button type="button" onClick={() => void load(race)} className="rounded-lg bg-accent px-3 py-1.5 text-[13px] font-semibold text-void hover:brightness-110">
+          <button type="button" onClick={() => void load(race)} className="rounded-lg bg-ink px-3 py-1.5 text-[13px] font-semibold text-void transition-[background-color,transform] duration-150 ease-out-strong hover:bg-white active:scale-[0.97]">
             Try again
           </button>
         </>
@@ -51,9 +52,18 @@ function Dashboard({ race, data }: { race: RaceFixture; data: ReplayData }) {
   const raceId = raceKey(race.season, race.round);
   useEffect(() => {
     const winner = race.classification.find((r) => r.position === 1)?.number ?? race.drivers[0]?.number ?? null;
-    useReplayClock.setState({ time: range.start, playing: false, focus: winner });
+    // Follow the driver picked elsewhere in Race Explorer, if any.
+    const picked = useSuite.getState().driver;
+    const follow = picked != null && race.drivers.some((d) => d.number === picked) ? picked : winner;
+    useReplayClock.setState({ time: range.start, playing: false, focus: follow });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [raceId]);
+
+  // The followed driver is shared with the other race views.
+  const focus = useReplayClock((s) => s.focus);
+  useEffect(() => {
+    if (focus != null) useSuite.getState().setDriver(focus);
+  }, [focus]);
 
   // Playback: advance the clock by real time x speed each frame; stop at the end.
   useEffect(() => {
@@ -149,32 +159,32 @@ function Transport({ race, range }: { race: RaceFixture; range: { start: number;
   const [label, badge] = STATUS[trackStatusAt(race, time)];
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2">
+    <div className="flex flex-wrap items-center gap-3 rounded-panel border border-line bg-surface px-3 py-2 shadow-panel">
       <button
         type="button"
         onClick={() => setPlaying(!playing)}
-        className="w-20 rounded-md bg-accent px-3 py-1.5 text-[13px] font-semibold text-void hover:brightness-110"
+        className="w-20 rounded-md bg-ink px-3 py-1.5 text-[13px] font-semibold text-void transition-[background-color,transform] duration-150 ease-out-strong hover:bg-white active:scale-[0.97]"
       >
         {playing ? 'Pause' : 'Play'}
       </button>
-      <div role="group" aria-label="Playback speed" className="flex gap-1">
+      <div role="group" aria-label="Playback speed" className="flex rounded-md border border-line-strong p-0.5">
         {REPLAY_SPEEDS.map((s) => (
           <button
             key={s}
             type="button"
             aria-pressed={speed === s}
             onClick={() => setSpeed(s)}
-            className="rounded-md px-2 py-1 font-mono text-[12px] text-ink-muted hover:bg-surface-raised aria-pressed:bg-surface-raised aria-pressed:text-ink"
+            className="rounded px-2 py-0.5 font-mono text-[12px] text-ink-muted transition-colors duration-150 ease-out-strong hover:text-ink aria-pressed:flood aria-pressed:flood-edge aria-pressed:bg-surface-raised aria-pressed:text-ink"
           >
             {s}×
           </button>
         ))}
       </div>
       <span className="font-mono text-[15px] tabular-nums">{formatClock(time - range.start)}</span>
-      <span className="text-[12px] uppercase tracking-[0.12em] text-ink-muted">
+      <span className="text-[12px] text-ink-muted">
         Lap {lap}/{race.totalLaps}
       </span>
-      <span className={`rounded px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] ${badge}`}>{label}</span>
+      <span className={`rounded px-2 py-0.5 text-[12px] font-semibold ${badge}`}>{label}</span>
       <div className="relative min-w-[220px] flex-1">
         {/* Neutralised periods, placed by the leader's lap times. */}
         <NeutralisedMarks race={race} range={range} />
@@ -187,7 +197,7 @@ function Transport({ race, range }: { race: RaceFixture; range: { start: number;
           step={1}
           value={time}
           onChange={(e) => setTime(Number(e.target.value))}
-          className="relative w-full accent-[var(--color-accent)]"
+          className="relative w-full accent-ink"
         />
       </div>
     </div>
@@ -209,7 +219,7 @@ function NeutralisedMarks({ race, range }: { race: RaceFixture; range: { start: 
           <span
             key={`${n.kind}-${n.startLap}`}
             title={`${STATUS[n.kind][0]}, laps ${n.startLap}–${n.endLap}`}
-            className={`absolute -top-1 h-1 rounded ${n.kind === 'RED' ? 'bg-accent' : 'bg-medium'}`}
+            className={`absolute -top-1 h-1 rounded ${n.kind === 'RED' ? 'bg-kerb' : 'bg-sodium'}`}
             style={{ left: pct(from), width: `max(3px, calc(${pct(to)} - ${pct(from)}))` }}
           />
         );

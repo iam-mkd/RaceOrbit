@@ -86,8 +86,8 @@ function Card({ title, meta, children }: { title: string; meta?: string | undefi
   return (
     <section aria-label={title} className="rounded-panel border border-line bg-surface/85 px-4 py-3 shadow-panel">
       <header className="flex items-center justify-between gap-2">
-        <h2 className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">{title}</h2>
-        {meta && <span className="shrink-0 text-[10px] uppercase tracking-[0.12em] text-ink-faint">{meta}</span>}
+        <h2 className="truncate text-[13px] font-semibold text-ink">{title}</h2>
+        {meta && <span className="shrink-0 text-[12px] text-ink-faint">{meta}</span>}
       </header>
       {children}
     </section>
@@ -129,20 +129,20 @@ function Countdown() {
       className="rounded-panel border border-line bg-surface/85 px-4 py-3 shadow-panel"
     >
       {live ? (
-        <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-live">
+        <span className="flex items-center gap-1.5 text-[12px] font-semibold text-live">
           <span className="h-1.5 w-1.5 rounded-full bg-live" aria-hidden />
           This weekend · R{round.round}
         </span>
       ) : (
-        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Next · R{round.round}</span>
+        <span className="text-[12px] font-semibold text-ink-muted">Next · R{round.round}</span>
       )}
       <p className="mt-1 truncate font-display text-[17px] font-semibold text-ink">{round.name}</p>
       <p className="truncate text-[12px] text-ink-muted">
         {circuit?.name ?? round.circuitId} · {formatRoundDates(round)}
       </p>
       <p className="mt-2 flex items-baseline gap-2">
-        <span className="text-[11px] uppercase tracking-[0.14em] text-ink-faint">{live ? 'Ends in' : 'Starts in'}</span>
-        <span ref={timeRef} className="font-mono text-[20px] text-ink" />
+        <span className="text-[12px] text-ink-faint">{live ? 'Ends in' : 'Starts in'}</span>
+        <span ref={timeRef} className="font-mono text-[22px] font-bold text-ink [font-stretch:87.5%]" />
       </p>
     </section>
   );
@@ -160,10 +160,10 @@ function LastRace({ roundKey, name, number }: { roundKey: string | undefined; na
       {winner ? (
         <>
           <p className="mt-1.5 flex items-baseline gap-2">
-            <span className="font-mono text-[11px] text-accent">P1</span>
+            <span className="font-mono text-[12px] text-accent">P1</span>
             <span className="min-w-0 flex-1 truncate font-display text-[16px] font-semibold text-ink">{winner.name}</span>
           </p>
-          <p className="truncate pl-7 text-[11px] text-ink-faint">{winner.team}</p>
+          <p className="truncate pl-7 text-[12px] text-ink-faint">{winner.team}</p>
           <ol className="mt-1.5 text-[12.5px] text-ink">
             {rest.map((r) => (
               <Row key={r.position} position={`P${r.position}`} name={r.name} detail={r.team} value={r.time} />
@@ -204,7 +204,7 @@ function StandingsCard() {
 function Top3({ label, rows }: { label: string; rows: readonly StandingRow[] }) {
   return (
     <div className="mt-2">
-      <h3 className="text-[10px] uppercase tracking-[0.12em] text-ink-faint">{label}</h3>
+      <h3 className="text-[12px] text-ink-faint">{label}</h3>
       <ol aria-label={`Top 3 ${label.toLowerCase()}`} className="mt-0.5 text-[12.5px] text-ink">
         {rows.slice(0, 3).map((r) => (
           <Row key={r.position} position={r.position} name={r.name} detail={r.team} value={r.points} />
@@ -217,12 +217,12 @@ function Top3({ label, rows }: { label: string; rows: readonly StandingRow[] }) 
 function Row({ position, name, detail, value }: { position: string; name: string; detail?: string | undefined; value: string }) {
   return (
     <li className="flex h-6 items-center gap-2">
-      <span className="w-6 shrink-0 text-right font-mono text-[11px] text-ink-faint">{position}</span>
+      <span className="w-6 shrink-0 text-right font-mono text-[12px] text-ink-faint">{position}</span>
       <span className="min-w-0 flex-1 truncate">
         {name}
-        {detail && <span className="text-[11px] text-ink-faint"> · {detail}</span>}
+        {detail && <span className="text-[12px] text-ink-faint"> · {detail}</span>}
       </span>
-      <span className="shrink-0 font-mono text-[11.5px] text-ink-muted">{value}</span>
+      <span className="shrink-0 font-mono text-[12px] text-ink-muted">{value}</span>
     </li>
   );
 }
@@ -232,7 +232,7 @@ function Footer({ online, roundKey }: { online: boolean; roundKey: string | unde
   const resultAt = useF1Data((s) => (roundKey ? s.results[roundKey]?.fetchedAt : undefined));
   const failed = useF1Data((s) => s.standingsFailed || (roundKey !== undefined && s.resultStatus[roundKey] === 'failed'));
   return (
-    <p className="px-1 text-[10px] leading-snug text-ink-faint [text-shadow:0_1px_2px_rgb(0_0_0/0.8)]">
+    <p className="px-1 text-[12px] leading-snug text-ink-faint [text-shadow:0_1px_2px_rgb(0_0_0/0.8)]">
       <span className={!online || failed ? 'text-accent' : undefined}>
         {freshnessLabel([standingsAt, resultAt], !online || failed)}
       </span>

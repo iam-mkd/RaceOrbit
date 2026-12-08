@@ -22,10 +22,10 @@ export function StandingsPanel() {
       id="standings"
       title="Standings"
       meta={standings ? `${standings.season} · After R${standings.round}` : undefined}
-      anchorClassName="right-7 top-[4.5rem]"
+      anchorClassName="relative"
       className="w-[300px] px-4 py-3"
     >
-      <div className="mt-2 flex gap-1 text-[12px]" role="tablist" aria-label="Championship">
+      <div className="mt-2 flex gap-3 text-[12px]" role="tablist" aria-label="Championship">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -33,9 +33,10 @@ export function StandingsPanel() {
             role="tab"
             aria-selected={tab === t.key}
             onClick={() => setTab(t.key)}
-            className={`rounded-md px-2 py-0.5 ${tab === t.key ? 'bg-ink/15 text-ink' : 'text-ink-faint hover:bg-ink/5 hover:text-ink-muted'}`}
+            className="relative pb-1.5 pt-0.5 font-semibold text-ink-muted transition-colors duration-150 ease-out-strong hover:text-ink aria-selected:text-ink"
           >
             {t.label}
+            {tab === t.key && <span aria-hidden className="kerb-x absolute inset-x-0 bottom-0 h-[3px]" />}
           </button>
         ))}
       </div>
@@ -44,7 +45,13 @@ export function StandingsPanel() {
           key={tab}
           label={`${tab === 'drivers' ? 'Drivers' : 'Constructors'} standings`}
           compact={compact}
-          items={standings[tab].map((r) => ({ position: r.position, name: r.name, detail: r.team, value: r.points }))}
+          items={standings[tab].map((r) => ({
+            position: r.position,
+            name: r.name,
+            detail: r.team,
+            value: r.points,
+            share: Number(r.points) / Math.max(1, Number(standings[tab][0]?.points ?? 0)),
+          }))}
         />
       ) : (
         <p className="mt-2 text-[12.5px] text-ink-muted">{failed ? 'Standings unavailable. Retrying later.' : 'Loading…'}</p>

@@ -19,7 +19,7 @@ const TYRE: Record<string, [letter: string, colour: string]> = {
   INTERMEDIATE: ['I', 'var(--color-inter)'],
   WET: ['W', 'var(--color-wet)'],
 };
-export const tyre = (compound: string) => TYRE[compound] ?? ['?', '#5f6977'];
+export const tyre = (compound: string) => TYRE[compound] ?? ['?', '#858c96'];
 
 export function Strategy({ race }: { race: RaceFixture }) {
   const drivers = useMemo(() => driverMap(race), [race]);
@@ -40,17 +40,17 @@ export function Strategy({ race }: { race: RaceFixture }) {
             const result = race.classification.find((r) => r.number === num);
             return (
               <div key={num} className="grid grid-cols-[50px_minmax(0,1fr)] items-center gap-2">
-                <span className="font-mono text-[13px]" title={d?.name}>
+                <span className={`-ml-1.5 rounded-md py-1 pl-1.5 font-mono text-[13px] ${selected?.number === num ? 'flood flood-edge text-ink' : ''}`} title={d?.name}>
                   {d?.code ?? num}
                 </span>
-                <div className="relative h-[26px] min-w-0 rounded-[5px] bg-[#202838]">
+                <div className="relative h-[26px] min-w-0 rounded-[5px] bg-surface-raised">
                   {stintsOf(race, num).map((s) => {
                     const [letter, colour] = tyre(s.compound);
                     return (
                       <span
                         key={s.stint}
                         title={`${COMPOUND_LABEL[s.compound] ?? s.compound}, laps ${s.lapStart}–${s.lapEnd}${s.tyreAge ? ` (${s.tyreAge} laps old)` : ''}`}
-                        className="absolute top-0 grid h-full place-items-center overflow-hidden whitespace-nowrap border-r border-surface text-[11px] font-extrabold text-[#161722]"
+                        className="absolute top-0 grid h-full place-items-center overflow-hidden whitespace-nowrap border-r border-surface text-[12px] font-extrabold text-void"
                         style={{ left: pct(s.lapStart - 1), width: pct(s.lapEnd - s.lapStart + 1), background: colour }}
                       >
                         {letter}
@@ -58,7 +58,7 @@ export function Strategy({ race }: { race: RaceFixture }) {
                     );
                   })}
                   {result && result.status !== 'finished' && (
-                    <span className="absolute top-0 grid h-full place-items-center pl-1.5 text-[11px] text-ink-muted" style={{ left: pct(result.laps) }}>
+                    <span className="absolute top-0 grid h-full place-items-center pl-1.5 text-[12px] text-ink-muted" style={{ left: pct(result.laps) }}>
                       {result.status.toUpperCase()}
                     </span>
                   )}
@@ -74,7 +74,7 @@ export function Strategy({ race }: { race: RaceFixture }) {
                         aria-label={`${d?.name ?? num} pit stop on lap ${stop.lap}`}
                         title={`Lap ${stop.lap}`}
                         onClick={() => setSelected(stop)}
-                        className="absolute top-0 h-[26px] w-[23px] -translate-x-1/2 rounded-[5px] border border-ink-muted bg-[#141924] p-0 font-mono text-[11px] font-bold text-white hover:bg-[#303d51] aria-pressed:z-[1] aria-pressed:outline-2 aria-pressed:outline-select"
+                        className="absolute top-0 h-[26px] w-[23px] -translate-x-1/2 rounded-[5px] border border-ink-muted bg-void p-0 font-mono text-[12px] font-bold text-ink transition-[background-color,color,transform] duration-150 ease-out-strong hover:bg-surface-raised active:scale-[0.94] aria-pressed:z-[1] aria-pressed:border-2 aria-pressed:border-select aria-pressed:bg-void aria-pressed:text-select"
                         style={{ left: sameLapBefore ? `calc(${pct(stop.lap)} + ${sameLapBefore * 25}px)` : pct(stop.lap) }}
                       >
                         {stop.lap}
@@ -88,7 +88,7 @@ export function Strategy({ race }: { race: RaceFixture }) {
         </div>
         <div className="grid grid-cols-[50px_minmax(0,1fr)] items-center gap-2">
           <span className="text-ink-muted">Lap</span>
-          <div className="relative h-4 text-[11px] text-ink-muted">
+          <div className="relative h-4 text-[12px] text-ink-muted">
             {ticks.map((t) => (
               <span key={t} className="absolute -translate-x-1/2" style={{ left: pct(t) }}>
                 {t}
@@ -161,7 +161,7 @@ function StopDetails({ race, stop, drivers }: { race: RaceFixture; stop: PitStop
                   <td className="text-right">{signed(g.before)}</td>
                   <td className="text-right">
                     {g.after != null ? signed(g.after) : '—'}
-                    {g.note && <span className="block font-sans text-[11px] text-ink-muted">{g.note}</span>}
+                    {g.note && <span className="block font-sans text-[12px] text-ink-muted">{g.note}</span>}
                   </td>
                 </tr>
               ))}

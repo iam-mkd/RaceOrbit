@@ -7,7 +7,7 @@ import { WidgetFrame } from '../widgets/WidgetFrame';
 import { formatCountdown } from './countdown';
 
 /**
- * Pill for the Formula 1 round under way or next, from the official calendar
+ * Panel for the Formula 1 round under way or next, from the official calendar
  * (weekend dates only). The countdown runs to the weekend's start (00:00 circuit
  * time) or, during it, to its end; the text is written to the DOM once a second
  * without re-rendering. Featuring the circuit lives in App, so hiding this
@@ -17,7 +17,7 @@ export function CountdownPill() {
   const focus = useCalendar((s) => s.focus);
   const season = useCalendar((s) => s.season?.season);
   const compact = useLayout((s) => s.widgets.countdown.compact);
-  const timeRef = useRef<HTMLSpanElement>(null);
+  const timeRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     if (!focus) return;
@@ -31,14 +31,11 @@ export function CountdownPill() {
   }, [focus]);
 
   if (season === undefined) return null;
-  const pillClass = 'flex max-w-[calc(100vw-464px)] items-center gap-3 whitespace-nowrap py-1.5 pl-2 pr-4 text-[13px]';
-  const anchor = 'left-1/2 top-5 -translate-x-1/2';
 
   if (!focus) {
     return (
-      <WidgetFrame id="countdown" variant="pill" role="status" title="Season over" anchorClassName={anchor} className={pillClass}>
-        <span className="shrink-0 pl-2 text-[11px] uppercase tracking-[0.14em] text-ink-faint">F1 {season}</span>
-        <span className="min-w-0 truncate text-ink">Season complete</span>
+      <WidgetFrame id="countdown" role="status" title="Next race" meta={`F1 ${season}`} anchorClassName="relative" className="w-[300px] px-4 py-3">
+        <p className="mt-2 text-[15px] text-ink">Season complete</p>
       </WidgetFrame>
     );
   }
@@ -48,32 +45,25 @@ export function CountdownPill() {
   return (
     <WidgetFrame
       id="countdown"
-      variant="pill"
       role="status"
-      title={live ? 'Race weekend under way' : 'Next race weekend'}
-      anchorClassName={anchor}
-      // Max width keeps 17 px clear of the wordmark (right edge 215 px) on both sides; the event text truncates.
-      className={pillClass}
+      title={live ? 'This weekend' : 'Next race'}
+      meta={`R${round.round}`}
+      anchorClassName="relative"
+      className="flood flood-edge w-[300px] px-4 py-3"
     >
-      {live ? (
-        <span className="flex shrink-0 items-center gap-1.5 pl-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-live">
-          <span className="h-1.5 w-1.5 rounded-full bg-live" aria-hidden />
-          This weekend
-        </span>
-      ) : (
-        <span className="shrink-0 pl-2 text-[11px] uppercase tracking-[0.14em] text-ink-faint">Next</span>
-      )}
+      <p className="mt-2 flex items-baseline gap-2">
+        {live && <span className="h-1.5 w-1.5 self-center rounded-full bg-live" aria-hidden />}
+        <span className="text-[13px] text-ink-muted">{live ? 'Ends in' : 'Starts in'}</span>
+      </p>
+      <p ref={timeRef} className="font-display text-[34px] font-bold leading-tight tabular-nums text-ink [font-stretch:87.5%]" />
+      <p className={`${compact ? 'mt-1 text-[14px]' : 'mt-2 text-[17px]'} truncate font-semibold text-ink`} title={round.name}>
+        {round.name}
+      </p>
       {!compact && (
-        <span className="min-w-0 truncate text-ink" title={`${round.name} · ${circuit?.name ?? round.circuitId}`}>
-          F1 · R{round.round} {round.name}
-          <span className="text-ink-muted">
-            {' '}
-            · {circuit?.name ?? round.circuitId} · {formatRoundDates(round)}
-          </span>
-        </span>
+        <p className="truncate text-[13px] text-ink-muted" title={circuit?.name ?? round.circuitId}>
+          {circuit?.name ?? round.circuitId} · {formatRoundDates(round)}
+        </p>
       )}
-      <span className="shrink-0 text-ink-faint">{live ? 'ends in' : 'in'}</span>
-      <span ref={timeRef} className="shrink-0 font-mono text-ink" />
     </WidgetFrame>
   );
 }

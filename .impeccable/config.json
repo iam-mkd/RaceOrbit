@@ -1,0 +1,48 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [
+      "docs/drafts/b-lapchart.html",
+      "docs/drafts/c-staratlas.html",
+      "docs/drafts/index.html"
+    ],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/explorer/RaceExplorer.tsx"
+        ],
+        "createdAt": "2026-12-05T13:04:05.347Z",
+        "reason": "Claude triage: tab underline is border-b-2 on a rounded-t-lg tab; only the top corners are rounded, so the bottom border does not meet a curve. Pre-existing (commit f6890e3d)."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/drafts/a-floodlit.html"
+        ],
+        "createdAt": "2026-12-08T12:18:30.012Z",
+        "reason": "Claude triage: flagged elements are the wallpaper desktop mock (.wp, meant edge to edge), tab bar resting on its border, and sheets whose table cells carry their own padding; static draft"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/drafts/b-lapchart.html"
+        ],
+        "createdAt": "2026-12-08T12:18:30.178Z",
+        "reason": "Claude triage: flagged elements are the wallpaper desktop mock (.wp, meant edge to edge), tab bar resting on its border, and sheets whose table cells carry their own padding; static draft"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/drafts/c-staratlas.html"
+        ],
+        "createdAt": "2026-12-08T12:18:30.360Z",
+        "reason": "Claude triage: flagged elements are the wallpaper desktop mock (.wp, meant edge to edge), tab bar resting on its border, and sheets whose table cells carry their own padding; static draft"
+      }
+    ]
+  }
+}

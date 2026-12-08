@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RaceOrbit draft A · Floodlit</title>
+<style>
+/* Direction A: Floodlit. A night race under the lights: asphalt, painted lines, kerbs, and one
+   floodlight that falls on whatever you chose. Type: Bahnschrift (Windows' DIN, trackside signage). */
+:root {
+  --asphalt: #15171a;
+  --asphalt-2: #1c1f23;
+  --asphalt-3: #24282d;
+  --rail: #0e1013;
+  --seam: rgb(237 239 242 / 0.09);
+  --seam-2: rgb(237 239 242 / 0.16);
+  --paint: #edeff2;
+  --paint-2: #a9afb8;
+  --paint-3: #858c96;
+  --flood: 245 248 255;
+  --kerb: #e2231a;
+  --sodium: #ffb547;
+  --green: #22b35e;
+  --yellow: #ffd21f;
+  --soft: #ef4a3c; --medium: #f2c230; --hard: #bfc5cd; --inter: #2fae5e; --wet: #2f7fe0;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --font: 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Text', sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font: 400 14px/1.45 var(--font);
+  font-variant-numeric: tabular-nums;
+  background: var(--asphalt);
+  color: var(--paint);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: rgb(var(--flood) / 0.28); color: #fff; }
+:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; border-radius: 2px; }
+* { scrollbar-width: thin; scrollbar-color: var(--asphalt-3) transparent; }
+h1, h2, h3, p { margin: 0; }
+button, select, input { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.muted { color: var(--paint-2); }
+.fine { color: var(--paint-3); font-size: 12px; margin-top: 10px; }
+svg.lucide { width: 18px; height: 18px; stroke-width: 1.75; }
+
+/* ---------- Shell: side rail + toolbar ---------- */
+.app { display: grid; grid-template-columns: 84px 1fr; height: 100vh; }
+.rail {
+  background: var(--rail);
+  border-right: 1px solid var(--seam);
+  display: flex; flex-direction: column; align-items: stretch; padding: 14px 8px; gap: 4px;
+}
+.mark { display: grid; place-items: center; height: 44px; margin-bottom: 14px; }
+.mark span { font-weight: 700; font-stretch: 75%; font-size: 15px; letter-spacing: 0.02em; }
+.mark i { display: block; width: 28px; height: 4px; margin: 4px auto 0; background: repeating-linear-gradient(90deg, var(--kerb) 0 7px, var(--paint) 7px 14px); }
+.nav-item {
+  position: relative; display: grid; justify-items: center; gap: 4px; padding: 10px 4px; border-radius: 8px;
+  color: var(--paint-2); text-decoration: none; font-size: 11.5px; font-stretch: 87.5%;
+  transition: color 160ms var(--ease), background-color 160ms var(--ease), transform 120ms var(--ease);
+}
+.nav-item:hover { color: var(--paint); background: var(--asphalt-2); }
+.nav-item:active { transform: scale(0.97); }
+.nav-item.is-active { color: var(--paint); background: radial-gradient(90% 120% at 50% -30%, rgb(var(--flood) / 0.22), transparent 70%), var(--asphalt-2); }
+.nav-item.is-active::after {
+  content: ''; position: absolute; left: 22px; right: 22px; bottom: 3px; height: 3px;
+  background: repeating-linear-gradient(90deg, var(--kerb) 0 6px, var(--paint) 6px 12px);
+}
+.rail .spacer { flex: 1; }
+
+.main { display: grid; grid-template-rows: 56px 1fr; min-width: 0; min-height: 0; }
+.toolbar {
+  display: flex; align-items: center; gap: 16px; padding: 0 20px;
+  border-bottom: 1px solid var(--seam); background: var(--asphalt);
+}
+.toolbar h1 { font-size: 17px; font-weight: 600; }
+.toolbar .crumb { color: var(--paint-3); font-size: 13px; }
+.toolbar .grow { flex: 1; }
+.season-chip { font-size: 12.5px; color: var(--paint-2); padding: 4px 10px; border: 1px solid var(--seam-2); border-radius: 99px; }
+.wall { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: var(--paint-2); }
+
+/* ---------- Controls ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 34px; padding: 0 14px;
+  border-radius: 6px; border: 1px solid var(--seam-2); background: var(--asphalt-3); color: var(--paint);
+  font-weight: 600; font-size: 13px; cursor: pointer;
+  transition: background-color 160ms var(--ease), transform 120ms var(--ease), border-color 160ms var(--ease);
+}
+.btn:hover { background: #2d3238; }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--paint); color: var(--asphalt); border-color: var(--paint); }
+.btn-primary:hover { background: #fff; }
+.btn-quiet { background: transparent; }
+.btn-danger { background: transparent; border-color: rgb(226 35 26 / 0.5); color: #ff8a80; }
+.btn-danger:hover { background: rgb(226 35 26 / 0.12); }
+.btn-icon { width: 38px; padding: 0; border-radius: 50%; }
+select, .field select {
+  height: 34px; padding: 0 30px 0 10px; border-radius: 6px; border: 1px solid var(--seam-2);
+  background: var(--asphalt-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a9afb8' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;
+  appearance: none; cursor: pointer;
+}
+.field { display: grid; gap: 4px; }
+.field .label { font-size: 12px; color: var(--paint-3); }
+.switch { appearance: none; width: 38px; height: 22px; border-radius: 99px; background: var(--asphalt-3); border: 1px solid var(--seam-2); position: relative; cursor: pointer; transition: background-color 180ms var(--ease); flex: none; }
+.switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--paint-2); transition: transform 180ms var(--ease), background-color 180ms var(--ease); }
+.switch:checked { background: var(--green); border-color: var(--green); }
+.switch:checked::after { transform: translateX(16px); background: #fff; }
+.range { accent-color: var(--paint); width: 100%; }
+
+/* ---------- Panels ---------- */
+.panel {
+  background: rgb(28 31 35 / 0.92); border: 1px solid var(--seam); border-radius: 10px; padding: 16px 18px;
+  box-shadow: 0 14px 30px -18px rgb(0 0 0 / 0.8);
+}
+.panel > h2 { font-size: 13px; font-weight: 600; color: var(--paint-2); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+.team-dot { display: inline-block; width: 4px; height: 14px; border-radius: 1px; background: var(--team); margin-right: 10px; vertical-align: -2px; }
+.tyre { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; font-weight: 700; border: 2.5px solid; line-height: 1; }
+.tyre-S { border-color: var(--soft); } .tyre-M { border-color: var(--medium); } .tyre-H { border-color: var(--hard); } .tyre-I { border-color: var(--inter); } .tyre-W { border-color: var(--wet); }
+
+/* The signature: one floodlight that slides to the selection. */
+.lit { position: relative; }
+.lamp {
+  position: absolute; left: 0; right: 0; top: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(60% 160% at 30% -10%, rgb(var(--flood) / 0.20), rgb(var(--flood) / 0.06) 55%, transparent 80%);
+  border-top: 1px solid rgb(var(--flood) / 0.35);
+  transition: transform 240ms var(--ease), height 240ms var(--ease);
+}
+.lit > * { position: relative; z-index: 1; }
+.kerb-chip { display: inline-block; width: 6px; height: 16px; margin-right: 8px; vertical-align: -3px; background: repeating-linear-gradient(180deg, var(--kerb) 0 4px, var(--paint) 4px 8px); }
+
+/* ---------- Views ---------- */
+.view { display: none; height: 100%; min-height: 0; overflow: auto; }
+.view.is-on { display: block; animation: view-in 200ms var(--ease); }
+@keyframes view-in { from { opacity: 0; transform: translateY(4px); } }
+
+/* Home */
+.home { position: relative; height: 100%; overflow: hidden; }
+.home .sky { position: absolute; inset: 0; background: radial-gradient(50% 60% at 62% 45%, #1b2430 0%, transparent 70%), var(--asphalt); }
+.home canvas.globe { position: absolute; left: 50%; top: 50%; width: min(70vh, 40vw); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(var(--flood) / 0.08), 0 40px 120px -40px rgb(var(--flood) / 0.25); }
+.home .pin { position: absolute; transform: translate(-50%, -50%); pointer-events: none; }
+.home .pin i { display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--paint); box-shadow: 0 0 0 3px rgb(21 23 26 / 0.7); }
+.home .pin.is-next i { background: var(--kerb); box-shadow: 0 0 0 3px rgb(21 23 26 / 0.7), 0 0 0 9px rgb(226 35 26 / 0.25); animation: strobe 1.6s steps(2, jump-none) infinite; }
+.home .pin.is-below span { top: 10px; }
+.home .pin span { position: absolute; left: 16px; top: -8px; white-space: nowrap; font-size: 12.5px; font-weight: 600; text-shadow: 0 1px 4px #000; }
+@keyframes strobe { 50% { box-shadow: 0 0 0 3px rgb(21 23 26 / 0.7), 0 0 0 4px rgb(226 35 26 / 0.1); } }
+.home .col { position: absolute; top: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 14px; width: 300px; }
+.home .col.left { left: 20px; }
+.home .col.right { right: 20px; }
+.nx-when { font-size: 13px; color: var(--paint-2); }
+.nx-days { font-size: 54px; font-weight: 700; color: var(--paint); line-height: 1; font-stretch: 87.5%; margin-right: 4px; }
+.nx-name { font-size: 20px; font-weight: 600; margin-top: 10px; }
+.nx-meta, .nx-date { color: var(--paint-2); font-size: 13px; margin-top: 2px; }
+.pod { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 2px; }
+.pod li { display: grid; grid-template-columns: 18px auto 1fr auto; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--seam); }
+.pod-p { color: var(--paint-3); font-weight: 600; }
+.pod-gap { color: var(--paint-2); font-size: 12.5px; }
+.pod-foot { color: var(--paint-3); font-size: 12px; margin-bottom: 12px; }
+.std { list-style: none; margin: 0; padding: 0; }
+.std li { display: grid; grid-template-columns: 18px 1fr auto; grid-template-rows: auto 3px; column-gap: 8px; padding: 6px 0; }
+.std-p { color: var(--paint-3); font-weight: 600; grid-row: 1 / 3; }
+.std-team { display: none; }
+.std-pts { font-weight: 600; }
+.std-bar { grid-column: 2 / 4; height: 3px; background: linear-gradient(90deg, var(--team) calc(var(--share) * 100%), var(--asphalt-3) 0); border-radius: 2px; }
+.state-error p { color: var(--paint-2); margin-bottom: 10px; }
+.state-error strong { color: var(--paint); display: block; }
+
+/* Explorer */
+.ex-head { display: flex; align-items: center; gap: 18px; padding: 14px 20px 0; border-bottom: 1px solid var(--seam); position: sticky; top: 0; background: var(--asphalt); z-index: 3; }
+.ex-head h2 { font-size: 22px; font-weight: 600; }
+.ex-head .sub { color: var(--paint-3); font-size: 13px; }
+.tabs { display: flex; gap: 2px; margin-left: auto; align-self: flex-end; }
+.tab { position: relative; padding: 10px 14px 14px; color: var(--paint-2); text-decoration: none; font-weight: 600; transition: color 160ms var(--ease); }
+.tab:hover { color: var(--paint); }
+.tab.is-active { color: var(--paint); }
+.tab.is-active::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 4px; background: repeating-linear-gradient(90deg, var(--kerb) 0 8px, var(--paint) 8px 16px); }
+.ex-body { padding: 18px 20px 28px; display: grid; gap: 16px; }
+.grid-ov { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.tbl th { text-align: left; font-weight: 600; font-size: 12px; color: var(--paint-3); padding: 8px 10px; border-bottom: 1px solid var(--seam-2); }
+.tbl td { white-space: nowrap; padding: 7px 10px; border-bottom: 1px solid var(--seam); }
+.tbl tbody tr { cursor: pointer; transition: background-color 120ms var(--ease); }
+.tbl tbody tr:hover { background: rgb(var(--flood) / 0.04); }
+.tbl tr.is-out td { color: var(--paint-3); }
+.tbl .pos { font-weight: 700; width: 56px; }
+.drv { font-weight: 600; }
+.delta { font-size: 11.5px; margin-left: 6px; }
+.delta.up { color: var(--green); } .delta.down { color: #ff7a70; }
+.facts { display: grid; gap: 0; margin: 0; }
+.facts div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--seam); }
+.facts dt { color: var(--paint-2); }
+.facts dd { margin: 0; font-weight: 600; text-align: right; }
+.facts .warn { color: var(--sodium); }
+.moments { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.moment { width: 100%; text-align: left; display: grid; grid-template-columns: 56px 1fr; column-gap: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--seam); background: var(--asphalt-2); cursor: pointer; transition: border-color 160ms var(--ease), background 160ms var(--ease), transform 120ms var(--ease); }
+.moment:hover { border-color: var(--seam-2); }
+.moment:active { transform: scale(0.98); }
+.moment.is-active { background: radial-gradient(80% 200% at 20% -60%, rgb(var(--flood) / 0.2), transparent 70%), var(--asphalt-2); border-color: rgb(var(--flood) / 0.35); }
+.m-lap { grid-row: 1 / 3; color: var(--paint-3); font-weight: 600; font-size: 12.5px; padding-top: 1px; }
+.m-label { font-weight: 600; }
+.m-detail { color: var(--paint-2); font-size: 12.5px; }
+.moment.is-visited .m-label::after { content: ' · seen'; color: var(--paint-3); font-weight: 400; }
+
+.grid-pace { grid-template-columns: minmax(0, 1fr) 420px; align-items: start; }
+.pace-controls { display: flex; gap: 12px; align-items: end; margin-bottom: 12px; }
+.pace-controls .vs { color: var(--paint-3); padding-bottom: 8px; }
+.legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--paint-2); margin-top: 10px; }
+.legend i { display: inline-block; width: 16px; height: 3px; vertical-align: middle; margin-right: 6px; }
+svg.chart { width: 100%; height: 380px; display: block; }
+.pc-grid line { stroke: var(--seam); }
+.pc-line { fill: none; stroke-width: 2; }
+.pc-0 { stroke: #00d7b6; } .pc-1 { stroke: var(--paint); stroke-dasharray: 5 4; }
+.axis-y { display: flex; flex-direction: column; justify-content: space-between; height: 380px; font-size: 11.5px; color: var(--paint-3); text-align: right; padding-right: 8px; }
+.chart-wrap { display: grid; grid-template-columns: 52px 1fr; }
+.tbl tr.is-compared td:first-child { font-weight: 600; }
+
+.grid-st { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+.stints { display: grid; gap: 3px; }
+.st-axis { position: relative; height: 18px; margin-left: 70px; margin-right: 30px; font-size: 11.5px; color: var(--paint-3); }
+.st-axis span { position: absolute; left: calc(var(--x) * 100%); transform: translateX(-50%); }
+.st-row { display: grid; grid-template-columns: 70px 1fr 30px; align-items: center; height: 24px; border-radius: 4px; }
+.st-row.is-selected { background: radial-gradient(40% 220% at 50% -80%, rgb(var(--flood) / 0.16), transparent 75%); }
+.st-name { font-weight: 600; font-size: 12.5px; }
+.st-track { position: relative; height: 16px; }
+.st-bar { position: absolute; top: 0; bottom: 0; left: calc(var(--a) * 100%); width: calc((var(--b) - var(--a)) * 100% - 2px); border-radius: 3px; font-size: 11px; font-weight: 700; color: var(--asphalt); display: flex; align-items: center; padding-left: 5px; overflow: hidden; }
+.comp-S { background: var(--soft); } .comp-M { background: var(--medium); } .comp-H { background: var(--hard); } .comp-I { background: var(--inter); } .comp-W { background: var(--wet); } .comp-U { background: var(--paint-3); }
+.st-stop { position: absolute; top: -3px; bottom: -3px; left: calc(var(--x) * 100%); width: 4px; margin-left: -3px; border: 0; padding: 0; background: var(--asphalt); border-radius: 1px; cursor: pointer; }
+.st-stop.is-active { background: var(--yellow); box-shadow: 0 0 0 2px var(--asphalt); }
+.st-count { font-size: 12px; color: var(--paint-3); }
+.stop-detail h3 { font-size: 18px; margin-bottom: 8px; }
+.stop-detail p { color: var(--paint-2); margin: 12px 0; }
+.facts-tight div { padding: 6px 0; }
+
+/* Replay */
+.replay { display: grid; grid-template-columns: 250px minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) auto; gap: 14px; padding: 16px 20px; height: calc(100vh - 56px - 60px); }
+.tower { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.tower li { display: grid; grid-template-columns: 22px 4px 1fr 24px 56px; align-items: center; gap: 8px; height: 25px; padding: 0 6px; border-radius: 4px; }
+.tw-p { color: var(--paint-3); font-weight: 600; text-align: right; }
+.tw-bar { height: 14px; background: var(--team); border-radius: 1px; }
+.tw-code { font-weight: 600; letter-spacing: 0.02em; }
+.tw-gap { text-align: right; color: var(--paint-2); font-size: 12.5px; }
+.tower li.is-focus { background: radial-gradient(70% 220% at 40% -90%, rgb(var(--flood) / 0.28), transparent 75%); }
+.tower li.is-focus .tw-code { color: #fff; }
+.tower li .tyre { width: 18px; height: 18px; font-size: 10px; border-width: 2px; }
+.trackbox { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 10px; background: radial-gradient(45% 50% at 50% 45%, #1d232b, transparent 75%); }
+.trackbox svg { width: 100%; height: 100%; }
+.trk-under { fill: none; stroke: #000; stroke-width: 30; stroke-linejoin: round; opacity: 0.6; }
+.trk-line { fill: none; stroke: #3a4048; stroke-width: 16; stroke-linejoin: round; }
+.car circle { stroke: var(--asphalt); stroke-width: 3; }
+.car.is-focus circle { stroke: #fff; stroke-width: 4; }
+.car-label { fill: var(--paint); font: 600 22px var(--font); paint-order: stroke; stroke: var(--asphalt); stroke-width: 5; }
+.trackbox .status { position: absolute; top: 12px; left: 14px; display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--paint-2); }
+.flag { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 4px; background: rgb(34 179 94 / 0.14); color: #6fe0a0; font-weight: 600; }
+.side { display: grid; gap: 14px; align-content: start; overflow: auto; }
+svg.speed { width: 100%; height: 110px; display: block; }
+.sp-area { fill: rgb(0 215 182 / 0.12); }
+.sp-line { fill: none; stroke: #00d7b6; stroke-width: 1.75; }
+.sp-brake { stroke: var(--kerb); stroke-width: 3; fill: none; }
+.tel-row { display: flex; justify-content: space-between; color: var(--paint-2); font-size: 12.5px; margin-top: 8px; }
+.tel-row strong { color: var(--paint); font-size: 20px; font-weight: 700; display: block; }
+.scrub { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding: 10px 14px; border: 1px solid var(--seam); border-radius: 10px; background: var(--asphalt-2); }
+.scrub-track { position: relative; flex: 1; }
+.scrub-marks { position: absolute; left: 8px; right: 8px; top: -8px; height: 6px; pointer-events: none; }
+.mk { position: absolute; left: calc(var(--x) * 100%); width: 2px; height: 8px; background: var(--paint-2); }
+.mk-fastest { background: #c38bff00; background: var(--green); }
+.mk-vsc { position: absolute; left: calc(var(--a) * 100%); width: calc((var(--b) - var(--a)) * 100%); height: 4px; top: 2px; background: var(--sodium); }
+.scrub-lap { white-space: nowrap; color: var(--paint-2); }
+.moments-compact .moment { grid-template-columns: 52px 1fr; padding: 8px 10px; }
+.moments-compact .m-detail { display: none; }
+
+/* Settings */
+.settings { max-width: 760px; padding: 20px 24px 40px; display: grid; gap: 22px; }
+.settings section { display: grid; }
+.settings h3 { font-size: 15px; margin-bottom: 6px; }
+.settings .row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 12px 0; border-bottom: 1px solid var(--seam); }
+.settings .row small { display: block; color: var(--paint-3); font-size: 12.5px; }
+.settings .row .range { width: 220px; }
+.settings .row:has(.btn-danger) { margin-top: 18px; border-top: 1px solid var(--seam); }
+
+/* Wallpaper preview */
+.wp-wrap { padding: 20px; display: grid; gap: 12px; }
+.wp { position: relative; aspect-ratio: 16 / 9; width: min(100%, 1100px); border-radius: 10px; overflow: hidden; background: #07090c; border: 1px solid var(--seam); }
+.wp canvas { position: absolute; left: 50%; top: 47%; height: 84%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; }
+.wp .icons { position: absolute; left: 14px; top: 14px; display: grid; gap: 18px; }
+.wp .icons span { display: grid; justify-items: center; gap: 4px; width: 64px; font-size: 11px; color: #e8ebef; text-shadow: 0 1px 3px #000; }
+.wp .icons svg { width: 30px; height: 30px; stroke-width: 1.4; }
+.wp .cards { position: absolute; right: 18px; top: 18px; width: 230px; display: grid; gap: 10px; }
+.wp .card { background: rgb(14 16 19 / 0.72); border: 1px solid var(--seam); border-radius: 8px; padding: 10px 12px; font-size: 12px; }
+.wp .card b { display: block; font-size: 15px; }
+.wp .taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: rgb(20 22 26 / 0.85); }
+.wp-note { color: var(--paint-3); font-size: 12.5px; }
+
+@media (max-width: 1100px) {
+  .grid-ov, .grid-pace, .grid-st { grid-template-columns: 1fr; }
+  .replay { grid-template-columns: 220px 1fr; height: auto; }
+  .replay .side { grid-column: 1 / -1; grid-template-columns: repeat(2, 1fr); }
+  .home .col.right { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Main">
+    <div class="mark" aria-label="RaceOrbit"><div><span>RaceOrbit</span><i></i></div></div>
+    <a class="nav-item" href="#home" data-nav="home"><i data-lucide="globe"></i>Home</a>
+    <a class="nav-item" href="#overview" data-nav="explorer"><i data-lucide="flag"></i>Races</a>
+    <a class="nav-item" href="#replay" data-nav="replay"><i data-lucide="circle-play"></i>Replay</a>
+    <span class="spacer"></span>
+    <a class="nav-item" href="#wallpaper" data-nav="wallpaper"><i data-lucide="monitor"></i>Wallpaper</a>
+    <a class="nav-item" href="#settings" data-nav="settings"><i data-lucide="settings"></i>Settings</a>
+  </nav>
+  <div class="main">
+    <header class="toolbar">
+      <h1 id="title">Home</h1><span class="crumb" id="crumb"></span>
+      <span class="grow"></span>
+      <span class="season-chip">2026 season complete</span>
+      <label class="wall">Live wallpaper <input type="checkbox" class="switch" aria-label="Live wallpaper"></label>
+    </header>
+    <div id="views" style="min-height:0;height:100%;overflow:hidden">
+      <section class="view home" id="v-home">
+        <div class="sky"></div>
+        <canvas class="globe" id="g-home" width="560" height="560" aria-label="Globe resting on Bahrain, the next round"></canvas>
+        <div id="pins"></div>
+        <div class="col left">
+          <article class="panel lit" data-lit><h2>Next race</h2><div id="w-next"></div></article>
+          <article class="panel"><h2>Headlines</h2><div id="w-news"></div></article>
+        </div>
+        <div class="col right">
+          <article class="panel"><h2>Last race</h2><div id="w-last"></div></article>
+          <article class="panel"><h2>Drivers’ championship</h2><div id="w-std"></div></article>
+        </div>
+      </section>
+
+      <section class="view" id="v-explorer">
+        <div class="ex-head">
+          <div><h2>Qatar Grand Prix</h2><p class="sub">Round 22 · Lusail · 29 Nov 2026 · 57 laps</p></div>
+          <div id="race-select"></div>
+          <div id="tabs" style="margin-left:auto;align-self:flex-end"></div>
+        </div>
+        <div class="ex-body grid-ov" data-tab="overview">
+          <article class="panel lit" id="cls-panel"><h2>Classification</h2><span class="lamp" aria-hidden="true"></span><div id="cls"></div></article>
+          <div style="display:grid;gap:16px">
+            <article class="panel"><h2>Race</h2><div id="facts"></div></article>
+            <article class="panel"><h2>Moments <a class="muted" href="#replay" style="font-weight:400">Open replay</a></h2><div id="moments"></div></article>
+          </div>
+        </div>
+        <div class="ex-body grid-pace" data-tab="pace">
+          <article class="panel">
+            <div class="pace-controls"><div id="pick-a"></div><span class="vs">vs</span><div id="pick-b"></div></div>
+            <div class="chart-wrap"><div class="axis-y"><span>1:32</span><span>1:30</span><span>1:28</span><span>1:26</span><span>1:24</span></div><svg class="chart" id="pace-chart" role="img" aria-label="Lap times, Antonelli and Russell"></svg></div>
+            <div class="legend"><span><i style="background:#00d7b6"></i>Antonelli</span><span><i style="background:repeating-linear-gradient(90deg,#edeff2 0 5px,transparent 5px 9px)"></i>Russell</span><span>VSC laps 11–12 and pit laps leave the chart</span></div>
+          </article>
+          <article class="panel"><h2>Pace, top 10</h2><div id="pace-table"></div></article>
+        </div>
+        <div class="ex-body grid-st" data-tab="strategy">
+          <article class="panel"><h2>Tyres and stops <span class="muted" style="font-weight:400">Lap 1 to 57</span></h2><div id="stints"></div></article>
+          <article class="panel lit"><div id="stop"></div></article>
+        </div>
+        <div data-tab="replay">
+          <div class="replay">
+            <article class="panel" style="overflow:auto"><h2>Lap 30</h2><div id="tower"></div></article>
+            <div class="trackbox"><div class="status"><span class="flag">Green flag</span>Lusail · from the race’s own location data</div><svg id="track" role="img" aria-label="Track map with cars"></svg></div>
+            <div class="side">
+              <article class="panel"><h2>Antonelli, one lap of telemetry</h2><svg class="speed" id="speed" role="img" aria-label="Speed trace"></svg>
+                <div class="tel-row"><span><strong>322</strong>km/h top</span><span><strong>1:28.123</strong>lap 30</span><span><strong>${M}</strong>hard, 19th lap of the stint</span></div></article>
+              <article class="panel"><h2>Weather</h2><div id="wx"></div></article>
+              <article class="panel moments-compact"><h2>Moments</h2><div id="moments-2"></div></article>
+            </div>
+            <div id="scrub" style="grid-column:1/-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="v-settings"><div id="settings"></div></section>
+
+      <section class="view" id="v-wallpaper">
+        <div class="wp-wrap">
+          <div class="wp" aria-label="Wallpaper preview">
+            <canvas id="g-wp" width="480" height="480"></canvas>
+            <div class="icons"><span><i data-lucide="trash-2"></i>Recycle Bin</span><span><i data-lucide="folder"></i>Projects</span><span><i data-lucide="file-text"></i>Notes</span></div>
+            <div class="cards">
+              <div class="card"><span class="muted">Next race in</span><b>94 days</b>Bahrain Grand Prix</div>
+              <div class="card"><span class="muted">Qatar Grand Prix</span><b>Antonelli</b>Russell, Piastri</div>
+              <div class="card"><span class="muted">Championship</span><b>Antonelli 411</b>Verstappen 321 · Russell 260</div>
+            </div>
+            <div class="taskbar"></div>
+          </div>
+          <p class="wp-note">How the desktop looks with Live wallpaper on: globe, countdown, last podium and the top three. No news, no tables.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="shared/data.js"></script>
+<script src="shared/kit.js"></script>
+<script src="shared/views.js"></script>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script>
+const V = VIEWS, K = KIT, $ = (s) => document.querySelector(s);
+$('#w-next').innerHTML = V.nextRace();
+$('#w-last').innerHTML = V.lastPodium();
+$('#w-std').innerHTML = V.standings(5);
+$('#w-news').innerHTML = V.newsOffline();
+$('#race-select').innerHTML = V.raceSelect();
+$('#cls').innerHTML = V.classification('ANT');
+$('#facts').innerHTML = V.facts();
+$('#moments').innerHTML = V.moments(3, [0]);
+$('#moments-2').innerHTML = V.moments(3, [0]);
+$('#pick-a').innerHTML = V.driverPick('Driver', 'ANT');
+$('#pick-b').innerHTML = V.driverPick('Compare with', 'RUS');
+$('#pace-table').innerHTML = V.paceTable(10);
+$('#stints').innerHTML = V.stints(22);
+$('#stop').innerHTML = V.stopDetail();
+$('#tower').innerHTML = V.tower(30);
+$('#wx').innerHTML = V.weather();
+$('#scrub').innerHTML = V.scrubber(30);
+$('#settings').innerHTML = V.settings();
+document.querySelector('.tel-row span:last-child strong').innerHTML = V.tyre('HARD');
+K.pace($('#pace-chart'), ['ANT', 'RUS']);
+K.speed($('#speed'));
+const trk = K.track($('#track'), { order: RO.order[30], focus: 'ANT', labels: ['ANT', 'PIA', 'VER', 'HAM'] });
+
+// Floodlight that slides to the selected classification row.
+const lamp = $('#cls-panel .lamp');
+function light(row) {
+  document.querySelectorAll('.cls tr.is-selected').forEach((r) => { r.classList.remove('is-selected'); r.querySelector('.kerb-chip')?.remove(); });
+  row.classList.add('is-selected');
+  row.querySelector('td:nth-child(2)').insertAdjacentHTML('afterbegin', '<span class="kerb-chip" aria-hidden="true"></span>');
+  const p = $('#cls-panel').getBoundingClientRect(), r = row.getBoundingClientRect();
+  lamp.style.transform = `translateY(${r.top - p.top}px)`;
+  lamp.style.height = r.height + 'px';
+}
+document.querySelectorAll('.cls tbody tr').forEach((tr) => {
+  tr.addEventListener('click', () => light(tr));
+  tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); light(tr); } });
+});
+
+// Router
+const TAB = ['overview', 'pace', 'strategy', 'replay'];
+let homeGlobe, wpGlobe;
+function route() {
+  const h = location.hash.slice(1) || 'home';
+  const isTab = TAB.includes(h);
+  document.querySelectorAll('.view').forEach((v) => v.classList.remove('is-on'));
+  const view = isTab ? 'explorer' : h;
+  $('#v-' + view).classList.add('is-on');
+  document.querySelectorAll('.nav-item').forEach((a) => a.classList.toggle('is-active', a.dataset.nav === (h === 'replay' ? 'replay' : isTab ? 'explorer' : h)));
+  $('#title').textContent = { home: 'Home', explorer: 'Races', settings: 'Settings', wallpaper: 'Live wallpaper' }[view];
+  $('#crumb').textContent = isTab ? '2026 · Round 22' : '';
+  if (isTab) {
+    $('#tabs').innerHTML = V.tabs(h);
+    document.querySelectorAll('[data-tab]').forEach((t) => (t.hidden = t.dataset.tab !== h));
+    if (h === 'overview') requestAnimationFrame(() => light(document.querySelector('.cls tr.is-selected') || document.querySelector('.cls tbody tr')));
+    h === 'replay' ? trk.play() : trk.pause();
+  } else trk.pause();
+  if (view === 'home' && !homeGlobe) {
+    homeGlobe = true;
+    K.globe($('#g-home'), { from: RO.last, to: RO.next, nightTint: [1, 0.86, 0.62], onFrame: placePins });
+  }
+  if (view === 'wallpaper' && !wpGlobe) { wpGlobe = true; K.globe($('#g-wp'), { to: RO.next }); }
+  lucide.createIcons();
+}
+function placePins(project) {
+  const c = $('#g-home'), r = c.getBoundingClientRect(), host = $('.home').getBoundingClientRect();
+  const pins = [['sakhir', 'Bahrain · next', true], ['lusail', 'Qatar · last', false], ['yas-marina', '', false], ['shanghai', '', false], ['suzuka', '', false], ['baku', '', false]];
+  $('#pins').innerHTML = pins.map(([id, label, next]) => {
+    const ci = RO.circuits.find((x) => x[0] === id); if (!ci) return '';
+    const p = project(ci[1], ci[2]); if (!p.visible) return '';
+    return `<span class="pin${next ? ' is-next' : ''}${id === 'lusail' ? ' is-below' : ''}" style="left:${r.left - host.left + p.x * r.width}px;top:${r.top - host.top + p.y * r.height}px"><i></i>${label ? `<span>${label}</span>` : ''}</span>`;
+  }).join('');
+}
+document.addEventListener('click', (e) => { const g = e.target.closest('[data-go]'); if (g) location.hash = g.dataset.go; });
+document.addEventListener('click', (e) => {
+  const m = e.target.closest('.moment'); if (!m) return;
+  m.closest('.moments').querySelectorAll('.moment').forEach((x) => x.classList.remove('is-active'));
+  m.classList.add('is-active');
+});
+$('[data-play]')?.addEventListener('click', (e) => {
+  const b = e.currentTarget; trk.playing ? trk.pause() : trk.play();
+  b.innerHTML = `<i data-lucide="${trk.playing ? 'pause' : 'play'}"></i>`; b.setAttribute('aria-label', trk.playing ? 'Pause replay' : 'Play replay'); lucide.createIcons();
+});
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

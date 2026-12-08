@@ -19,10 +19,10 @@ const VIEWS: { id: RaceView; label: string }[] = [
 
 export function Card({ title, meta, className = '', children }: { title?: string; meta?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section className={`min-w-0 rounded-xl border border-line bg-surface p-5 ${className}`}>
+    <section className={`min-w-0 rounded-panel border border-line bg-surface p-[18px] shadow-panel ${className}`}>
       {title && (
         <header className="mb-3.5 flex items-center justify-between gap-3">
-          <h2 className="text-[16px] font-semibold tracking-[-0.02em]">{title}</h2>
+          <h2 className="text-[15px] font-semibold">{title}</h2>
           {meta && <span className="text-[12px] text-ink-muted">{meta}</span>}
         </header>
       )}
@@ -31,7 +31,7 @@ export function Card({ title, meta, className = '', children }: { title?: string
   );
 }
 
-export const LABEL = 'text-[11px] font-semibold uppercase tracking-[0.13em] text-ink-muted';
+export const LABEL = 'text-[12px] font-semibold text-ink-muted';
 
 /** Completed-race workspace: Overview, Pace and Strategy for one race session. */
 export function RaceExplorer() {
@@ -96,13 +96,12 @@ export function RaceExplorer() {
             <header className="mb-5 mt-2 flex items-end justify-between gap-3">
               <div>
                 <RacePicker races={races} current={key} selectRef={picker} onPick={pickRace} />
-                <p className={LABEL}>
-                  {key.season} season · Round {key.round}
-                </p>
-                <h1 ref={title} tabIndex={-1} className="my-1.5 font-display text-[clamp(1.9rem,3.4vw,3.2rem)] font-semibold leading-[1.05] tracking-[-0.05em] outline-none">
+                <h1 ref={title} tabIndex={-1} className="my-1 font-display text-[30px] font-semibold leading-tight outline-none">
                   {calendarRound?.name ?? `Round ${key.round}`}
                 </h1>
-                <p className="text-ink-muted">{circuit?.name ?? ''} · Race session</p>
+                <p className="text-ink-muted">
+                  {key.season} · Round {key.round} · {circuit?.name ?? ''} · Race session
+                </p>
               </div>
               {race && key && (
                 <div className="grid justify-items-end gap-1 text-right text-[12px] text-ink-faint">
@@ -122,16 +121,17 @@ export function RaceExplorer() {
               )}
             </header>
 
-            <nav aria-label="Race views" className="mb-5 flex gap-1 border-b border-line">
+            <nav aria-label="Race views" className="mb-5 flex gap-0.5 border-b border-line">
               {VIEWS.map((v) => (
                 <button
                   key={v.id}
                   type="button"
                   aria-pressed={view === v.id}
                   onClick={() => setView(v.id)}
-                  className="rounded-t-lg border-b-2 border-transparent px-4 pb-2.5 pt-2 text-[13.5px] text-ink-muted hover:bg-surface-raised aria-pressed:border-select aria-pressed:bg-surface-raised aria-pressed:text-ink"
+                  className="relative px-3.5 pb-3 pt-2 text-[14px] font-semibold text-ink-muted transition-colors duration-150 ease-out-strong hover:text-ink aria-pressed:text-ink"
                 >
                   {v.label}
+                  {view === v.id && <span className="kerb-x absolute inset-x-2.5 -bottom-px h-1" aria-hidden />}
                 </button>
               ))}
             </nav>
@@ -144,7 +144,7 @@ export function RaceExplorer() {
                     : failure(status, error ?? (bundled?.key === keyId ? bundled.error : undefined))}
                 </p>
                 {bundledKnown && status && status !== 'loading' && (
-                  <button type="button" onClick={() => void download(key.season, key.round)} className="rounded-lg bg-accent px-3 py-1.5 text-[13px] font-semibold text-void hover:brightness-110">
+                  <button type="button" onClick={() => void download(key.season, key.round)} className="rounded-md bg-ink px-3 py-1.5 text-[13px] font-semibold text-void transition-[background-color,transform] duration-150 ease-out-strong hover:bg-white active:scale-[0.97]">
                     Try again
                   </button>
                 )}
@@ -208,7 +208,7 @@ function RacePicker({
           const r = races.find((x) => raceKey(x.season, x.round) === e.target.value);
           if (r) onPick(r.season, r.round);
         }}
-        className="min-w-[260px] rounded-lg border border-line-strong bg-surface-raised px-2.5 py-1.5 text-[13px] text-ink"
+        className="min-w-[260px] rounded-md border border-line-strong bg-surface px-2.5 py-1.5 text-[13px] text-ink"
       >
         {!listed && (
           <option value={value} disabled>

@@ -108,12 +108,12 @@ export function TrackMap({ race, data }: { race: RaceFixture; data: ReplayData }
       for (const c of cars) {
         const d = drivers.get(c.number);
         const on = c.number === focus;
-        ctx.fillStyle = d?.colour ?? '#9aa4b2';
+        ctx.fillStyle = d?.colour ?? '#a9afb8';
         ctx.beginPath();
         ctx.arc(c.x, c.y, on ? 7 : 5, 0, 2 * Math.PI);
         ctx.fill();
         ctx.lineWidth = on ? 2.5 : 1;
-        ctx.strokeStyle = on ? '#ffffff' : 'rgba(5, 7, 10, 0.9)';
+        ctx.strokeStyle = on ? '#ffffff' : 'rgba(21, 23, 26, 0.9)';
         ctx.stroke();
         if (on) {
           const label = d?.code ?? String(c.number);
@@ -123,7 +123,7 @@ export function TrackMap({ race, data }: { race: RaceFixture; data: ReplayData }
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
           ctx.lineWidth = 1;
           ctx.strokeRect(c.x + 10, c.y - 20, w, 18);
-          ctx.fillStyle = '#e8edf2';
+          ctx.fillStyle = '#edeff2';
           ctx.fillText(label, c.x + 15, c.y - 7);
         }
       }

@@ -1,0 +1,501 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T13:00:09.834Z",
+  "title": "Design System: RaceOrbit",
+  "extensions": {
+    "colorMeta": {
+      "asphalt-void": {
+        "role": "neutral",
+        "displayName": "Asphalt Void",
+        "canonical": "#15171a",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232426",
+          "#3e4043",
+          "#5b5e61",
+          "#7b7d81",
+          "#9c9fa3",
+          "#c1c4c8",
+          "#edeff1"
+        ]
+      },
+      "asphalt-rail": {
+        "role": "neutral",
+        "displayName": "Asphalt Rail",
+        "canonical": "#0e1013",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232426",
+          "#3d4043",
+          "#5b5e62",
+          "#7b7d81",
+          "#9c9fa3",
+          "#c1c4c9",
+          "#eceff2"
+        ]
+      },
+      "asphalt-panel": {
+        "role": "neutral",
+        "displayName": "Asphalt Panel",
+        "canonical": "#1c1f23",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222427",
+          "#3d4044",
+          "#5a5e63",
+          "#7a7e83",
+          "#9b9fa4",
+          "#c0c4ca",
+          "#eceff2"
+        ]
+      },
+      "asphalt-raised": {
+        "role": "neutral",
+        "displayName": "Asphalt Raised",
+        "canonical": "#24282d",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222428",
+          "#3c4045",
+          "#595e64",
+          "#797e84",
+          "#9a9fa5",
+          "#bfc5cb",
+          "#ebeff3"
+        ]
+      },
+      "seam": {
+        "role": "neutral",
+        "displayName": "Seam",
+        "canonical": "rgb(237 239 242 / 0.09)"
+      },
+      "seam-strong": {
+        "role": "neutral",
+        "displayName": "Seam Strong",
+        "canonical": "rgb(237 239 242 / 0.16)"
+      },
+      "painted-ink": {
+        "role": "neutral",
+        "displayName": "Painted Ink",
+        "canonical": "#edeff2",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#232426",
+          "#3e4042",
+          "#5c5e60",
+          "#7c7d80",
+          "#9d9ea1",
+          "#c2c4c7",
+          "#edeef0"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#a9afb8",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#212429",
+          "#3b4047",
+          "#595e66",
+          "#787e86",
+          "#999fa8",
+          "#bec5ce",
+          "#ebeff5"
+        ]
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Ink Faint",
+        "canonical": "#858c96",
+        "tonalRamp": [
+          "#090b0e",
+          "#20242a",
+          "#3a4049",
+          "#585e67",
+          "#777e88",
+          "#989fa9",
+          "#bdc5cf",
+          "#eaeff6"
+        ]
+      },
+      "kerb-red": {
+        "role": "primary",
+        "displayName": "Kerb Red",
+        "canonical": "#e2231a",
+        "tonalRamp": [
+          "#260000",
+          "#590000",
+          "#930000",
+          "#bb0000",
+          "#e4251c",
+          "#ff5443",
+          "#ff7e6a",
+          "#ffc7b4"
+        ]
+      },
+      "kerb-red-light": {
+        "role": "primary",
+        "displayName": "Kerb Red, Light Cut",
+        "canonical": "#ff6b5e",
+        "tonalRamp": [
+          "#220000",
+          "#510000",
+          "#860000",
+          "#ad1717",
+          "#d4433a",
+          "#fc685b",
+          "#ff8f80",
+          "#ffcfc1"
+        ]
+      },
+      "flag-green": {
+        "role": "secondary",
+        "displayName": "Flag Green",
+        "canonical": "#22b35e",
+        "tonalRamp": [
+          "#001200",
+          "#003200",
+          "#005500",
+          "#007623",
+          "#009845",
+          "#2fbb66",
+          "#60e38a",
+          "#b5ffc8"
+        ]
+      },
+      "flag-yellow": {
+        "role": "secondary",
+        "displayName": "Flag Yellow",
+        "canonical": "#ffd21f",
+        "tonalRamp": [
+          "#150800",
+          "#381e00",
+          "#5f3600",
+          "#805500",
+          "#a27600",
+          "#c59900",
+          "#ecbf00",
+          "#ffed91"
+        ]
+      },
+      "sodium-amber": {
+        "role": "secondary",
+        "displayName": "Sodium Amber",
+        "canonical": "#ffb547",
+        "tonalRamp": [
+          "#190500",
+          "#401700",
+          "#6b2b00",
+          "#8e4b00",
+          "#b16c00",
+          "#d58d01",
+          "#fdb445",
+          "#ffe5a3"
+        ]
+      },
+      "session-purple": {
+        "role": "tertiary",
+        "displayName": "Session Purple",
+        "canonical": "#c58aff",
+        "tonalRamp": [
+          "#120221",
+          "#330950",
+          "#571584",
+          "#763aa8",
+          "#975ccd",
+          "#b97ef2",
+          "#e0a4ff",
+          "#ffdbff"
+        ]
+      },
+      "tyre-soft": {
+        "role": "tertiary",
+        "displayName": "Soft Compound",
+        "canonical": "#ef4a3c",
+        "tonalRamp": [
+          "#240000",
+          "#560000",
+          "#8d0000",
+          "#b50000",
+          "#dc372b",
+          "#ff5e4e",
+          "#ff8774",
+          "#ffcbba"
+        ]
+      },
+      "tyre-medium": {
+        "role": "tertiary",
+        "displayName": "Medium Compound",
+        "canonical": "#f2c230",
+        "tonalRamp": [
+          "#160800",
+          "#391d00",
+          "#603500",
+          "#815400",
+          "#a37500",
+          "#c69700",
+          "#edbd28",
+          "#ffeb9a"
+        ]
+      },
+      "tyre-hard": {
+        "role": "tertiary",
+        "displayName": "Hard Compound",
+        "canonical": "#bfc5cd",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#212428",
+          "#3b4047",
+          "#595e65",
+          "#787e85",
+          "#999fa7",
+          "#bfc5cd",
+          "#ebeff4"
+        ]
+      },
+      "tyre-inter": {
+        "role": "tertiary",
+        "displayName": "Intermediate",
+        "canonical": "#2fae5e",
+        "tonalRamp": [
+          "#001200",
+          "#003101",
+          "#005402",
+          "#007527",
+          "#009748",
+          "#3eba69",
+          "#6ae18e",
+          "#b9ffca"
+        ]
+      },
+      "tyre-wet": {
+        "role": "tertiary",
+        "displayName": "Full Wet",
+        "canonical": "#2f7fe0",
+        "tonalRamp": [
+          "#000926",
+          "#002059",
+          "#003993",
+          "#005ab8",
+          "#2c7cdd",
+          "#509fff",
+          "#76c6ff",
+          "#bdf2ff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Countdown and followed position; condensed bold."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Race Explorer race name."
+      },
+      "stat": {
+        "displayName": "Stat",
+        "purpose": "Overview headline facts."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Toolbar page title."
+      },
+      "panel-title": {
+        "displayName": "Panel title",
+        "purpose": "Panel and widget headers."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Rows, tables, selects."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Meta, rail labels, chips; never below 12px, never uppercase-tracked."
+      }
+    },
+    "shadows": [
+      {
+        "name": "panel",
+        "value": "0 1px 0 0 rgb(237 239 242 / 0.04) inset, 0 14px 30px -18px rgb(0 0 0 / 0.8)",
+        "purpose": "Panels, widgets, collapsed widget pill."
+      },
+      {
+        "name": "flood-edge",
+        "value": "inset 0 1px 0 rgb(245 248 255 / 0.1)",
+        "purpose": "Top highlight of a floodlit item."
+      },
+      {
+        "name": "flood",
+        "value": "radial-gradient(75% 160% at 30% 0%, rgb(245 248 255 / 0.17), rgb(245 248 255 / 0.06) 55%, transparent 85%)",
+        "purpose": "The floodlight (background-image), selection only."
+      },
+      {
+        "name": "kerb-x",
+        "value": "repeating-linear-gradient(90deg, #e2231a 0 7px, #edeff2 7px 14px)",
+        "purpose": "Horizontal kerb marker: current rail item, active tab, wordmark."
+      },
+      {
+        "name": "kerb-y",
+        "value": "repeating-linear-gradient(180deg, #e2231a 0 4px, #edeff2 4px 8px)",
+        "purpose": "Vertical kerb stub on the followed driver row."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-strong",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "All UI state transitions, 150ms."
+      },
+      {
+        "name": "floodlight-slide",
+        "value": "240ms cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "The floodlight sliding to the next selected row (transform, height, opacity)."
+      },
+      {
+        "name": "ease-out-quint",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Globe fade-in, 1200ms; the only long transition."
+      },
+      {
+        "name": "press",
+        "value": "scale(0.97); scale(0.94) for small icon buttons and pit markers",
+        "purpose": "Active press feedback."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "durations 0.01ms",
+        "purpose": "prefers-reduced-motion: the floodlight jumps."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Rail Item",
+      "kind": "nav",
+      "refersTo": "rail-item",
+      "description": "Side-rail destination, icon over condensed label; the current one is floodlit and kerb-marked.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-rail-item\" aria-current=\"page\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg><span>Home</span><i class=\"ds-kerb\"></i></a><a class=\"ds-rail-item\" href=\"#\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg><span>Races</span></a></nav>",
+      "css": ".ds-rail{display:flex;flex-direction:column;gap:4px;width:84px;padding:14px 8px;background:#0e1013;font-family: var(--font-sans, 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Text', sans-serif); font-feature-settings: 'tnum' 1;} .ds-rail-item{position:relative;display:grid;justify-items:center;gap:4px;padding:10px 4px;border-radius:8px;font-size:12px;font-stretch:87.5%;color:#a9afb8;text-decoration:none;cursor:pointer;transition: color 150ms cubic-bezier(0.23,1,0.32,1), background-color 150ms cubic-bezier(0.23,1,0.32,1), transform 150ms cubic-bezier(0.23,1,0.32,1);} .ds-rail-item:hover{background:#1c1f23;color:#edeff2} .ds-rail-item:active{transform:scale(0.97)} .ds-rail-item:focus-visible{outline:2px solid #ffd21f;outline-offset:2px} .ds-rail-item[aria-current]{background-color:#1c1f23;color:#edeff2;background-image: radial-gradient(75% 160% at 30% 0%, rgb(245 248 255 / 0.17), rgb(245 248 255 / 0.06) 55%, transparent 85%); box-shadow: inset 0 1px 0 rgb(245 248 255 / 0.1);} .ds-kerb{position:absolute;left:22px;right:22px;bottom:3px;height:3px;background: repeating-linear-gradient(90deg, #e2231a 0 7px, #edeff2 7px 14px);}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Dashboard panel: 13px title bar over asphalt, hairline seams, soft offset shadow.",
+      "html": "<section class=\"ds-panel\"><header><h2>Pace table</h2><span>Lap 34 of 57</span></header><div class=\"ds-panel-body\">VER 1:32.418 · NOR 1:32.601</div></section>",
+      "css": ".ds-panel{font-family: var(--font-sans, 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Text', sans-serif); font-feature-settings: 'tnum' 1;background:#1c1f23;color:#edeff2;border:1px solid rgb(237 239 242 / 0.09);border-radius:10px;box-shadow:0 1px 0 0 rgb(237 239 242 / 0.04) inset,0 14px 30px -18px rgb(0 0 0 / 0.8);min-width:260px} .ds-panel header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid rgb(237 239 242 / 0.09)} .ds-panel h2{margin:0;font-size:13px;font-weight:600} .ds-panel header span{font-size:12px;color:#a9afb8} .ds-panel-body{padding:12px;font-size:13px}"
+    },
+    {
+      "name": "Icon Button",
+      "kind": "button",
+      "refersTo": "icon-button",
+      "description": "24px widget-header control with a lucide icon; press 0.94.",
+      "html": "<button class=\"ds-icon-btn\" aria-label=\"Hide widget\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button>",
+      "css": ".ds-icon-btn{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:#858c96;cursor:pointer;transition: color 150ms cubic-bezier(0.23,1,0.32,1), background-color 150ms cubic-bezier(0.23,1,0.32,1), transform 150ms cubic-bezier(0.23,1,0.32,1);} .ds-icon-btn:hover{background:#24282d;color:#edeff2} .ds-icon-btn:active{transform:scale(0.94)} .ds-icon-btn:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}"
+    },
+    {
+      "name": "Season Chip",
+      "kind": "chip",
+      "refersTo": "season-chip",
+      "description": "Toolbar pill saying where the season stands.",
+      "html": "<span class=\"ds-chip\">Next: 2026 · Round 21 of 23</span>",
+      "css": ".ds-chip{font-family: var(--font-sans, 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Text', sans-serif); font-feature-settings: 'tnum' 1;display:inline-block;padding:2px 10px;border:1px solid rgb(237 239 242 / 0.16);border-radius:9999px;font-size:12.5px;color:#a9afb8}"
+    },
+    {
+      "name": "Select",
+      "kind": "input",
+      "refersTo": "select",
+      "description": "Native select on raised asphalt.",
+      "html": "<select class=\"ds-select\"><option>Verstappen</option><option>Norris</option></select>",
+      "css": ".ds-select{font-family: var(--font-sans, 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Text', sans-serif); font-feature-settings: 'tnum' 1;min-width:150px;padding:6px 10px;border:1px solid rgb(237 239 242 / 0.16);border-radius:8px;background:#24282d;color:#edeff2;font-size:13px} .ds-select:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}"
+    },
+    {
+      "name": "Segmented Toggle",
+      "kind": "custom",
+      "refersTo": "segment",
+      "description": "Bare text segments; the on segment takes the floodlight.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button role=\"radio\" aria-checked=\"false\">1×</button><button role=\"radio\" aria-checked=\"true\">4×</button><button role=\"radio\" aria-checked=\"false\">16×</button></div>",
+      "css": ".ds-seg{font-family: var(--font-sans, 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Text', sans-serif); font-feature-settings: 'tnum' 1;display:inline-flex;gap:2px} .ds-seg button{padding:2px 8px;border:0;border-radius:4px;background:transparent;color:#a9afb8;font:inherit;font-size:12px;cursor:pointer;transition:color 150ms cubic-bezier(0.23,1,0.32,1)} .ds-seg button:hover{color:#edeff2} .ds-seg button[aria-checked=true]{background-color:#1c1f23;color:#edeff2;background-image: radial-gradient(75% 160% at 30% 0%, rgb(245 248 255 / 0.17), rgb(245 248 255 / 0.06) 55%, transparent 85%); box-shadow: inset 0 1px 0 rgb(245 248 255 / 0.1);} .ds-seg button:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}"
+    },
+    {
+      "name": "Kerb Tabs",
+      "kind": "nav",
+      "refersTo": "tabs",
+      "description": "Text tabs; a kerb stripe under the active one.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\">Overview<i></i></button><button role=\"tab\" aria-selected=\"false\">Pace</button><button role=\"tab\" aria-selected=\"false\">Strategy</button></div>",
+      "css": ".ds-tabs{font-family: var(--font-sans, 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Text', sans-serif); font-feature-settings: 'tnum' 1;display:flex;gap:4px;border-bottom:1px solid rgb(237 239 242 / 0.09)} .ds-tabs button{position:relative;padding:8px 10px;border:0;background:none;color:#a9afb8;font:inherit;font-size:13px;cursor:pointer;transition:color 150ms cubic-bezier(0.23,1,0.32,1)} .ds-tabs button:hover,.ds-tabs button[aria-selected=true]{color:#edeff2} .ds-tabs i{position:absolute;left:10px;right:10px;bottom:-1px;height:4px;background: repeating-linear-gradient(90deg, #e2231a 0 7px, #edeff2 7px 14px);} .ds-tabs button:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}"
+    },
+    {
+      "name": "Floodlit Row",
+      "kind": "custom",
+      "refersTo": "floodlight",
+      "description": "Signature: the followed driver row under the floodlight (slides 240ms between rows), with a vertical kerb stub.",
+      "html": "<ol class=\"ds-tower\"><li>1 VER</li><li class=\"ds-lit\"><i></i>2 NOR</li><li>3 LEC</li></ol>",
+      "css": ".ds-tower{font-family: var(--font-sans, 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Text', sans-serif); font-feature-settings: 'tnum' 1;list-style:none;margin:0;padding:0;width:200px;font-size:13px;color:#edeff2} .ds-tower li{padding:4px 8px;border-radius:6px} .ds-lit{background-image: radial-gradient(75% 160% at 30% 0%, rgb(245 248 255 / 0.17), rgb(245 248 255 / 0.06) 55%, transparent 85%); box-shadow: inset 0 1px 0 rgb(245 248 255 / 0.1);transition:transform 240ms cubic-bezier(0.23,1,0.32,1)} .ds-lit i{display:inline-block;width:4px;height:12px;margin-right:4px;vertical-align:-1px;background:repeating-linear-gradient(180deg,#e2231a 0 4px,#edeff2 4px 8px)}"
+    },
+    {
+      "name": "Pit Marker",
+      "kind": "button",
+      "refersTo": "pit-marker",
+      "description": "Strategy stop marker with lap number; selected in flag yellow.",
+      "html": "<button class=\"ds-pit\">18</button> <button class=\"ds-pit\" aria-pressed=\"true\">34</button>",
+      "css": ".ds-pit{font-family: var(--font-sans, 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Text', sans-serif); font-feature-settings: 'tnum' 1;width:23px;height:26px;padding:0;border:1px solid #a9afb8;border-radius:5px;background:#15171a;color:#edeff2;font-size:12px;font-weight:700;cursor:pointer;transition:background-color 150ms cubic-bezier(0.23,1,0.32,1),color 150ms cubic-bezier(0.23,1,0.32,1),transform 150ms cubic-bezier(0.23,1,0.32,1)} .ds-pit:hover{background:#24282d} .ds-pit:active{transform:scale(0.94)} .ds-pit[aria-pressed=true]{border:2px solid #ffd21f;color:#ffd21f;background:#15171a} .ds-pit:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Floodlit",
+    "overview": "A night race under the lights. The app is the circuit after dark: asphalt grounds, painted-line ink, kerbs, and one floodlight that falls on what you chose. Everything else stays in the dark so the globe, the next round and the followed driver carry the screen. It refuses the category default of a grey dashboard with a single neon accent.\n\nDensity is that of a timing screen: compact 12-13px rows, tabular figures everywhere, hairline seams instead of boxes inside boxes. Colour is spent on meaning only (flags, tyres, session best), never on decoration. The UI is dark by decision and the globe is the centre of Home.",
+    "keyCharacteristics": [
+      "Asphalt graphite grounds in three steps (rail, void, panel) plus a raised step for hover.",
+      "One typeface, Bahnschrift (Windows' DIN, the lettering of trackside signs), condensed bold for big numerals.",
+      "Kerb red/white stripes mark where you are; the floodlight marks what you chose.",
+      "Flag colours keep their racing meaning: green live/gain, yellow focus/selection, sodium amber neutralised, purple session best.",
+      "Quick, small motion (150-250ms ease-out-strong), no page-load choreography, reduced motion honoured."
+    ],
+    "rules": [
+      {
+        "name": "The Flag Meaning Rule",
+        "body": "Purple only for session best; sodium amber only for neutralised running; yellow only for focus and the selected pit stop; green for live and gains. A signal colour used decoratively is a bug.",
+        "section": "colors"
+      },
+      {
+        "name": "The Kerb Rule",
+        "body": "Kerb stripes appear only as markers of where you are or what is selected: current rail item, active tab, followed driver's row, the wordmark's underline. Never as dividers, borders or decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The 12px Floor Rule",
+        "body": "No text below 12px anywhere.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Eyebrow Rule",
+        "body": "No uppercase tracked labels or kicker lines above headings. Headings speak for themselves.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Light Rule",
+        "body": "The floodlight falls only on the selection: the current rail item, the on segment, the open headline, the followed driver's row, the selected Strategy driver, the countdown. Never on hover, never on two siblings at once.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the UI dark and the globe at the centre of Home.",
+      "Do use Bahnschrift with tabular figures everywhere; condensed bold (font-stretch 87.5%) for big numerals.",
+      "Do keep motion at 150-250ms with ease-out-strong (`cubic-bezier(0.23, 1, 0.32, 1)`), press scale 0.97 (0.94 small icon buttons); the globe fade-in (1200ms ease-out-quint) is the only long transition.",
+      "Do pair every tyre or team colour with a letter, number or name.",
+      "Do use team logos where useful."
+    ],
+    "donts": [
+      "Don't use the F1 or FIA logos or marks, anywhere.",
+      "Don't set text below 12px or use uppercase tracked eyebrow labels.",
+      "Don't use glyph icons; lucide only, and × only as a speed multiplier.",
+      "Don't put kerb stripes anywhere but on the current place or the selection.",
+      "Don't floodlight anything but the selection.",
+      "Don't use purple except for session best, sodium amber except for neutralised running, or yellow except for focus and the selected pit stop.",
+      "Don't add stars to Home's asphalt sky; stars belong to the live wallpaper's black space."
+    ]
+  }
+}

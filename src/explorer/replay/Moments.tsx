@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { driverMap, type RaceFixture } from '../../domain/race';
 import { raceMoments, type RaceMoment } from '../../domain/moments';
 import { useReplayClock } from '../../state/replayStore';
+import { useReplayTime } from './ui';
 
 const jump = (m: RaceMoment) => useReplayClock.setState({ time: m.time, focus: m.driver, playing: false });
 
@@ -9,18 +10,22 @@ const jump = (m: RaceMoment) => useReplayClock.setState({ time: m.time, focus: m
 export function Moments({ race }: { race: RaceFixture }) {
   const moments = useMemo(() => raceMoments(race), [race]);
   const drivers = useMemo(() => driverMap(race), [race]);
+  const time = useReplayTime();
   if (moments.length === 0) return null;
+  // The moment the replay is at: the latest one whose time has passed.
+  const current = moments.reduce<RaceMoment | null>((at, m) => (m.time <= time && (!at || m.time >= at.time) ? m : at), null);
   return (
     <div role="group" aria-label="Race moments" className="flex flex-wrap items-center gap-2">
-      <span className="text-[11px] uppercase tracking-[0.12em] text-ink-muted">Moments</span>
+      <span className="text-[12px] text-ink-muted">Moments</span>
       {moments.map((m) => (
         <button
           key={`${m.kind}-${m.lap}-${m.driver}`}
           type="button"
           onClick={() => jump(m)}
-          className="flex items-center gap-1.5 rounded-md border border-line bg-surface px-2 py-1 text-[12px] text-ink-muted hover:bg-surface-raised hover:text-ink"
+          aria-current={m === current || undefined}
+          className="flex items-center gap-1.5 rounded-md border border-line bg-surface px-2 py-1 text-[12px] text-ink-muted transition-colors duration-150 ease-out-strong hover:bg-surface-raised hover:text-ink active:scale-[0.97] aria-[current]:flood aria-[current]:flood-edge aria-[current]:border-line-strong aria-[current]:text-ink"
         >
-          <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: drivers.get(m.driver)?.colour }} />
+          <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: m.kind === 'restart' ? 'var(--color-sodium)' : drivers.get(m.driver)?.colour }} />
           <span className="font-mono text-ink-faint">L{m.lap}</span>
           {m.label}
         </button>

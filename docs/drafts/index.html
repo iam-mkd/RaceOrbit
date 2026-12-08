@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RaceOrbit redesign drafts</title>
+<style>
+  body { margin: 0; padding: 48px; background: #121418; color: #e9ecf0; font: 15px/1.5 'Segoe UI Variable Text', 'Segoe UI', sans-serif; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  p { color: #a9b0ba; margin: 0 0 28px; max-width: 70ch; }
+  ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 1200px; }
+  a { display: block; height: 100%; padding: 20px; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 10px; color: inherit; text-decoration: none; transition: border-color 160ms, transform 120ms; }
+  a:hover { border-color: rgb(255 255 255 / 0.3); }
+  a:active { transform: scale(0.99); }
+  h2 { font-size: 18px; margin: 0 0 8px; }
+  li p { margin: 0 0 10px; font-size: 14px; }
+  .sw { display: flex; gap: 6px; margin-bottom: 14px; }
+  .sw i { width: 28px; height: 28px; border-radius: 6px; border: 1px solid rgb(255 255 255 / 0.1); }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<h1>RaceOrbit redesign: three directions</h1>
+<p>Each draft covers Home, the four Race views (Overview, Pace, Strategy, Replay), Settings and the Live wallpaper, with real data from the 2026 Qatar Grand Prix. Use the navigation inside each draft. Layout and controls stay familiar; each direction changes the type, palette, density and one signature move.</p>
+<ol>
+  <li><a href="a-floodlit.html"><div class="sw"><i style="background:#15171a"></i><i style="background:#edeff2"></i><i style="background:#e2231a"></i><i style="background:#ffb547"></i></div>
+    <h2>A · Floodlit</h2><p>A night race under the lights: asphalt, painted lines, kerbs. Bahnschrift, the DIN of trackside signs.</p><p><strong>Signature:</strong> one floodlight follows your selection; kerb stripes mark where you are.</p><p><strong>Layout:</strong> side rail, globe centred between widget columns.</p></a></li>
+  <li><a href="b-lapchart.html"><div class="sw"><i style="background:#19191b"></i><i style="background:#e4e0d8"></i><i style="background:#6aa8ff"></i><i style="background:#f0b429"></i></div>
+    <h2>B · Lap chart</h2><p>The press-box lap chart kept in pencil: a visible ruled grid, dense rows, blue pencil for what you follow. Archivo.</p><p><strong>Signature:</strong> the running-order braid sits on every race tab and is the scrubber; the season is a braid too.</p><p><strong>Layout:</strong> top bar, globe left half, season right.</p></a></li>
+  <li><a href="c-staratlas.html"><div class="sw"><i style="background:#0b1526"></i><i style="background:#eef2f7"></i><i style="background:#ff5a47"></i><i style="background:#ffb26b"></i></div>
+    <h2>C · Star atlas</h2><p>The season charted like the sky: navy plate, graticule, serif italic place names. Red Hat Text and Source Serif.</p><p><strong>Signature:</strong> dot size is rank; the thing you are looking at is ringed in night-vision red.</p><p><strong>Layout:</strong> command bar, a chart plate always on the left: the globe, or the race's track.</p></a></li>
+</ol>
+</body>
+</html>

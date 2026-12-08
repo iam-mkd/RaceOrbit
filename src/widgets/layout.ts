@@ -4,7 +4,7 @@ export const WIDGET_IDS = ['countdown', 'timing', 'news', 'circuit', 'standings'
 export type WidgetId = (typeof WIDGET_IDS)[number];
 
 export const WIDGET_LABEL: Record<WidgetId, string> = {
-  countdown: 'Countdown',
+  countdown: 'Next race',
   timing: 'Timing',
   news: 'News',
   circuit: 'Circuit card',

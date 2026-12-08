@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
+import { ArrowLeftRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { driverMap, formatLapTime, lineCrossing, type RaceFixture } from '../../domain/race';
 import { battlesAt, raceStateAt, weatherAt, type CarState, type ReplayData } from '../../domain/replay';
 import { useReplayClock } from '../../state/replayStore';
 import { tyre } from '../Strategy';
+import { useFloodlight } from '../Floodlight';
 import { Panel, useReplayTime } from './ui';
 
 function useFieldState(race: RaceFixture, data: ReplayData): CarState[] {
@@ -23,7 +25,7 @@ function TyreChip({ state }: { state: CarState }) {
   const [letter, colour] = tyre(state.tyre.compound);
   return (
     <span className="inline-flex items-center gap-1" title={`${state.tyre.compound.toLowerCase()} tyre${state.tyre.age != null ? `, ${state.tyre.age} laps old` : ''}`}>
-      <span className="grid h-[18px] w-[18px] place-items-center rounded-full border-2 text-[10px] font-extrabold" style={{ borderColor: colour, color: colour }}>
+      <span className="grid h-[18px] w-[18px] place-items-center rounded-full border-2 text-[12px] font-extrabold" style={{ borderColor: colour, color: colour }}>
         {letter}
       </span>
       {state.tyre.age != null && <span className="text-ink-faint">{state.tyre.age}</span>}
@@ -43,24 +45,24 @@ export function DriverHeader({ race, data }: { race: RaceFixture; data: ReplayDa
     const next = field[(at + by + field.length) % field.length];
     if (next) useReplayClock.getState().setFocus(next.number);
   };
-  const arrow = 'grid w-7 place-items-center rounded-md text-ink-muted hover:bg-surface-raised hover:text-ink';
+  const arrow = 'grid w-7 place-items-center rounded-md text-ink-muted transition-[color,background-color,transform] duration-150 ease-out-strong hover:bg-surface-raised hover:text-ink active:scale-[0.94] [&_svg]:size-4';
   return (
-    <section aria-label="Followed driver" className="flex items-stretch gap-1 rounded-lg border border-line bg-surface p-2">
+    <section aria-label="Followed driver" className="flex items-stretch gap-1 rounded-panel border border-line bg-surface p-2 shadow-panel">
       <button type="button" aria-label="Previous driver in running order" onClick={() => step(-1)} className={arrow}>
-        ‹
+        <ChevronLeft aria-hidden />
       </button>
       <div className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 px-1">
         <div className="row-span-2 text-center">
-          <p className="font-display text-[34px] font-semibold leading-none tabular-nums">P{car?.position ?? '–'}</p>
+          <p className="font-display text-[34px] font-bold leading-none tabular-nums [font-stretch:87.5%]">P{car?.position ?? '–'}</p>
           <p className="mt-1 font-mono text-[12px] text-ink-muted">{car ? gapText(car, 'leader') : ''}</p>
         </div>
         <div className="min-w-0">
-          <p className="truncate text-[11px] uppercase tracking-[0.12em] text-ink-muted" style={{ color: d?.colour }}>
+          <p className="truncate text-[12px] text-ink-muted" style={{ color: d?.colour }}>
             {d?.team}
           </p>
-          <p className="text-[17px] font-semibold uppercase leading-tight tracking-[-0.01em] [overflow-wrap:anywhere]">{d?.name ?? '—'}</p>
+          <p className="text-[17px] font-semibold leading-tight tracking-[-0.01em] [overflow-wrap:anywhere]">{d?.name ?? '—'}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+        <div className="flex flex-wrap items-center gap-2 text-[12px] text-ink-muted">
           <span className="rounded border border-line px-1.5 py-0.5 font-mono">{focus}</span>
           <span className="rounded border border-line px-1.5 py-0.5">Lap {Math.max(1, car?.lap ?? 1)}</span>
           {car && <TyreChip state={car} />}
@@ -68,7 +70,7 @@ export function DriverHeader({ race, data }: { race: RaceFixture; data: ReplayDa
         </div>
       </div>
       <button type="button" aria-label="Next driver in running order" onClick={() => step(1)} className={arrow}>
-        ›
+        <ChevronRight aria-hidden />
       </button>
     </section>
   );
@@ -80,32 +82,39 @@ export function Tower({ race, data }: { race: RaceFixture; data: ReplayData }) {
   const focus = useReplayClock((s) => s.focus);
   const drivers = useMemo(() => driverMap(race), [race]);
   const [mode, setMode] = useState<'leader' | 'interval'>('leader');
+  const { ref, lamp } = useFloodlight<HTMLDivElement>(`${focus}:${field.findIndex((c) => c.number === focus)}`);
   return (
     <Panel
       title="Running order"
       meta={
-        <button type="button" onClick={() => setMode((m) => (m === 'leader' ? 'interval' : 'leader'))} className="rounded px-1 hover:bg-surface hover:text-ink">
-          {mode === 'leader' ? 'Gap to leader' : 'Interval'} ⇄
+        <button type="button" onClick={() => setMode((m) => (m === 'leader' ? 'interval' : 'leader'))} className="inline-flex items-center gap-1.5 rounded px-1 transition-colors duration-150 ease-out-strong hover:bg-surface hover:text-ink active:scale-[0.97]">
+          {mode === 'leader' ? 'Gap to leader' : 'Interval'}
+          <ArrowLeftRight aria-hidden className="size-3.5" />
         </button>
       }
     >
-      <ol className="-mx-1 grid gap-0.5">
+      <div ref={ref} className="relative -mx-1">
+      {lamp}
+      <ol className="relative grid gap-0.5">
         {field.map((c) => {
           const d = drivers.get(c.number);
           return (
-            <li key={c.number}>
+            <li key={c.number} data-lit={c.number === focus || undefined} className="relative">
               <button
                 type="button"
                 aria-pressed={c.number === focus}
                 title={d ? `${d.name} · ${d.team}` : undefined}
                 onClick={() => useReplayClock.getState().setFocus(c.number)}
-                className={`grid w-full grid-cols-[26px_4px_minmax(0,1fr)_auto_44px] items-center gap-2 rounded px-1 py-[3px] text-left text-[13px] hover:bg-surface-raised aria-pressed:bg-surface-raised ${c.retired ? 'opacity-45' : ''}`}
+                className={`grid w-full grid-cols-[26px_4px_minmax(0,1fr)_auto_44px] items-center gap-2 rounded-md px-1 py-[3px] text-left text-[13px] transition-colors duration-150 ease-out-strong hover:bg-ink/[0.04] ${c.retired ? 'opacity-45' : ''}`}
               >
-                <span className="font-mono text-ink-muted tabular-nums">{c.position ?? '–'}</span>
+                <span className="font-mono text-ink-muted tabular-nums">
+                  {c.number === focus && <span aria-hidden className="kerb-y mr-1 inline-block h-3 w-1 align-[-1px]" />}
+                  {c.position ?? '–'}
+                </span>
                 <span className="h-3.5 rounded-sm" style={{ background: d?.colour }} />
-                <span className="font-semibold tracking-[0.04em]">{d?.code ?? c.number}</span>
+                <span className="font-semibold">{d?.code ?? c.number}</span>
                 <span className="text-right font-mono text-[12px] tabular-nums">{c.inPit ? <span className="text-medium">PIT</span> : gapText(c, mode)}</span>
-                <span className="justify-self-end text-[11px]">
+                <span className="justify-self-end text-[12px]">
                   <TyreChip state={c} />
                 </span>
               </button>
@@ -113,6 +122,7 @@ export function Tower({ race, data }: { race: RaceFixture; data: ReplayData }) {
           );
         })}
       </ol>
+      </div>
     </Panel>
   );
 }
@@ -129,7 +139,7 @@ export function Battles({ race, data }: { race: RaceFixture; data: ReplayData })
         <p className="text-[13px] text-ink-muted">No car is within a second of the car ahead.</p>
       ) : (
         <table className="w-full text-[13px]">
-          <thead className="text-[11px] uppercase tracking-[0.1em] text-ink-faint">
+          <thead className="text-[12px] text-ink-faint">
             <tr>
               <th className="text-left font-normal">Trailing</th>
               <th className="text-right font-normal">Gap</th>
@@ -227,7 +237,7 @@ export function Sectors({ race }: { race: RaceFixture }) {
     });
   }, [race, focus, time]);
 
-  const tone = (b: Best) => (b === 'session' ? 'text-select' : b === 'personal' ? 'text-live' : '');
+  const tone = (b: Best) => (b === 'session' ? 'text-best' : b === 'personal' ? 'text-live' : '');
   return (
     <Panel title="Sector analysis" meta="Latest laps">
       {rows.length === 0 ? (
@@ -235,7 +245,7 @@ export function Sectors({ race }: { race: RaceFixture }) {
       ) : (
         <>
           <table className="w-full text-[12.5px]">
-            <thead className="text-[11px] uppercase tracking-[0.1em] text-ink-faint">
+            <thead className="text-[12px] text-ink-faint">
               <tr>
                 <th className="text-left font-normal">Lap</th>
                 <th className="text-right font-normal">S1</th>
@@ -257,8 +267,8 @@ export function Sectors({ race }: { race: RaceFixture }) {
               ))}
             </tbody>
           </table>
-          <p className="mt-2 text-[11px] text-ink-faint">
-            <span className="text-select">Purple</span> best of the race so far · <span className="text-live">green</span> personal best.
+          <p className="mt-2 text-[12px] text-ink-faint">
+            <span className="text-best">Purple</span> best of the race so far · <span className="text-live">green</span> personal best.
           </p>
         </>
       )}
@@ -285,7 +295,7 @@ export function Radio({ race, data }: { race: RaceFixture; data: ReplayData }) {
         <ul className="grid gap-2">
           {clips.map((c) => (
             <li key={c.url} className="grid gap-1">
-              <span className="text-[11px] uppercase tracking-[0.1em] text-ink-faint">{at(c.t)} into the race</span>
+              <span className="text-[12px] text-ink-faint">{at(c.t)} into the race</span>
               {playing === c.url ? (
                 <audio src={c.url} controls autoPlay className="h-8 w-full" onEnded={() => setPlaying(null)} />
               ) : (

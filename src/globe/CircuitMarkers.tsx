@@ -18,7 +18,7 @@ const CLICK_SLOP_PX = 5;
  * the vertex shader. Hover and selection are uniforms, so pointer movement
  * never re-renders React; only a click (selection change) does.
  * The featured round's circuit strobes: green while its weekend is under way,
- * purple while it is the next round. Past and later rounds look normal.
+ * kerb red while it is the next round. Past and later rounds look normal.
  */
 export function CircuitMarkers() {
   const camera = useThree((s) => s.camera);

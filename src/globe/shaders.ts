@@ -177,7 +177,7 @@ export const markerVertex = /* glsl */ `
 `;
 
 // Colours are written in sRGB directly (no colorspace chunk): accent #ff4b2b,
-// live green #2bd97c (the UI's --color-live), next-round purple #a66bff.
+// live green #22b35e (the UI's --color-live), next-round kerb red #e2231a (--color-kerb).
 // The featured round strobes: the marker pulses and a blip ring expands outwards
 // (uPulse 0 = ambient animation off or reduced motion: steady colour, no ring).
 export const markerFragment = /* glsl */ `
@@ -200,7 +200,7 @@ export const markerFragment = /* glsl */ `
     // Dark backdrop between core and ring keeps the marker legible on bright land.
     float halo = (1.0 - smoothstep(0.34, 1.0, r)) * 0.35;
     vec3 accent = vec3(1.0, 0.294, 0.169);
-    if (vFocus > 0.5) accent = mix(vec3(0.651, 0.420, 1.0), vec3(0.169, 0.851, 0.486), uFocusLive);
+    if (vFocus > 0.5) accent = mix(vec3(0.886, 0.137, 0.102), vec3(0.133, 0.702, 0.369), uFocusLive);
     vec3 coreColor = mix(accent, vec3(1.0), vSelected);
     vec3 color = core * coreColor + ring * mix(vec3(1.0), accent, vSelected);
     // Dropped venues: a grey cross in place of the core, ring grey unless selected.
@@ -218,6 +218,10 @@ export const markerFragment = /* glsl */ `
       float phase = fract(uTime / (1.4 - 0.4 * uFocusLive));
       float flash = 1.0 - uPulse * 0.45 * (0.5 + 0.5 * cos(6.2832 * phase));
       color *= flash;
+      // Steady kerb-red glow behind the marker, so the next round stands out even without the pulse.
+      float glow = (1.0 - smoothstep(0.25, 0.95, length(sprite))) * 0.65;
+      color = mix(color, accent, glow * (1.0 - max(core, ring)));
+      a = max(a, glow);
       // Blip ring: from the marker's ring out to the sprite edge, fading as it grows.
       float rs = length(sprite);
       float radius = mix(0.86 / vScale, 0.95, phase);
