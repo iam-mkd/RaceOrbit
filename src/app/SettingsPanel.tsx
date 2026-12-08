@@ -35,7 +35,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
   return (
     <section
       aria-label="Settings"
-      className="absolute left-5 top-5 z-10 w-[340px] rounded-panel border border-line bg-surface px-5 py-4 text-[13px] shadow-panel"
+      className="absolute left-5 top-5 z-10 max-h-[calc(100%-40px)] w-[340px] overflow-y-auto rounded-panel border border-line bg-surface px-5 py-4 text-[13px] shadow-panel"
     >
       <header className="flex items-center justify-between">
         <h2 className="font-display text-[15px] font-semibold text-ink">Settings</h2>
@@ -125,6 +125,12 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
         <TextButton onClick={layout.resetLayout}>Reset layout</TextButton>
         <TextButton onClick={settings.reset}>Reset settings</TextButton>
       </div>
+
+      {/* Jolpica's licence asks for credit where its data is shown; the README carries the full list. */}
+      <p className="mt-4 border-t border-line pt-3 text-[12px] leading-snug text-ink-faint">
+        Data: standings and results from Jolpica-F1 (CC BY-NC-SA 4.0); race data and replays from OpenF1; news from
+        Autosport; Earth imagery from NASA.
+      </p>
     </section>
   );
 }

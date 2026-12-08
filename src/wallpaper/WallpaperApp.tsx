@@ -236,7 +236,6 @@ function Footer({ online, roundKey }: { online: boolean; roundKey: string | unde
       <span className={!online || failed ? 'text-accent' : undefined}>
         {freshnessLabel([standingsAt, resultAt], !online || failed)}
       </span>
-      <span className="block">Data: Jolpica-F1 · CC BY-NC-SA 4.0</span>
     </p>
   );
 }

@@ -106,7 +106,7 @@ export function RaceExplorer() {
               {race && key && (
                 <div className="grid justify-items-end gap-1 text-right text-[12px] text-ink-faint">
                   <span>
-                    Data: OpenF1 · fetched {new Date(race.fetchedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} · saved for offline use
+                    Fetched {new Date(race.fetchedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} · saved for offline use
                   </span>
                   <button
                     type="button"
@@ -114,7 +114,7 @@ export function RaceExplorer() {
                     onClick={() => void download(key.season, key.round)}
                     className="rounded-md border border-line px-2.5 py-1 text-ink-muted hover:bg-surface-raised disabled:opacity-60"
                   >
-                    {status === 'loading' ? 'Refreshing…' : 'Refresh from OpenF1'}
+                    {status === 'loading' ? 'Refreshing…' : 'Refresh'}
                   </button>
                   {status && status !== 'loading' && <span role="status">Refresh failed: {failure(status, error)} Showing the saved copy.</span>}
                 </div>
@@ -140,7 +140,7 @@ export function RaceExplorer() {
               <div role="status" className="grid justify-items-start gap-3 text-ink-muted">
                 <p>
                   {!bundledKnown || status === 'loading' || status === undefined
-                    ? 'Downloading race data from OpenF1…'
+                    ? 'Downloading race data…'
                     : failure(status, error ?? (bundled?.key === keyId ? bundled.error : undefined))}
                 </p>
                 {bundledKnown && status && status !== 'loading' && (

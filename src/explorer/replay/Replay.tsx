@@ -29,7 +29,7 @@ export function Replay({ race }: { race: RaceFixture }) {
     <div role="status" className="grid justify-items-start gap-3 rounded-panel border border-line bg-surface p-5 text-ink-muted shadow-panel">
       {busy ? (
         <>
-          <p>Downloading the replay from OpenF1 (car positions, running order, intervals, weather and team radio). It is saved on this computer for next time.</p>
+          <p>Downloading the replay (car positions, running order, intervals, weather and team radio). It is saved on this computer for next time.</p>
           {progress && <progress className="w-72" value={progress[0]} max={progress[1]} aria-label="Replay download progress" />}
         </>
       ) : (
@@ -138,7 +138,7 @@ function Dashboard({ race, data }: { race: RaceFixture; data: ReplayData }) {
         </div>
       </div>
       <p className="text-[12px] text-ink-faint">
-        Replay of recorded timing data from OpenF1. Keys: Space play/pause · ← → 5 s (Shift 30 s) · [ ] previous / next driver.
+        Keys: Space play/pause · ← → 5 s (Shift 30 s) · [ ] previous / next driver.
       </p>
     </div>
   );
