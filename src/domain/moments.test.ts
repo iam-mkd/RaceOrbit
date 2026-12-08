@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lineCrossing, parseRaceFixture, stopsOf, type RaceFixture } from './race';
+import { lineCrossing, parseRaceFixture, pitWindows, stopsOf, type RaceFixture } from './race';
 import { leaderAfterLap, raceMoments } from './moments';
 import { replayRange } from './replay';
 
@@ -49,6 +49,25 @@ describe('raceMoments', () => {
       expect(stopsOf(r, old).some((s) => s.lap === m.lap)).toBe(false);
       expect(r.laps[old]?.pitOut.includes(m.lap)).toBe(false);
     }
+  });
+
+  it.each(races)('%s: the first pit stop is inside the first pit window', (_, r) => {
+    const window = pitWindows(r).find((w) => w.stop === 1);
+    for (const m of raceMoments(r).filter((m) => m.kind === 'pit')) {
+      expect(m.lap).toBeGreaterThanOrEqual(window!.from);
+      expect(m.lap).toBeLessThanOrEqual(window!.to);
+    }
+  });
+
+  it('leaves out the pit moment when no stop inside the window has a line crossing', () => {
+    const qatar = race('2026-22');
+    const window = pitWindows(qatar).find((w) => w.stop === 1)!;
+    const laps = structuredClone(qatar.laps);
+    for (const d of qatar.drivers) {
+      const stop = stopsOf(qatar, d.number)[0];
+      if (stop && stop.lap >= window.from && stop.lap <= window.to) laps[d.number]!.starts.fill(null);
+    }
+    expect(raceMoments({ ...qatar, laps }).filter((m) => m.kind === 'pit')).toEqual([]);
   });
 
   it('leaderAfterLap is the first car across the line', () => {

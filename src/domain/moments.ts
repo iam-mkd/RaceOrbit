@@ -45,13 +45,14 @@ export function raceMoments(race: RaceFixture): RaceMoment[] {
     }
   }
 
-  // First pit cycle: the first car to make its first stop inside the first window (early damage stops left out).
+  // First pit cycle: the first car to make its first stop inside the first window (early damage stops and
+  // late stops left out); none when no stop in the window has a line crossing.
   const window = pitWindows(race).find((w) => w.stop === 1);
   if (window) {
     let first: { n: number; lap: number; t: number } | null = null;
     for (const d of race.drivers) {
       const stop = stopsOf(race, d.number)[0];
-      const t = stop && stop.lap >= window.from ? lineCrossing(race, d.number, stop.lap) : null;
+      const t = stop && stop.lap >= window.from && stop.lap <= window.to ? lineCrossing(race, d.number, stop.lap) : null;
       if (stop && t != null && (!first || t < first.t)) first = { n: d.number, lap: stop.lap, t };
     }
     if (first) moments.push({ kind: 'pit', lap: first.lap, time: clamp(first.t - 20), driver: first.n, label: `First pit stop · ${code(first.n)}` });
