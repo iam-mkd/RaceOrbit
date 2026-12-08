@@ -3,6 +3,7 @@ import type { RaceFixture } from '../../domain/race';
 import { leaderLapAt, replayRange, trackStatusAt, type ReplayData, type TrackStatus } from '../../domain/replay';
 import { raceKey } from '../../state/raceStore';
 import { REPLAY_SPEEDS, useReplayClock, useReplayData } from '../../state/replayStore';
+import { MomentTicks, Moments } from './Moments';
 import { Battles, DriverHeader, Radio, Sectors, Tower, Weather } from './Panels';
 import { Telemetry } from './Telemetry';
 import { TrackMap } from './TrackMap';
@@ -98,6 +99,7 @@ function Dashboard({ race, data }: { race: RaceFixture; data: ReplayData }) {
   return (
     <div className="grid gap-3">
       <Transport race={race} range={range} />
+      <Moments race={race} />
       <div className="grid grid-cols-[290px_minmax(0,1fr)_330px] gap-3 max-[1280px]:grid-cols-[270px_minmax(0,1fr)] max-[880px]:grid-cols-1">
         <div className="grid content-start gap-3">
           <DriverHeader race={race} data={data} />
@@ -176,6 +178,7 @@ function Transport({ race, range }: { race: RaceFixture; range: { start: number;
       <div className="relative min-w-[220px] flex-1">
         {/* Neutralised periods, placed by the leader's lap times. */}
         <NeutralisedMarks race={race} range={range} />
+        <MomentTicks race={race} range={range} />
         <input
           type="range"
           aria-label="Replay time"

@@ -202,6 +202,21 @@
   suiteStore.pickRace switches race and keeps the current view (openRace still resets to Overview).
 - Verified: tsc, lint, 380 tests; dev :1420 shows 23 options, picking Monaco on Strategy loads Monaco Strategy.
 
+## Replay Moments (2026-12-08, design approved, built, awaiting review; branch feat/race-picker)
+- Spec docs/superpowers/specs/2026-12-08-replay-moments-design.md, plan docs/superpowers/plans/2026-12-08-replay-moments.md.
+- domain/moments.ts raceMoments(race) from the bundled fixture: fastest lap, first pit cycle (first car to
+  make its first stop at/after the first window's start), restarts (chained periods end once; none if the
+  race ends neutralised), lead changes at the line (not when the old leader pits/pit-out; latest 3); max 8,
+  earliest restarts dropped first. explorer/replay/Moments.tsx: chip row under the play bar + scrubber ticks;
+  click = setTime + focus + pause; Telemetry follows focus.
+- Verified: 429 tests, tsc, lint; dev :1420 R23 "Lead change · PIA" -> lap 51, follows PIA, telemetry loads.
+- Note: early "First pit stop" in red-flag/damage races (R5/R12 L2) is real data, left as is.
+- Next after beta feedback: qualifying comparisons, older seasons or exports.
+
+## SmartScreen / signing (2026-12-08, parked by user)
+- Only fix: signed installer (SignPath Foundation free OSS / Azure Artifact Signing ~$10/mo) or Microsoft
+  Store. User chose to park it. Installer build itself still blocked (NSIS plugin flagged by Defender).
+
 ## Open items (not scheduled)
 - Candidates: session times (needs licensed data), MotoGP calendar, 2027 calendar, sprint results.
 - Not run (needs a person or hardware): drag/zoom feel, resize flicker, mixed-DPI multi-monitor,
