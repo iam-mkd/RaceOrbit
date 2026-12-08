@@ -16,6 +16,6 @@
 - [ ] `cargo check --manifest-path src-tauri/Cargo.toml` passes (if `src-tauri/` changed)
 - [ ] One change only; no unrelated refactors or restyling
 - [ ] Timers, listeners and render loops are cleaned up and pause when the window is hidden
-- [ ] Follows [DESIGN.md](../DESIGN.md) (tokens, no text under 12 px, keyboard and focus)
-- [ ] Follows the data rules in [CONTRIBUTING.md](../CONTRIBUTING.md#data-rules) (no live data, no scraping, no F1/FIA logos)
+- [ ] Follows [DESIGN.md](https://github.com/iam-mkd/RaceOrbit/blob/main/DESIGN.md) (tokens, no text under 12 px, keyboard and focus)
+- [ ] Follows the data rules in [CONTRIBUTING.md](https://github.com/iam-mkd/RaceOrbit/blob/main/CONTRIBUTING.md#data-rules) (no live data, no scraping, no F1/FIA logos)
 - [ ] Docs updated if behaviour changed (README, docs/)

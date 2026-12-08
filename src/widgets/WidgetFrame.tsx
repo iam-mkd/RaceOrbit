@@ -58,7 +58,7 @@ export function WidgetFrame({
     const el = ref.current;
     if (!el) return;
     if (!pos) {
-      el.style.left = el.style.top = el.style.right = el.style.bottom = el.style.transform = '';
+      el.style.left = el.style.top = el.style.right = el.style.bottom = el.style.transform = el.style.position = '';
       return;
     }
     const apply = () => {
@@ -91,7 +91,12 @@ export function WidgetFrame({
     const d = drag.current;
     const el = ref.current;
     if (!d || !el) return;
-    if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < DRAG_THRESHOLD_PX) return;
+    if (!d.moved) {
+      if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < DRAG_THRESHOLD_PX) return;
+      // A widget still in its column leaves the flow now, so left/top are measured from the
+      // same area as a saved position and it doesn't jump away from the pointer.
+      el.style.position = 'absolute';
+    }
     d.moved = true;
     d.last = clampPosition(
       { x: e.clientX - d.dx, y: e.clientY - d.dy },

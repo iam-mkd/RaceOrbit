@@ -117,6 +117,8 @@ export const atmosphereFragment = /* glsl */ `
     gl_FragColor = vec4(color * glow * (0.03 + sun * 0.75), 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
+    // Coverage follows the glow, so the faint outer shell stays see-through.
+    gl_FragColor.a = clamp(max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)), 0.0, 1.0);
   }
 `;
 

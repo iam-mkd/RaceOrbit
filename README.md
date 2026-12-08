@@ -52,9 +52,9 @@ is under 10 MB.
 - **Make it yours.** Drag any panel by its header, make it compact, hide it, or fade it.
   RaceOrbit remembers your layout.
 
-### Explore any finished race
+### Explore the 2026 races
 
-Open **Races** in the left rail and pick a race.
+Open **Races** in the left rail and pick a finished race of the 2026 season.
 
 | View | What it shows |
 |---|---|
@@ -63,8 +63,10 @@ Open **Races** in the left rail and pick a race.
 | **Strategy** | Every driver's tyre stints and pit stops, and the gap to cars around them |
 | **Replay** | The race on a track map: running order, intervals, telemetry, weather, team radio and key moments to jump to |
 
-Pick a driver in Overview and Replay follows them. Replays download once and are saved
-for offline use.
+Pick a driver in Overview and Replay follows them. Race results, pace and strategy are
+built in. A replay downloads the first time you open it and is saved on your PC; the
+detailed telemetry of each car downloads when you first follow that car, and team radio
+plays from F1's servers, so both need a connection.
 
 ### Run it as your desktop wallpaper
 
@@ -95,7 +97,7 @@ RaceOrbit has no account, no ads and no tracking. It connects only to fetch publ
 | Race data and replays | [OpenF1](https://openf1.org), with replays mirrored on the project's own CDN |
 | News headlines | Autosport's public F1 RSS feed (opening a story opens your browser) |
 
-Everything it downloads is cached on your PC, so it keeps working offline. There's no
+What it has already downloaded is cached on your PC, so that keeps working offline. There's no
 live timing: RaceOrbit shows finished races only.
 
 ## Troubleshooting

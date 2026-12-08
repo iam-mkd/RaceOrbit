@@ -80,7 +80,8 @@ export function App() {
             label="Races"
             current={page === 'race' && !onReplay}
             onClick={() => {
-              if (onReplay) setView('overview');
+              // Races never opens on Replay, even when Replay was the last view seen.
+              if (view === 'replay') setView('overview');
               setPage('race');
             }}
           />
