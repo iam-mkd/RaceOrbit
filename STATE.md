@@ -298,4 +298,8 @@
   CODE_OF_CONDUCT.md (Contributor Covenant 2.1 spirit; reports to @iam-mkd via GitHub profile), SECURITY.md
   (GitHub private vulnerability reporting), PR template, bug/feature issue forms.
 - User to do on GitHub: enable private vulnerability reporting; add a `good first issue` label.
+- PR #9 open (feat/floodlit-ui -> main), CI green, Auto-fix on. CodeRabbit 13 comments: fixed in 62cca66
+  (Races opens Overview after Replay; widget drag leaves flow on first move; atmosphere alpha by glow, no dark
+  ring on Home; README 2026-only + offline caveats; template links). Declined with replies: 5 on docs/drafts
+  (not shipped), lib.rs single-instance hang (tested OK on release). Private vuln reporting: user to enable.
 - Known data gap: OpenF1 gives compound UNKNOWN for 15/58 Qatar stints (shown as "Unknown"). docs/DEMO.md stale.
