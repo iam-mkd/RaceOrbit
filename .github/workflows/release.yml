@@ -1,0 +1,67 @@
+# Builds the Windows installer and attaches it to a draft GitHub release.
+# Start it by pushing a version tag that matches package.json and tauri.conf.json, e.g. v0.1.0:
+#   git tag v0.1.0 && git push origin v0.1.0
+# Review the draft on the Releases page, then publish it.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - run: npm ci
+
+      # The same checks as CI: never ship a build that fails them.
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+
+      - name: Check the tag matches the app version
+        shell: bash
+        run: |
+          app=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          pkg=$(node -p "require('./package.json').version")
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$app" != "$tag" ] || [ "$pkg" != "$tag" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match tauri.conf.json ($app) and package.json ($pkg)."
+            exit 1
+          fi
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: RaceOrbit ${{ github.ref_name }}
+          releaseBody: |
+            **Install:** download `RaceOrbit_*_x64-setup.exe` below and run it. Needs 64-bit Windows 11 (Windows 10 should work but isn't tested).
+
+            The installer is not code-signed yet, so Windows SmartScreen may say "Windows protected your PC". Choose **More info → Run anyway**.
+
+            See the [README](https://github.com/${{ github.repository }}#readme) for what's new and how to use it.
+          releaseDraft: true
+          prerelease: false

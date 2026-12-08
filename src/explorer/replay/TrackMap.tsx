@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { driverMap, fastestLapOf, lineCrossing, type RaceFixture } from '../../domain/race';
 import { locationAt, type LocationTrace, type ReplayData } from '../../domain/replay';
 import { useReplayClock } from '../../state/replayStore';
+import { useAppVisible } from '../../platform/windowVisibility';
 import { Panel } from './ui';
 
 /** Circuit outline: one clean lap of a car's position trace (the winner's fastest, else any timed lap). */
@@ -43,11 +44,13 @@ export function TrackMap({ race, data }: { race: RaceFixture; data: ReplayData }
   const drivers = useMemo(() => driverMap(race), [race]);
   // Projected car positions of the last frame, for clicks.
   const drawn = useRef<{ number: number; x: number; y: number }[]>([]);
+  // The draw loop stops while the window is minimised or hidden, and redraws on return.
+  const visible = useAppVisible();
 
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx || !Number.isFinite(box.minX)) return;
+    if (!visible || !canvas || !ctx || !Number.isFinite(box.minX)) return;
     let frame = 0;
     let lastTime = NaN;
     let lastFocus: number | null = null;
@@ -108,12 +111,12 @@ export function TrackMap({ race, data }: { race: RaceFixture; data: ReplayData }
       for (const c of cars) {
         const d = drivers.get(c.number);
         const on = c.number === focus;
-        ctx.fillStyle = d?.colour ?? '#9aa4b2';
+        ctx.fillStyle = d?.colour ?? '#a9afb8';
         ctx.beginPath();
         ctx.arc(c.x, c.y, on ? 7 : 5, 0, 2 * Math.PI);
         ctx.fill();
         ctx.lineWidth = on ? 2.5 : 1;
-        ctx.strokeStyle = on ? '#ffffff' : 'rgba(5, 7, 10, 0.9)';
+        ctx.strokeStyle = on ? '#ffffff' : 'rgba(21, 23, 26, 0.9)';
         ctx.stroke();
         if (on) {
           const label = d?.code ?? String(c.number);
@@ -123,14 +126,14 @@ export function TrackMap({ race, data }: { race: RaceFixture; data: ReplayData }
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
           ctx.lineWidth = 1;
           ctx.strokeRect(c.x + 10, c.y - 20, w, 18);
-          ctx.fillStyle = '#e8edf2';
+          ctx.fillStyle = '#edeff2';
           ctx.fillText(label, c.x + 15, c.y - 7);
         }
       }
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [race, data, outline, box, drivers]);
+  }, [race, data, outline, box, drivers, visible]);
 
   const onClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();

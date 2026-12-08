@@ -61,7 +61,7 @@ export function WallpaperControl() {
           onClick={() => void apply(enable)}
           disabled={state === 'busy' || state === 'unknown'}
           title={error ?? undefined}
-          className="rounded-lg border border-line-strong bg-surface-raised px-3 py-1.5 text-[12.5px] text-ink hover:border-ink-faint disabled:opacity-50"
+          className="rounded-lg border border-line-strong bg-surface-raised px-3 py-1.5 text-[13px] text-ink transition-[border-color,transform] duration-150 ease-out-strong hover:border-ink-faint active:scale-[0.97] disabled:opacity-50"
         >
           {enable ? 'Apply live wallpaper' : 'Turn off wallpaper'}
         </button>

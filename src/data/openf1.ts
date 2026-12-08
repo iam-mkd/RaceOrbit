@@ -44,10 +44,10 @@ export function openF1Getter(fetchFn: FetchLike, base: string = OPENF1_BASE, pau
       try {
         res = await fetchFn(`${base}/${path}`);
       } catch (e) {
-        if (e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError')) throw new OpenF1Error('failed', 'OpenF1 took too long to answer. Try again.');
+        if (e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError')) throw new OpenF1Error('failed', 'The race data service took too long to answer. Try again.');
         // OpenF1's live-session 401 carries no CORS header, so a browser sees it only as a failed
         // request, the same as being offline: name both causes.
-        throw new OpenF1Error('unreachable', 'OpenF1 could not be reached. It refuses requests while a live F1 session is running (on race weekends); otherwise check the internet connection.');
+        throw new OpenF1Error('unreachable', 'The race data service could not be reached. It refuses requests while a live F1 session is running (on race weekends); otherwise check the internet connection.');
       }
       if (res.status === 429) {
         if (attempt === BACKOFF_S.length) break;
@@ -55,18 +55,18 @@ export function openF1Getter(fetchFn: FetchLike, base: string = OPENF1_BASE, pau
         await wait((Number.isFinite(after) && after > 0 ? Math.min(after, 120) : BACKOFF_S[attempt]!) * 1000 * backoffScale);
         continue;
       }
-      if (res.status === 401) throw new OpenF1Error('busy', 'OpenF1 limits access while a live session is running. Try again after it ends.');
+      if (res.status === 401) throw new OpenF1Error('busy', 'The race data service limits access while a live session is running. Try again after it ends.');
       // OpenF1 answers an empty result with 404 "No results found." Only team radio may really be
       // empty (races without clips); for any other stream it means data is missing, so it fails.
       if (res.status === 404 && path.startsWith('team_radio?')) {
         const detail: unknown = await res.json().then((b) => (b as { detail?: unknown } | null)?.detail, () => undefined);
         if (typeof detail === 'string' && /no results/i.test(detail)) return [];
       }
-      if (!res.ok) throw new OpenF1Error('failed', `OpenF1 ${path.split('?')[0]}: HTTP ${res.status}`);
+      if (!res.ok) throw new OpenF1Error('failed', `Race data ${path.split('?')[0]}: HTTP ${res.status}`);
       const body = await res.json();
       return Array.isArray(body) ? (body as Row[]) : [];
     }
-    throw new OpenF1Error('failed', 'OpenF1 is rate limiting requests. Try again in a minute.');
+    throw new OpenF1Error('failed', 'The race data service is busy. Try again in a minute.');
   };
 }
 
@@ -83,8 +83,8 @@ export function pickRaceSession(sessions: Row[], window: { startsAt: number; end
     const t = time(s.date_start);
     return s.session_name === 'Race' && t != null && t >= window.startsAt && t < window.endsAt;
   });
-  if (hits.length === 0) throw new OpenF1Error('unavailable', 'OpenF1 has no race session for this weekend yet.');
-  if (hits.length > 1) throw new OpenF1Error('failed', `OpenF1 lists ${hits.length} race sessions for this weekend.`);
+  if (hits.length === 0) throw new OpenF1Error('unavailable', 'There is no race session for this weekend yet.');
+  if (hits.length > 1) throw new OpenF1Error('failed', `The race data lists ${hits.length} race sessions for this weekend.`);
   return hits[0]!;
 }
 
@@ -101,7 +101,7 @@ export async function downloadRace(
 
 /** Downloads one race session by its OpenF1 key (the key names the event exactly). */
 export async function downloadRaceSession(get: OpenF1Get, sessionKey: number, round: number): Promise<RaceFixture> {
-  if (!Number.isInteger(sessionKey)) throw new OpenF1Error('failed', 'Invalid OpenF1 session key');
+  if (!Number.isInteger(sessionKey)) throw new OpenF1Error('failed', 'Invalid race session key');
   const [race] = await get(`sessions?session_key=${sessionKey}`);
   if (!race || race.session_name !== 'Race') throw new OpenF1Error('failed', `Session ${sessionKey} is not a race session`);
   // Qualifying from the same meeting (event), never matched by country. OpenF1 keys the grid to it.
@@ -120,7 +120,7 @@ export async function downloadRaceSession(get: OpenF1Get, sessionKey: number, ro
     control: await get(`race_control?session_key=${key}`),
   };
   if (raw.results.length === 0 || raw.laps.length === 0) {
-    throw new OpenF1Error('unavailable', 'OpenF1 has not published this race’s results and laps yet.');
+    throw new OpenF1Error('unavailable', 'This race’s results and laps are not published yet.');
   }
   return buildRaceFixture(raw, round, new Date().toISOString());
 }

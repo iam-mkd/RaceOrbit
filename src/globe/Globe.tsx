@@ -1,8 +1,9 @@
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
-  AdditiveBlending,
   BackSide,
+  CustomBlending,
+  OneFactor,
   ShaderMaterial,
   SphereGeometry,
   Vector3,
@@ -93,7 +94,13 @@ export function Globe({ onReady, onError }: GlobeProps) {
         uLimb: { value: Math.sqrt(1 - 1 / (ATMOSPHERE_RADIUS * ATMOSPHERE_RADIUS)) },
       },
       side: BackSide,
-      blending: AdditiveBlending,
+      // Additive light, with alpha added too: on the transparent Home canvas the shell must not
+      // turn opaque and hide the sky behind it. Over space this matches plain additive blending.
+      blending: CustomBlending,
+      blendSrc: OneFactor,
+      blendDst: OneFactor,
+      blendSrcAlpha: OneFactor,
+      blendDstAlpha: OneFactor,
       transparent: true,
       depthWrite: false,
     });

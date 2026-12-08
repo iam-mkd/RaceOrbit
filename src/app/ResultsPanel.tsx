@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { lastFinishedRound } from '../domain/calendar';
 import { useCalendar } from '../state/calendarStore';
 import { resultKey, useF1Data } from '../state/f1DataStore';
@@ -9,7 +10,7 @@ import { DataFooter } from './DataFooter';
 import { RankList } from './RankList';
 
 const STEP_CLASS =
-  'grid h-6 w-6 shrink-0 place-items-center rounded-md text-ink-muted enabled:hover:bg-surface-raised enabled:hover:text-ink disabled:opacity-30';
+  'grid h-6 w-6 shrink-0 place-items-center rounded-md text-ink-muted transition-[color,background-color,transform] duration-150 ease-out-strong enabled:hover:bg-surface-raised enabled:hover:text-ink enabled:active:scale-[0.94] disabled:opacity-30 [&_svg]:size-4';
 
 /** Top ten of each finished round; shows the latest until another is picked. */
 export function ResultsPanel() {
@@ -37,14 +38,14 @@ export function ResultsPanel() {
   const pick = (n: number) => setPicked(n === latest ? null : { season, round: n });
 
   return (
-    <WidgetFrame id="results" title="Race results" meta="Top 10" anchorClassName="left-7 top-[4.5rem]" className="w-[300px] px-4 py-3">
+    <WidgetFrame id="results" title="Race results" meta="Top 10" anchorClassName="relative" className="w-[300px] px-4 py-3">
       {past.length === 0 ? (
-        <p className="mt-2 text-[12.5px] text-ink-muted">No race has finished yet.</p>
+        <p className="mt-2 text-[13px] text-ink-muted">No race has finished yet.</p>
       ) : (
         <>
           <div className="mt-2 flex items-center gap-1">
             <button type="button" aria-label="Previous race" disabled={round <= 1} onClick={() => pick(round - 1)} className={STEP_CLASS}>
-              ‹
+              <ChevronLeft aria-hidden />
             </button>
             <select
               aria-label="Race"
@@ -59,7 +60,7 @@ export function ResultsPanel() {
               ))}
             </select>
             <button type="button" aria-label="Next race" disabled={round >= latest} onClick={() => pick(round + 1)} className={STEP_CLASS}>
-              ›
+              <ChevronRight aria-hidden />
             </button>
           </div>
           {result ? (
@@ -70,7 +71,7 @@ export function ResultsPanel() {
               items={result.rows.map((r) => ({ position: r.position, name: r.name, detail: r.team, value: r.time }))}
             />
           ) : (
-            <p className="mt-2 text-[12.5px] text-ink-muted">
+            <p className="mt-2 text-[13px] text-ink-muted">
               {status === 'unpublished'
                 ? 'Results not published yet.'
                 : status === 'failed'
@@ -85,7 +86,7 @@ export function ResultsPanel() {
             <button
               type="button"
               onClick={() => useSuite.getState().openRace(season, round)}
-              className="mt-2.5 w-full rounded-lg bg-accent px-3 py-1.5 text-[12.5px] font-semibold text-void hover:brightness-110"
+              className="mt-2.5 w-full rounded-md bg-ink px-3 py-1.5 text-[13px] font-semibold text-void transition-[background-color,transform] duration-150 ease-out-strong hover:bg-white active:scale-[0.97]"
             >
               Explore race
             </button>

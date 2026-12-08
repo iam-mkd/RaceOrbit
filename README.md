@@ -1,127 +1,126 @@
 # RaceOrbit
 
-**A motorsport companion for Windows where the 3D Earth is the interface.**
+**The Formula 1 season on a living 3D Earth, for Windows.**
 
-RaceOrbit keeps the Formula 1 season on a live, real-time globe. The Earth is lit by
-the real sun, so day and night move across it as they do outside. The globe rests on
-the circuit of the race weekend that is next or under way, and the panels around it
-show the countdown, the championship standings and the race results.
+RaceOrbit puts every race where it happens. The globe is lit by the real sun, rests on the
+next race weekend, and counts down to it. Open any finished race to see the result, the
+pace, the tyre strategy, and a full replay of the cars on track.
 
-![RaceOrbit demo: the globe rests on Abu Dhabi (next round, purple strobe), glides to Spa when a news post is opened, and glides back when it is closed](docs/media/raceorbit-demo.gif)
+<p align="center">
+  <a href="https://github.com/iam-mkd/RaceOrbit/releases/latest"><b>⬇ Download for Windows</b></a>
+  &nbsp;·&nbsp; <a href="#install">How to install</a>
+  &nbsp;·&nbsp; <a href="CONTRIBUTING.md">Contribute</a>
+</p>
+
+![RaceOrbit: the globe rests on the next race, a news story opens, then Race Explorer shows the result, the pace chart, tyre strategy and a replay at 16× speed](docs/media/raceorbit-demo.webp)
 
 ![Windows 11](https://img.shields.io/badge/Windows-11-0078D4)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24C8DB)
-![React 19](https://img.shields.io/badge/React-19-61DAFB)
-![three.js](https://img.shields.io/badge/three.js-r187-000000)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6)
-![Status: prototype](https://img.shields.io/badge/status-prototype-orange)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+[![CI](https://github.com/iam-mkd/RaceOrbit/actions/workflows/ci.yml/badge.svg)](https://github.com/iam-mkd/RaceOrbit/actions/workflows/ci.yml)
 
-> **Prototype.** RaceOrbit is a personal, non-commercial project. Milestones M1–M9 are
-> done (see [Status](#status-and-roadmap)). It is not affiliated with Formula 1, the FIA
-> or any team.
+> RaceOrbit is a free, non-commercial fan project. It isn't affiliated with Formula 1,
+> the FIA or any team.
 
-## Why
+## Install
 
-Race calendars are lists of dates in time zones you have to convert. RaceOrbit puts
-them where they happen. You see at a glance where the next race is, whether it is day
-or night there, and how long until the weekend starts, without opening a browser.
+1. Download **`RaceOrbit_x.y.z_x64-setup.exe`** from the
+   [latest release](https://github.com/iam-mkd/RaceOrbit/releases/latest).
+2. Run it. It installs for your user only, so it doesn't need admin rights.
+3. Start RaceOrbit from the Start menu.
 
-## Features
+**"Windows protected your PC"?** The installer isn't code-signed yet, so Windows
+SmartScreen warns about it. Choose **More info → Run anyway**.
 
-- **Real-time Earth.** NASA day and night imagery, city lights on the night side,
-  drifting clouds and an atmosphere. Lighting follows the real subsolar point for the
-  current UTC time.
-- **The whole 2026 F1 calendar on the globe.** All 23 rounds and their 24 circuits as
-  clickable markers. The cancelled Saudi Arabian round (Jeddah) and the relocated
-  Bahrain round (Sakhir, run at Sepang) are shown with grey crosses.
-- **Live status at a glance.** The next round's circuit strobes **purple**. During a race
-  weekend it strobes **green**. Past rounds look normal.
-- **Countdown pill.** "Next · R23 Abu Dhabi Grand Prix · in 3d 02h", and "This weekend
-  · ends in …" while it runs. After the last round it reads "Season complete".
-- **Standings and results.** Drivers' and constructors' standings, and the top 10 of
-  every finished race, from [Jolpica-F1](https://github.com/jolpica/jolpica-f1). Cached
-  locally, so they still show offline.
-- **The globe goes where the story is.** Click a circuit to fly there and open its card
-  (round, dates, coordinates). Open a news post and the globe glides to its circuit,
-  then glides back when you close it. News is the five latest headlines from Autosport's F1 RSS feed.
-- **Your desktop, your layout.** Every panel can be dragged (or moved with the arrow
-  keys), compacted, hidden and made more or less transparent. The layout is
-  remembered.
-- **Light on the machine.** One canvas, 5 draw calls, nothing rendered while
-  minimised, and an optional half frame rate (72 fps on 144 Hz, about half the GPU
-  load).
+Needs 64-bit Windows 11, which already has the WebView2 runtime. Windows 10 should work
+(the installer downloads WebView2 if it's missing) but isn't tested yet. The installer
+is under 10 MB.
 
-## Download and run
+**Uninstall:** Settings → Apps → Installed apps → RaceOrbit → Uninstall.
 
-Build the installer yourself (see [Build from source](#build-from-source)). It ends up in
-`src-tauri/target/release/bundle/nsis/RaceOrbit_0.1.0_x64-setup.exe` (about 3.4 MB).
-WebView2 is preinstalled on Windows 11. The installer is unsigned, so SmartScreen may
-ask before it runs.
+## What you can do
+
+### Follow the season on the globe
+
+- **The real Earth, right now.** Day and night move across the globe as they do outside,
+  with city lights on the night side and drifting clouds.
+- **Every circuit of the 2026 calendar** is a marker you can click. The next race strobes
+  red; during a race weekend it strobes green.
+- **Next race countdown**, the latest **race result**, the **drivers' and constructors'
+  standings**, and the latest **F1 news**. A news story that names a circuit flies the
+  globe there.
+- **Make it yours.** Drag any panel by its header, make it compact, hide it, or fade it.
+  RaceOrbit remembers your layout.
+
+### Explore the 2026 races
+
+Open **Races** in the left rail and pick a finished race of the 2026 season.
+
+| View | What it shows |
+|---|---|
+| **Overview** | Winner, fastest lap, pit windows, full classification with places gained, and a race timeline |
+| **Pace** | Lap times of any two drivers, with neutralised laps (Safety Car, VSC) marked |
+| **Strategy** | Every driver's tyre stints and pit stops, and the gap to cars around them |
+| **Replay** | The race on a track map: running order, intervals, telemetry, weather, team radio and key moments to jump to |
+
+Pick a driver in Overview and Replay follows them. Race results, pace and strategy are
+built in. A replay downloads the first time you open it and is saved on your PC; the
+detailed telemetry of each car downloads when you first follow that car, and team radio
+plays from F1's servers, so both need a connection.
+
+### Run it as your desktop wallpaper
+
+Switch on **Live wallpaper** in the top bar and the globe sits behind your desktop icons.
+It pauses while a window covers the desktop, and it's back the next time you start RaceOrbit.
 
 ## Controls
 
-| Input | Action |
+| Where | Input | Action |
+|---|---|---|
+| Globe | Drag / wheel | Spin (with inertia) / zoom |
+| Globe | Click a circuit | Fly there and open its card. Esc closes it |
+| Globe | Leave it for 6 s | It glides back to the next race |
+| Panels | Drag the header, or Tab to it and use the arrow keys | Move the panel (Shift: bigger steps) |
+| Replay | Space | Play / pause |
+| Replay | ← → | Back / forward 5 s (Shift: 30 s) |
+| Replay | [ ] | Follow the previous / next driver |
+| Anywhere | Ctrl+, | Settings: quality, clouds, animation, frame rate, reduced motion, panels |
+
+## Privacy and data
+
+RaceOrbit has no account, no ads and no tracking. It connects only to fetch public data:
+
+| Data | Source |
 |---|---|
-| Drag / mouse wheel | Rotate the globe (with inertia) / zoom |
-| Click a circuit marker | Fly there and open its card; Esc, × or a click on empty globe closes it |
-| Click a news headline that names a circuit | The globe glides there; click again or Esc to return |
-| Leave the globe for 6 s | It glides back to the featured round (or to your country, between seasons) |
-| Drag a panel header, or Tab to it and use the arrow keys | Move the panel (Shift: bigger steps) |
-| − / + and × on a panel | Compact / expand, hide |
-| ⚙ or Ctrl+, | Settings: quality, clouds, animation, half frame rate, reduced motion, panels, reset layout |
-| Ctrl+Shift+P | Developer performance overlay |
+| 2026 calendar and circuits | Entered by hand from formula1.com and Wikipedia, cross-checked with OpenStreetMap |
+| Standings and results | [Jolpica-F1](https://github.com/jolpica/jolpica-f1) (CC BY-NC-SA 4.0) |
+| Race data and replays | [OpenF1](https://openf1.org), with replays mirrored on the project's own CDN |
+| News headlines | Autosport's public F1 RSS feed (opening a story opens your browser) |
 
-## How it works
+What it has already downloaded is cached on your PC, so that keeps working offline. There's no
+live timing: RaceOrbit shows finished races only.
 
-| Layer | Choice |
-|---|---|
-| Desktop shell | [Tauri 2](https://tauri.app) (Rust) with WebView2. Small installer, native window. |
-| UI | React 19, TypeScript (strict), Tailwind CSS 4, Zustand stores |
-| Globe | three.js through React Three Fiber, with custom GLSL shaders (no helper libraries) |
-| Data | Hand-entered, cited 2026 calendar; Jolpica-F1 for standings and results |
+## Troubleshooting
 
-The Earth is fixed in world space and the camera orbits it. The sun direction is
-computed from the date (equation of time included) and refreshed every minute. Camera
-motion is frame-rate independent, so it feels the same at 60 Hz and 144 Hz. Rendering
-pauses completely when the window is minimised. Without ambient animation it renders
-only on input.
+- **The globe is black or missing.** Update your graphics driver. In Settings, try
+  Quality → Low.
+- **High GPU use on a laptop.** In Settings, turn on Half frame rate, or turn off ambient
+  animation (the globe then draws only when you interact).
+- **"Race data could not be downloaded."** The data service limits access during live
+  F1 sessions on race weekends. Try again after the session ends.
+- **The wallpaper stays after closing the window.** That's by design: the wallpaper keeps
+  running. Open RaceOrbit and switch Live wallpaper off to stop it.
 
-Details, measurements and trade-offs are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Found a bug? [Open an issue](https://github.com/iam-mkd/RaceOrbit/issues/new/choose).
 
-```
-src/
-  app/       Panels: countdown pill, standings, results, news, circuit card, settings
-  globe/     Canvas, Earth/cloud/atmosphere shaders, markers, camera rig
-  geo/       Pure math: lat/lon, subsolar point, home location from the time zone
-  domain/    Calendar and schedule models
-  data/      Circuits, 2026 calendar, Jolpica client
-  state/     Zustand stores (calendar clock, F1 data cache, settings, layout)
-  widgets/   Draggable panel frame and layout model
-src-tauri/   Rust shell
-scripts/     Texture pipeline and performance measurement
-```
+## For developers
 
-## Data and honesty
+RaceOrbit is a [Tauri 2](https://tauri.app) app: a thin Rust shell around a React 19 +
+TypeScript UI, with the globe drawn in three.js through React Three Fiber and custom GLSL
+shaders.
 
-- **Calendar:** the 23 rounds of the 2026 season (venues and weekend dates only) were
-  entered by hand from [formula1.com](https://www.formula1.com/en/racing/2026) and
-  cross-checked with Wikipedia. Each source is cited in
-  [`src/data/calendar2026.ts`](src/data/calendar2026.ts). Nothing is scraped.
-- **Circuits:** each circuit's coordinates come from its Wikipedia article. The tests
-  cross-check them against OpenStreetMap and check each time zone against the IANA
-  database.
-- **Standings and results:** fetched from the Jolpica-F1 API (CC BY-NC-SA 4.0,
-  non-commercial) and credited in the panels. A result is shown only if the returned
-  race falls on that round's weekend in the calendar.
-- **News is live.** The five latest headlines from Autosport's public F1 RSS feed, refreshed every
-  10 minutes and cached; each links to its article. A headline naming a venue drives the globe.
-- Championship names are plain text. There are no logos or team branding.
-
-## Build from source
-
-Requirements (Windows 11): Node.js 24+, Rust (stable, via rustup), Visual Studio Build
-Tools with "Desktop development with C++", and the WebView2 Runtime.
+**Quick start** (Node.js 24+, Rust stable, Visual Studio Build Tools with "Desktop
+development with C++"):
 
 ```powershell
 npm install
@@ -131,97 +130,84 @@ npm install
 npm run tauri dev
 ```
 
-```powershell
-npm run tauri build
-```
-
-If `cargo` is not found, add Rust to PATH for the session:
-`$env:Path = "$env:USERPROFILE\.cargo\bin;$env:Path"`. The textures are already
-generated in `public/textures/`. `npm run assets` rebuilds them from `raw-assets/`.
-
-### Checks
+**Checks** (the same ones CI runs):
 
 ```powershell
 npm run typecheck; npm run lint; npm test; npm run build
 ```
 
-222 tests cover:
-- the circuit and calendar data, including OpenStreetMap and time-zone cross-checks
-- circuit-local weekend windows across DST
-- sun position (equinoxes, solstices, equation of time)
-- camera orbit behaviour
-- marker picking
-- the standings and results parsers and cache
-- settings and layout persistence
-
-### Measuring performance
+**Build the installer:**
 
 ```powershell
-$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9333"; npm run tauri dev
+npm run tauri build
 ```
 
-With the window in front and the overlay on (Ctrl+Shift+P), run each of these:
+The textures are already in `public/textures/`; `npm run assets` rebuilds them from
+`raw-assets/`.
 
-```powershell
-node scripts/measure-perf.mjs 9333 10
+```
+src/
+  app/        Home screen: rail, panels, settings
+  globe/      Earth, clouds and atmosphere shaders, markers, camera
+  explorer/   Race Explorer: Overview, Pace, Strategy, Replay
+  domain/     Pure logic: calendar, race and replay maths
+  data/       Data sources, parsers, caches, bundled 2026 race data
+  state/      Zustand stores
+  widgets/    Draggable panel frame and layout
+  wallpaper/  The live wallpaper window
+src-tauri/    Rust shell: windows, wallpaper host
+scripts/      Assets, race fixtures, replay packs, performance measurement
 ```
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/measure-process.ps1 -Seconds 10
-```
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. It covers the
+workflow, coding principles and data rules. Architecture notes are in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the design system in
+[DESIGN.md](DESIGN.md).
 
-Measured on a laptop iGPU (AMD Radeon, release build, Medium quality):
+### Performance
 
-| | Default | Half frame rate |
+Measured on the release build (16-thread laptop, RTX 3050 Ti + Radeon iGPU), CPU as a
+share of the whole machine:
+
+| State | CPU | Memory (app + WebView2) |
 |---|---|---|
-| Frame rate (144 Hz screen) | 144 fps, p99 7.4 ms | 72 fps, p99 14.5 ms |
-| GPU 3D engine | ~40% | ~20% |
-| CPU (one core) | ~49% | ~28% |
+| Home, globe animating | ~4% | ~560 MB |
+| Race Explorer, idle | ~0.1% | ~550 MB |
+| Replay playing at 16× | ~5% | ~650 MB |
+| Minimised | ~0.2% | unchanged |
 
-Minimised, the app uses about 0.1% GPU. More numbers, and the manual test checklist, are
-in [docs/VALIDATION.md](docs/VALIDATION.md).
+Memory stays flat after repeated page switching. Rendering stops when the window is
+minimised, and the replay pauses. To measure yourself, see `scripts/measure-perf.mjs`
+and `scripts/measure-process.ps1`.
 
-## Status and roadmap
+## Roadmap and limitations
 
-| | Milestone | |
-|---|---|---|
-| M1–M3 | Tauri + React shell, real-time Earth, circuits with picking and fly-to | done |
-| M4–M5 | Countdown, schedule model, movable panels, settings | done |
-| M6 | Validation and release-build performance | done |
-| M7 | Keyboard panel moves, news drives the globe, half frame rate | done |
-| M8 | Official 2026 F1 calendar | done |
-| M9 | Standings, race results, cancelled/relocated venues | done |
-| Next | Session times (needs a licensed data source), MotoGP calendar, 2027 calendar | open |
-
-Known limitations:
-- There are no session times yet, so the countdown runs to 00:00 circuit time on the
-  first day of the weekend.
-- Standings and results update after a race is published, not during it. Sprint
-  results are not listed.
-- The Jolpica data is non-commercial. A commercial release would need another source.
-- Home location is country level, taken from the Windows time zone.
+- Next: session times (needs a licensed data source), sprint results, the 2027 calendar,
+  MotoGP.
+- The countdown runs to the start of the race weekend (00:00 circuit time), not to a
+  session, because there are no session times yet.
+- Standings and results update after a race is published, not during it.
+- Home location is country-level, taken from the Windows time zone.
 - Clouds are procedural, not real weather.
-- WebView2 uses the integrated GPU on hybrid laptops.
-- Rendering pauses only when the window is minimised, not when it is covered.
-- Mixed-DPI multi-monitor setups are not tested yet.
+- The installer isn't code-signed yet.
 
 ## Credits
 
 - Earth imagery: NASA Earth Observatory, Blue Marble Next Generation and Black Marble
-  2016. Public domain. NASA does not endorse this project.
+  2016. Public domain. NASA doesn't endorse this project.
 - Standings and race results: [Jolpica-F1](https://github.com/jolpica/jolpica-f1),
   CC BY-NC-SA 4.0.
+- Race data, replays and team radio: [OpenF1](https://openf1.org).
+- News: [Autosport](https://www.autosport.com) RSS headlines, linked to the original stories.
 - Circuit coordinates: Wikipedia, cross-checked against
   [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap
   contributors). Calendar dates: formula1.com.
 
-Formula 1, F1 and related marks belong to their owners. They are used here only to
-name the championship.
+Formula 1, F1 and related marks belong to their owners and are used here only to name the
+championship.
 
 ## License
 
-The code is released under the [MIT License](LICENSE). The MIT License covers the
-code only:
-- The NASA imagery in `raw-assets/` and `public/textures/` is public domain.
-- The standings and results that the app downloads from Jolpica-F1 at runtime stay
-  under CC BY-NC-SA 4.0.
+The code is under the [MIT License](LICENSE). That covers the code only: the NASA imagery
+is public domain, and the standings and results that the app downloads from Jolpica-F1
+stay under CC BY-NC-SA 4.0.

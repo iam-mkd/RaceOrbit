@@ -28,7 +28,7 @@
 
 ## GitHub README (2026-11-30, awaiting approval)
 - README rewritten for GitHub: pitch, demo GIF, features, controls, stack, data/honesty, build, perf, roadmap.
-- docs/media/raceorbit-demo.gif (8.0 MB, 900x563, ~8 fps, loops): release app, clock fixed at 2 Dec 11:00 UTC
+- (replaced 2026-12-08 by raceorbit-demo.webp) docs/media/raceorbit-demo.gif (8.0 MB, 900x563, ~8 fps, loops): release app, clock fixed at 2 Dec 11:00 UTC
   for daylight; Abu Dhabi (purple) -> open Spa news post -> glide -> close -> back. Frames checked by subagent.
 - Manual test checklist moved from README to the end of docs/VALIDATION.md.
 - MIT LICENSE added (holder: "The RaceOrbit authors"); package.json license MIT. No git repo yet.
@@ -222,3 +222,84 @@
 - Not run (needs a person or hardware): drag/zoom feel, resize flicker, mixed-DPI multi-monitor,
   seeing the globe glide to a news circuit on screen.
 - Still open: dGPU vs iGPU; low-power ambient preset (e.g. on battery).
+
+## UI redesign (2026-12-08, A chosen and ported, committed 3143c2d on feat/floodlit-ui, not pushed)
+- User asked: redesign all screens (shell+Home, Race Explorer, Replay, Settings+wallpaper) as 3 static HTML
+  directions in docs/drafts/ (real Qatar R22 data). Skills: taste, frontend-design, interaction-design
+  (stand-in for the missing Emil Kowalski skill), impeccable. User kept: globe central, dark UI.
+- PRODUCT.md written (impeccable init). User changed brand rule: team logos allowed, never F1/FIA logos.
+- Impeccable roll (seed:c298405d0e0979c3, operate): A Floodlit (assigned: night-race floodlights, Bahnschrift,
+  kerb stripes, sliding floodlight on selection), B Lap chart (my pick: press-box lap chart braid, Archivo,
+  blue pencil), C Star atlas (challenger: navy chart, dot size = rank, night-vision red ring, graticule).
+- Files: docs/drafts/shared/{data,kit,views}.js, a-floodlit.html, b-lapchart.html, c-staratlas.html, index.html.
+  Serve: launch.json "drafts" (python http.server :4180), open /docs/drafts/.
+- Data in drafts is real (fixture, CDN pack, app moments); standings = race points only (sprints excluded).
+- Built + verified 2026-12-08 (2 subagent screenshot reviews, fixes applied: B view visibility, C track plate,
+  A pace table, even y-axis, top speed 322 not 327, ANT on Hard at lap 30). Detector: cramped-padding ignored
+  per draft file (.impeccable/config.json); stripes/halo left (kerb signature, legend dashes, atmosphere).
+- 2026-12-08 user chose A (Floodlit). Port into React on branch feat/floodlit-ui (uncommitted):
+  tokens in src/styles/index.css (kerb-x/-y, flood, flood-edge utilities), lucide-react icons, 84px rail,
+  no caps/tracked labels, min 12px text, Overview facts band (no KPI tiles), useFloodlight (Floodlight.tsx).
+- Decision: one followed driver shared app-wide (suiteStore.driver): picked in Overview classification,
+  Replay opens on it, Replay focus writes back. Floodlight lights it in Overview + Replay tower.
+- Globe next-round strobe purple -> kerb red #e2231a (user approved 2026-12-08, overrides 2026-11-30 purple; README line 38 updated,
+  demo GIF caption at README line 10 still says purple: needs a new GIF). Live green -> #22b35e.
+- Checks: tsc, eslint, vitest 453 pass. Floodlight move + Overview->Replay follow verified by DOM.
+- 2 subagent screenshot reviews + impeccable finish review (captures in .impeccable/review/, made by headless
+  Edge CDP script) applied: no eyebrow, Pace driver 2 = dashed white (amber only for neutralised), scrubber ink,
+  pit marker yellow, Moments lit state, condensed bold numerals, season chip, Settings not kerb-marked.
+- Wallpaper rail item dropped (toolbar switch only), recorded in the surface brief.
+- User chose (2026-12-08): Home asphalt sky + light pool, no stars (GlobeCanvas ground="clear"; wallpaper keeps
+  space + stars); Home widgets in two columns as drafted (left Next race panel + News, right Race results +
+  Standings with share bars); still draggable: a widget with a saved pos is absolute against <main>.
+- Countdown pill became the "Next race" panel (pill variant now unused in WidgetFrame).
+- 3rd capture review fixed: camera fov 35->40 (smaller globe), season chip "Next: 2027 · Round 1 of 24",
+  Settings panel aligned to widget inset, widget label "Next race", selected pit marker dark + yellow ring.
+- Kept by choice: Race results "Top 10" (list scrolls), data footer on each data widget.
+- DESIGN.md + .impeccable/design.json written (documenter). Port committed 3143c2d.
+- Unslop polish (user said apply all, 2026-12-08): type scale 12/13/15/17/22/30/34, tyre letters 600,
+  tower rows py-1, Strategy bars/markers 24px r6, widget gaps 16; below 1280px one widget column + globe beside.
+  Then: Speed readout condensed (fits "338 km/h"), close pit markers split left/right (0 overlaps of 38),
+  gap table top-aligned. Impeccable polish: custom .checkbox (Settings), News error copy matches others,
+  orphan pill variant removed, DESIGN.md + sidecar synced. Uncommitted. Open: README GIF purple;
+  unused TimingPanel.tsx at 11.5px.
+
+## Pre-release review (2026-12-08; bugs 1-2 fixed, uncommitted)
+- Security (branch diff + exe surface): no findings. Capabilities scoped to autosport.com, CSP script-src 'self', no HTML sinks.
+- Release exe rebuilt 19:47 (`tauri build --no-bundle`). Perf run over CDP, 16 logical cores, CPU as % of all cores:
+  Home 3.8% (~0.6 core), Overview 0.1%, Replay playing 5.4%, paused 0.7%, minimised 0.2%, restore resumes.
+  Private memory 560 MB -> ~600 MB after 15 page cycles, flat afterwards; JS heap 6-9 MB after GC. No leak trend.
+- Code review, confirmed: (1) no single-instance + window close keeps process alive with wallpaper on -> relaunch
+  attaches a 2nd wallpaper; (2) replay rAF loops + playback keep running when minimised.
+  Unverified minor: replay position resets on navigation; replay data never evicted; countdown role=status
+  announces every second; news retries every 60 s when offline.
+- Fixed 1: tauri-plugin-single-instance; 2nd launch focuses main, or rebuilds it from config if it was closed
+  while the wallpaper kept the process alive (lib.rs show_main). Verified on release exe: 1 process, same PID, main back.
+- Fixed 2: Replay pauses when useAppVisible() is false; TrackMap/Telemetry draw loops stop while hidden.
+  Verified: playing 5.0% -> minimised 0.1%, scrubber frozen, Play resumes. tsc, eslint, 453 tests pass.
+- Minor items above still open (user's call).
+- Source names removed from the UI (user, 2026-12-08): panel footers read 'Updated …', race header 'Fetched …',
+  'Refresh', error copy says 'race data service'. One credit line at the foot of Settings (licence); Settings
+  panel now scrolls (max-h, was cut off at 960x600). Uncommitted.
+
+## Release prep (2026-12-08, uncommitted, nothing pushed or tagged)
+- .github/workflows/release.yml: on tag v*, windows-latest: npm ci, typecheck/lint/test, tag == package.json ==
+  tauri.conf.json version, tauri-action builds NSIS and creates a DRAFT release (user publishes). Avoids the
+  local NSIS/Defender block. ci.yml: PRs + main: web (tsc, lint, test, build) on ubuntu; cargo check --locked on windows.
+- Version stays 0.1.0 (no tags exist yet) -> first release tag v0.1.0.
+- Demo: docs/media/raceorbit-demo.webp (3.2 MB, 960x600, ~33 s, animated WebP; GIF was 43 MB). Release exe over
+  CDP, clock shifted to 2 Dec 2026 11:00 UTC, occlusion detection off; Home -> news -> Overview (row moves) ->
+  Pace -> Strategy -> Replay 16x -> Home. Frames checked by subagent: no overlay, no downloading, no source names.
+  Recorder: scratchpad record.mjs (not in repo).
+- README rewritten: download link, install + SmartScreen, features (globe, Race Explorer, wallpaper), controls,
+  privacy/data table, troubleshooting, developers, perf (2026-12-08 numbers), roadmap, credits. Windows 11 only
+  claimed (Win10 untested); no "back after sign-in" (no autostart).
+- New: CONTRIBUTING.md (setup, PR rules, commits, coding principles, data rules, tests, release steps),
+  CODE_OF_CONDUCT.md (Contributor Covenant 2.1 spirit; reports to @iam-mkd via GitHub profile), SECURITY.md
+  (GitHub private vulnerability reporting), PR template, bug/feature issue forms.
+- User to do on GitHub: enable private vulnerability reporting; add a `good first issue` label.
+- PR #9 open (feat/floodlit-ui -> main), CI green, Auto-fix on. CodeRabbit 13 comments: fixed in 62cca66
+  (Races opens Overview after Replay; widget drag leaves flow on first move; atmosphere alpha by glow, no dark
+  ring on Home; README 2026-only + offline caveats; template links). Declined with replies: 5 on docs/drafts
+  (not shipped), lib.rs single-instance hang (tested OK on release). Private vuln reporting: user to enable.
+- Known data gap: OpenF1 gives compound UNKNOWN for 15/58 Qatar stints (shown as "Unknown"). docs/DEMO.md stale.

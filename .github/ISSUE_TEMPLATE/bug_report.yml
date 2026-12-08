@@ -1,0 +1,45 @@
+name: Bug report
+description: Something in RaceOrbit doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Races
+        2. Pick the Qatar Grand Prix
+        3. Open Replay and press Play
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: RaceOrbit version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2
+    validations:
+      required: true
+  - type: dropdown
+    id: wallpaper
+    attributes:
+      label: Is the live wallpaper on?
+      options: ['No', 'Yes']
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else
+      description: Screenshots, GPU model, number of monitors, display scaling.

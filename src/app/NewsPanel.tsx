@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { useEffect, useState } from 'react';
 import { findCircuit } from '../data/circuits';
@@ -39,9 +40,9 @@ export function NewsPanel() {
   }, [shownId, all]);
 
   return (
-    <WidgetFrame id="news" title="News" meta={NEWS_FEED.source} anchorClassName="bottom-7 right-7" className="w-[300px] px-4 py-3">
-      {items.length === 0 && <p className="mt-2 text-[12px] text-ink-faint">{failed ? 'News unavailable' : 'Loading…'}</p>}
-      <ul className="mt-2 space-y-1.5 text-[12.5px] leading-snug text-ink">
+    <WidgetFrame id="news" title="News" meta={NEWS_FEED.source} anchorClassName="relative" className="w-[300px] px-4 py-3">
+      {items.length === 0 && <p className="mt-2 text-[12px] text-ink-faint">{failed ? 'News unavailable. Retrying later.' : 'Loading…'}</p>}
+      <ul className="mt-2 space-y-1.5 text-[13px] leading-snug text-ink">
         {items.map((n) => {
           const isOpen = n.id === shownId;
           const circuit = findCircuit(n.circuitId);
@@ -58,26 +59,27 @@ export function NewsPanel() {
                     setOpenId(null);
                   }
                 }}
-                className={`-mx-1.5 w-[calc(100%+0.75rem)] rounded-md px-1.5 py-0.5 text-left hover:bg-surface-raised ${isOpen ? 'bg-surface-raised' : ''}`}
+                className={`-mx-1.5 w-[calc(100%+0.75rem)] rounded-md px-1.5 py-0.5 text-left transition-colors duration-150 ease-out-strong hover:bg-surface-raised ${isOpen ? 'flood flood-edge bg-surface-raised' : ''}`}
               >
                 {n.headline}
-                {n.publishedAt !== undefined && <span className="ml-1.5 text-[10.5px] text-ink-faint">{published(n.publishedAt)}</span>}
-                {isOpen && circuit && <span className="mt-0.5 block text-[11px] text-accent">On the globe · {circuit.name}</span>}
+                {n.publishedAt !== undefined && <span className="ml-1.5 text-[12px] text-ink-faint">{published(n.publishedAt)}</span>}
+                {isOpen && circuit && <span className="mt-0.5 block text-[12px] text-accent">On the globe · {circuit.name}</span>}
               </button>
               {isOpen && (
                 <button
                   type="button"
                   onClick={() => openArticle(n.url)}
-                  className="mt-0.5 text-[11px] text-accent underline-offset-2 hover:underline"
+                  className="mt-0.5 inline-flex items-center gap-1 text-[12px] text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-150 ease-out-strong hover:decoration-ink"
                 >
-                  Read on {NEWS_FEED.source} ↗
+                  Read on {NEWS_FEED.source}
+                  <ArrowUpRight aria-hidden className="size-3.5" />
                 </button>
               )}
             </li>
           );
         })}
       </ul>
-      <p className="mt-1.5 text-[10px] leading-snug text-ink-faint">
+      <p className="mt-1.5 text-[12px] leading-snug text-ink-faint">
         {failed && items.length > 0 && <span className="block text-accent">Update failed · showing saved news</span>}
         Headlines: {NEWS_FEED.source} RSS
       </p>

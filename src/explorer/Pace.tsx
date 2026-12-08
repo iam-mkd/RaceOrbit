@@ -16,9 +16,11 @@ const FILTERS: { id: LapFilter; label: string }[] = [
   { id: 'green', label: 'Green-flag laps' },
   { id: 'all', label: 'All timed laps' },
 ];
-const SERIES = ['#77c7f3', '#ff8a69'] as const;
+const SERIES = ['#edeff2', '#edeff2'] as const;
+/** Line style per series: driver 1 solid, driver 2 dashed (amber stays for neutralised laps). */
+const DASH = [[], [5, 4]] as const;
 const SELECT = 'min-w-[150px] rounded-lg border border-line-strong bg-surface-raised px-2.5 py-1.5 text-[13px] text-ink';
-const TH = 'sticky top-0 border-b border-line bg-surface px-1.5 py-2 text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-muted';
+const TH = 'sticky top-0 border-b border-line bg-surface px-1.5 py-2 text-[12px] font-semibold text-ink-muted';
 const TD = 'border-b border-line px-1.5 py-1.5';
 
 export function Pace({ race }: { race: RaceFixture }) {
@@ -64,13 +66,16 @@ export function Pace({ race }: { race: RaceFixture }) {
         <div className="mb-1 flex flex-wrap gap-x-4.5 gap-y-2 text-[13px]">
           {pair.map((n, i) => (
             <span key={n}>
-              <i className="mr-1.5 inline-block h-2 w-2 rounded-full" style={{ background: SERIES[i] }} />
+              <i
+                className="mr-1.5 inline-block h-0 w-4 align-middle"
+                style={{ borderTop: `2px ${i ? 'dashed' : 'solid'} ${SERIES[i]}` }}
+              />
               {name(n)}
             </span>
           ))}
           {race.neutralised.length > 0 && (
             <span className="text-ink-muted">
-              <i className="mr-1.5 inline-block h-2 w-3 rounded-sm bg-[#f0cc7326]" />
+              <i className="mr-1.5 inline-block h-2 w-3 rounded-sm bg-[#ffb54726]" />
               Neutralised
             </span>
           )}
@@ -85,7 +90,7 @@ export function Pace({ race }: { race: RaceFixture }) {
             value={lap}
             onChange={(e) => setLap(Number(e.target.value))}
             aria-label="Inspect a lap"
-            className="w-full accent-[#b29dff]"
+            className="w-full accent-ink"
           />
         </label>
         <p className="min-h-6 font-mono text-[13px] text-ink-muted" aria-live="polite">
@@ -165,7 +170,7 @@ function LapChart({ race, series, lap }: { race: RaceFixture; series: (number | 
 
       const times = series.flat().filter((t): t is number => t != null);
       if (times.length === 0) {
-        ctx.fillStyle = '#9aa4b2';
+        ctx.fillStyle = '#a9afb8';
         ctx.font = '13px "Segoe UI", sans-serif';
         ctx.fillText('No laps pass this filter.', 12, height / 2);
         return;
@@ -177,24 +182,24 @@ function LapChart({ race, series, lap }: { race: RaceFixture; series: (number | 
       const x = (l: number) => 52 + ((l - 1) * (width - 64)) / Math.max(1, n - 1);
       const y = (t: number) => 12 + ((hi - t) * (height - 42)) / (hi - lo || 1);
 
-      ctx.fillStyle = '#f0cc7326';
+      ctx.fillStyle = '#ffb54726';
       for (const s of race.neutralised) ctx.fillRect(x(s.startLap) - 3, 12, x(s.endLap) - x(s.startLap) + 6, height - 42);
 
       ctx.font = '11px Consolas, monospace';
       ctx.lineWidth = 1;
       for (let t = lo; t <= hi + 1e-9; t += step) {
-        ctx.strokeStyle = '#242c39';
+        ctx.strokeStyle = '#2a2e34';
         ctx.beginPath();
         ctx.moveTo(x(1), y(t));
         ctx.lineTo(x(n), y(t));
         ctx.stroke();
-        ctx.fillStyle = '#9aa4b2';
+        ctx.fillStyle = '#a9afb8';
         ctx.fillText(formatAxis(t), 2, y(t) + 4);
       }
       for (const l of [1, Math.round(n / 4), Math.round(n / 2), Math.round((3 * n) / 4), n]) {
         ctx.fillText(String(l), x(l) - 5, height - 10);
       }
-      ctx.strokeStyle = '#77839b';
+      ctx.strokeStyle = '#858c96';
       ctx.beginPath();
       ctx.moveTo(x(lap), 12);
       ctx.lineTo(x(lap), height - 30);
@@ -203,6 +208,7 @@ function LapChart({ race, series, lap }: { race: RaceFixture; series: (number | 
       series.forEach((laps, i) => {
         ctx.strokeStyle = ctx.fillStyle = SERIES[i] ?? '#fff';
         ctx.lineWidth = 2;
+        ctx.setLineDash([...(DASH[i] ?? [])]);
         ctx.beginPath();
         let joined = false;
         laps.forEach((t, j) => {

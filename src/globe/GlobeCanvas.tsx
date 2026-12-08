@@ -15,6 +15,8 @@ interface GlobeCanvasProps {
   onError: (message: string) => void;
   /** Stop rendering while another suite page covers the globe. */
   paused?: boolean;
+  /** 'space': black with stars (the wallpaper). 'clear': transparent, the page's own ground shows through. */
+  ground?: 'space' | 'clear';
 }
 
 /**
@@ -24,7 +26,8 @@ interface GlobeCanvasProps {
  *  - half frame rate on        -> 'demand' + HalfRefreshDriver (every 2nd refresh)
  *  - otherwise                -> 'always' at display refresh, delta-time driven
  */
-export function GlobeCanvas({ onReady, onError, paused = false }: GlobeCanvasProps) {
+export function GlobeCanvas({ onReady, onError, paused = false, ground = 'space' }: GlobeCanvasProps) {
+  const space = ground === 'space';
   const quality = useSettings((s) => s.quality);
   const animationEnabled = useSettings((s) => s.animationEnabled);
   const halfRefresh = useSettings((s) => s.halfRefresh);
@@ -38,19 +41,19 @@ export function GlobeCanvas({ onReady, onError, paused = false }: GlobeCanvasPro
   return (
     <Canvas
       // MSAA is a context attribute: switching it needs a fresh WebGL context.
-      key={preset.antialias ? 'msaa' : 'no-msaa'}
+      key={`${preset.antialias ? 'msaa' : 'no-msaa'}-${ground}`}
       className="!absolute inset-0 touch-none"
       dpr={[1, preset.maxDpr]}
       frameloop={frameloop}
-      gl={{ antialias: preset.antialias, alpha: false, powerPreference: 'default', stencil: false }}
-      camera={{ fov: 35, near: 0.05, far: 200, position: [0, 0, 3.4] }}
+      gl={{ antialias: preset.antialias, alpha: !space, powerPreference: 'default', stencil: false }}
+      camera={{ fov: 40, near: 0.05, far: 200, position: [0, 0, 3.4] }}
       onCreated={({ gl }) => {
-        gl.setClearColor('#05070a', 1);
+        gl.setClearColor('#05070a', space ? 1 : 0);
         gl.toneMapping = ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.3;
       }}
     >
-      <Starfield count={preset.starCount} />
+      {space && <Starfield count={preset.starCount} />}
       <Globe onReady={onReady} onError={onError} />
       <CircuitMarkers />
       <CameraRig />

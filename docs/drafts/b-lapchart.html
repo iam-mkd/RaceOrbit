@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RaceOrbit draft B · Lap chart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&display=swap" rel="stylesheet">
+<style>
+/* Direction B: Lap chart. The press-box lap chart, kept in pencil, lap by lap: a ruled grid you can
+   see, every car a line through the running order, blue pencil for what you are following.
+   Dark because it lives beside the night globe; the grid stays visible as the armature. */
+:root {
+  --ground: #19191b;
+  --sheet: #1f2022;
+  --sheet-2: #26272a;
+  --bar: #111113;
+  --rule: rgb(222 217 207 / 0.075);
+  --rule-2: rgb(222 217 207 / 0.15);
+  --ink: #e4e0d8;
+  --ink-2: #aaa59c;
+  --ink-3: #8e897f;
+  --blue: #6aa8ff;
+  --blue-soft: rgb(106 168 255 / 0.14);
+  --amber: #f0b429;
+  --up: #5fd08a; --down: #ff8577;
+  --soft: #ef4a3c; --medium: #f2c230; --hard: #bfc5cd; --inter: #2fae5e; --wet: #2f7fe0;
+  --row: 26px;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --font: 'Archivo', 'Segoe UI Variable Text', sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 400 13px/1.4 var(--font); font-variant-numeric: tabular-nums; background: var(--ground); color: var(--ink); overflow: hidden; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--blue-soft); color: #fff; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+* { scrollbar-width: thin; scrollbar-color: var(--sheet-2) transparent; }
+h1, h2, h3, p { margin: 0; }
+button, select, input { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.num { text-align: right; }
+.muted { color: var(--ink-2); }
+.fine { color: var(--ink-3); font-size: 12px; margin-top: 8px; }
+svg.lucide { width: 16px; height: 16px; stroke-width: 1.75; }
+.cond { font-stretch: 80%; }
+
+/* ---------- Shell: top bar ---------- */
+.app { display: grid; grid-template-rows: 46px 1fr; height: 100vh; }
+.bar { display: flex; align-items: stretch; gap: 0; background: var(--bar); border-bottom: 1px solid var(--rule-2); padding: 0 16px; }
+.word { display: flex; align-items: center; gap: 10px; font-weight: 700; font-stretch: 85%; font-size: 15px; padding-right: 24px; border-right: 1px solid var(--rule); margin-right: 8px; }
+.word svg { width: 26px; height: 18px; }
+.nav { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 14px; color: var(--ink-2); text-decoration: none; font-weight: 500; transition: color 150ms var(--ease); }
+.nav:hover { color: var(--ink); }
+.nav.is-active { color: var(--ink); }
+.nav.is-active::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; background: var(--blue); }
+.bar .grow { flex: 1; }
+.bar .meta { display: flex; align-items: center; gap: 16px; color: var(--ink-2); }
+.switch-l { display: inline-flex; align-items: center; gap: 8px; }
+
+/* ---------- Controls ---------- */
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 4px; border: 1px solid var(--rule-2); background: var(--sheet-2); color: var(--ink); font-weight: 600; font-size: 12.5px; cursor: pointer; transition: background-color 150ms var(--ease), transform 110ms var(--ease); }
+.btn:hover { background: #303135; }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--blue); border-color: var(--blue); color: #0b1424; }
+.btn-primary:hover { background: #86b9ff; }
+.btn-quiet { background: transparent; }
+.btn-danger { background: transparent; color: var(--down); border-color: rgb(255 133 119 / 0.45); }
+.btn-danger:hover { background: rgb(255 133 119 / 0.1); }
+.btn-icon { width: 30px; justify-content: center; padding: 0; }
+select { height: 30px; padding: 0 26px 0 8px; border-radius: 4px; border: 1px solid var(--rule-2); background: var(--sheet) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23aaa59c' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center; appearance: none; cursor: pointer; }
+.field { display: grid; gap: 3px; }
+.field .label { font-size: 12px; color: var(--ink-3); }
+.switch { appearance: none; width: 32px; height: 18px; border-radius: 99px; background: var(--sheet-2); border: 1px solid var(--rule-2); position: relative; cursor: pointer; transition: background-color 160ms var(--ease); flex: none; }
+.switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink-2); transition: transform 160ms var(--ease); }
+.switch:checked { background: var(--blue); border-color: var(--blue); }
+.switch:checked::after { transform: translateX(14px); background: #0b1424; }
+.range { accent-color: var(--blue); width: 100%; }
+
+/* ---------- Sheets: ruled, no shadows; the grid is the structure ---------- */
+.sheet { background: var(--sheet); border: 1px solid var(--rule-2); }
+.sheet > h2 { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 8px 12px; border-bottom: 1px solid var(--rule-2); }
+.sheet > h2 a { color: var(--blue); text-decoration: none; font-weight: 500; }
+.sheet > .in { padding: 10px 12px; }
+.ruled { background-image: repeating-linear-gradient(180deg, transparent 0 calc(var(--row) - 1px), var(--rule) calc(var(--row) - 1px) var(--row)); }
+.team-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--team); margin-right: 8px; }
+.tyre { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; font-size: 10px; font-weight: 700; border: 2px solid; line-height: 1; }
+.tyre-S { border-color: var(--soft); } .tyre-M { border-color: var(--medium); } .tyre-H { border-color: var(--hard); } .tyre-I { border-color: var(--inter); } .tyre-W { border-color: var(--wet); }
+
+/* Lap chart braid: the signature. */
+.lc-grid line { stroke: var(--rule-2); }
+.lc-vsc { fill: rgb(240 180 41 / 0.12); }
+.lc-line { fill: none; stroke-width: 1.4; opacity: 0.55; transition: opacity 160ms var(--ease), stroke-width 160ms var(--ease); }
+.lc-line.is-dim { opacity: 0.16; }
+.lc-line.is-focus { opacity: 1; stroke-width: 2.6; }
+.lc-cursor { stroke: var(--blue); stroke-width: 1.5; }
+.lc-line[data-code="RUS"] { stroke-dasharray: 5 3; }
+
+.view { height: 100%; overflow: auto; }
+.view:not(.is-on) { display: none; }
+
+/* Home: globe left, the season as a lap chart right */
+.home { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(420px, 1fr); height: 100%; }
+.globe-side { position: relative; overflow: hidden; border-right: 1px solid var(--rule-2); background: radial-gradient(55% 55% at 50% 48%, #1d2230, transparent 72%); }
+.globe-side canvas { position: absolute; left: 50%; top: 47%; width: min(84%, 74vh); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; }
+.globe-side .pin { position: absolute; transform: translate(-50%, -50%); }
+.globe-side .pin i { display: block; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); outline: 3px solid rgb(25 25 27 / 0.7); }
+.globe-side .pin.is-next i { background: var(--blue); outline-color: rgb(106 168 255 / 0.35); outline-width: 6px; animation: beat 1.6s steps(2, jump-none) infinite; }
+@keyframes beat { 50% { outline-width: 2px; } }
+.globe-side .pin.is-below span { top: 8px; }
+.globe-side .pin span { position: absolute; left: 14px; top: -8px; white-space: nowrap; font-weight: 600; font-size: 12px; text-shadow: 0 1px 4px #000; }
+.countdown { position: absolute; left: 20px; bottom: 20px; right: 20px; display: flex; align-items: end; gap: 20px; }
+.nx-days { font-size: 64px; line-height: 0.9; font-weight: 700; font-stretch: 70%; }
+.nx-when { color: var(--ink-2); }
+.nx-name { font-size: 18px; margin-top: 8px; font-weight: 600; }
+.nx-meta, .nx-date { color: var(--ink-2); font-size: 12.5px; }
+.season { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; overflow: auto; }
+.season .sheet { border-width: 0 0 1px 0; }
+.champ { display: grid; grid-template-columns: 1fr 140px; padding: 10px 12px 6px; }
+.champ svg { width: 100%; height: 280px; }
+.champ ol { list-style: none; margin: 0; padding: 0 0 0 10px; display: grid; grid-template-rows: repeat(10, 1fr); height: 280px; font-size: 12px; }
+.champ li { display: flex; align-items: center; gap: 6px; }
+.champ li b { width: 34px; }
+.champ li span { color: var(--ink-2); margin-left: auto; }
+.axis-x { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 12px; padding: 0 152px 8px 12px; }
+.pod { list-style: none; margin: 0; padding: 0; }
+.pod li { display: grid; grid-template-columns: 20px auto 1fr auto; align-items: center; height: var(--row); border-bottom: 1px solid var(--rule); }
+.pod-p { color: var(--ink-3); }
+.pod-gap { color: var(--ink-2); }
+.pod-foot { color: var(--ink-3); font-size: 12px; margin: 8px 0; }
+.std { display: none; }
+.state-error { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.state-error p { color: var(--ink-2); }
+.state-error strong { color: var(--ink); }
+
+/* Races */
+.rhead { display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--rule-2); background: var(--ground); position: sticky; top: 0; z-index: 2; }
+.rhead h1 { font-size: 18px; font-weight: 600; font-stretch: 90%; }
+.rhead .sub { color: var(--ink-3); }
+.tabs { display: flex; margin-left: auto; border: 1px solid var(--rule-2); border-radius: 4px; overflow: hidden; }
+.tab { padding: 6px 14px; color: var(--ink-2); text-decoration: none; font-weight: 600; border-right: 1px solid var(--rule-2); transition: background-color 150ms var(--ease), color 150ms var(--ease); }
+.tab:last-child { border-right: 0; }
+.tab:hover { color: var(--ink); background: var(--sheet); }
+.tab.is-active { color: #0b1424; background: var(--blue); }
+.strip { display: grid; grid-template-columns: 60px 1fr 12px; border-bottom: 1px solid var(--rule-2); background: var(--sheet); position: sticky; top: 51px; z-index: 2; }
+.strip .lab { display: flex; flex-direction: column; justify-content: space-between; padding: 8px 0 8px 12px; font-size: 12px; color: var(--ink-3); }
+.strip svg { width: 100%; height: 150px; display: block; cursor: ew-resize; }
+.strip-laps { grid-column: 2; display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); padding: 2px 0 6px; }
+.strip-key { grid-column: 1 / -1; display: flex; gap: 16px; padding: 6px 12px; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 12px; }
+.strip-key i { display: inline-block; width: 14px; height: 8px; margin-right: 6px; vertical-align: 0; }
+.rbody { padding: 14px 16px 24px; display: grid; gap: 14px; }
+.cols-ov { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th { text-align: left; font-weight: 600; font-size: 12px; color: var(--ink-3); padding: 6px 10px; border-bottom: 1px solid var(--rule-2); }
+.tbl td { white-space: nowrap; height: var(--row); padding: 0 10px; border-bottom: 1px solid var(--rule); }
+.tbl tbody tr { cursor: pointer; transition: background-color 110ms var(--ease); }
+.tbl tbody tr:hover { background: rgb(222 217 207 / 0.04); }
+.tbl tr.is-selected { background: var(--blue-soft); }
+.tbl tr.is-selected td:first-child { box-shadow: inset 0 -2px 0 var(--blue), inset 0 2px 0 var(--blue); }
+.tbl tr.is-out td { color: var(--ink-3); }
+.tbl .pos { width: 46px; font-weight: 700; }
+.drv { font-weight: 600; }
+.delta { font-size: 12px; margin-left: 6px; }
+.delta.up { color: var(--up); } .delta.down { color: var(--down); }
+.facts { margin: 0; }
+.facts div { display: flex; justify-content: space-between; align-items: center; height: var(--row); border-bottom: 1px solid var(--rule); }
+.facts dt { color: var(--ink-2); }
+.facts dd { margin: 0; font-weight: 600; }
+.facts .warn { color: var(--amber); }
+.moments { list-style: none; margin: 0; padding: 0; }
+.moment { width: 100%; display: grid; grid-template-columns: 50px 1fr; text-align: left; padding: 7px 12px; border: 0; border-bottom: 1px solid var(--rule); background: transparent; cursor: pointer; transition: background-color 110ms var(--ease); }
+.moment:hover { background: rgb(222 217 207 / 0.04); }
+.moment.is-active { background: var(--blue-soft); }
+.m-lap { grid-row: 1 / 3; color: var(--blue); font-weight: 600; }
+.m-label { font-weight: 600; }
+.m-detail { color: var(--ink-2); font-size: 12px; }
+.moment.is-visited .m-label::after { content: ' · seen'; color: var(--ink-3); font-weight: 400; }
+
+.cols-pace { grid-template-columns: minmax(0, 1fr) 420px; align-items: start; }
+.pace-controls { display: flex; gap: 10px; align-items: end; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+svg.chart { width: 100%; height: 280px; display: block; }
+.pc-grid line { stroke: var(--rule-2); }
+.pc-line { fill: none; stroke-width: 1.8; }
+.pc-0 { stroke: #00d7b6; } .pc-1 { stroke: var(--ink); stroke-dasharray: 4 3; }
+.chart-wrap { display: grid; grid-template-columns: 46px 1fr; padding: 10px 12px 12px 0; }
+.axis-y { display: flex; flex-direction: column; justify-content: space-between; height: 280px; font-size: 12px; color: var(--ink-3); text-align: right; padding-right: 8px; }
+.tbl tr.is-compared td:first-child { color: var(--blue); }
+
+.cols-st { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+.stints { padding: 8px 12px; }
+.st-axis { position: relative; height: 16px; margin: 0 26px 0 52px; font-size: 12px; color: var(--ink-3); }
+.st-axis span { position: absolute; left: calc(var(--x) * 100%); transform: translateX(-50%); }
+.st-row { display: grid; grid-template-columns: 52px 1fr 26px; align-items: center; height: 22px; border-bottom: 1px solid var(--rule); }
+.st-row.is-selected { background: var(--blue-soft); }
+.st-name { font-weight: 600; font-size: 12px; }
+.st-name .team-dot { width: 6px; height: 6px; margin-right: 6px; }
+.st-track { position: relative; height: 12px; }
+.st-bar { position: absolute; top: 0; bottom: 0; left: calc(var(--a) * 100%); width: calc((var(--b) - var(--a)) * 100% - 2px); font-size: 9.5px; font-weight: 700; color: #141414; display: flex; align-items: center; padding-left: 4px; overflow: hidden; }
+.comp-S { background: var(--soft); } .comp-M { background: var(--medium); } .comp-H { background: var(--hard); } .comp-I { background: var(--inter); } .comp-W { background: var(--wet); } .comp-U { background: var(--ink-3); }
+.st-stop { position: absolute; top: -4px; bottom: -4px; left: calc(var(--x) * 100%); width: 3px; margin-left: -2px; border: 0; padding: 0; background: var(--ground); cursor: pointer; }
+.st-stop.is-active { background: var(--blue); width: 4px; }
+.st-count { font-size: 12px; color: var(--ink-3); text-align: right; }
+.stop-detail { padding: 10px 12px; }
+.stop-detail h3 { font-size: 16px; margin-bottom: 6px; }
+.stop-detail p { color: var(--ink-2); margin: 10px 0; }
+
+.replay { display: grid; grid-template-columns: minmax(0, 1fr) 240px 280px; gap: 14px; padding: 14px 16px; }
+.trackbox { position: relative; min-height: 470px; display: grid; place-items: center; }
+.trackbox svg { width: 100%; height: 470px; }
+.trk-under { fill: none; stroke: var(--rule-2); stroke-width: 26; stroke-linejoin: round; }
+.trk-line { fill: none; stroke: #4a4b50; stroke-width: 9; stroke-linejoin: round; }
+.car circle { stroke: var(--sheet); stroke-width: 3; }
+.car.is-focus circle { stroke: var(--blue); stroke-width: 5; }
+.car-label { fill: var(--ink); font: 600 21px var(--font); paint-order: stroke; stroke: var(--sheet); stroke-width: 5; }
+.trackbox .status { position: absolute; left: 12px; top: 10px; display: flex; gap: 8px; align-items: center; }
+.flag { padding: 2px 8px; border: 1px solid var(--up); color: var(--up); border-radius: 3px; font-weight: 600; font-size: 12px; }
+.tower { list-style: none; margin: 0; padding: 0; }
+.tower li { display: grid; grid-template-columns: 20px 3px 1fr 20px 50px; gap: 7px; align-items: center; height: 22px; padding: 0 10px; border-bottom: 1px solid var(--rule); }
+.tw-p { color: var(--ink-3); text-align: right; }
+.tw-bar { height: 12px; background: var(--team); }
+.tw-code { font-weight: 600; }
+.tw-gap { text-align: right; color: var(--ink-2); font-size: 12px; }
+.tower li.is-focus { background: var(--blue-soft); }
+.tower .tyre { width: 15px; height: 15px; font-size: 9px; border-width: 2px; }
+svg.speed { width: 100%; height: 100px; display: block; }
+.sp-area { fill: rgb(106 168 255 / 0.08); }
+.sp-line { fill: none; stroke: var(--blue); stroke-width: 1.5; }
+.sp-brake { stroke: var(--down); stroke-width: 3; fill: none; }
+.side { display: grid; gap: 14px; align-content: start; }
+.playrow { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px solid var(--rule); grid-column: 1 / -1; }
+.playrow .lapnum { font-weight: 700; font-size: 15px; font-stretch: 80%; }
+.scrub { display: none; }
+
+.settings { max-width: 720px; padding: 16px 20px 40px; display: grid; gap: 18px; }
+.settings section { border: 1px solid var(--rule-2); background: var(--sheet); }
+.settings h3 { font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 8px 12px; border-bottom: 1px solid var(--rule-2); }
+.settings .row { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 44px; padding: 6px 12px; border-bottom: 1px solid var(--rule); }
+.settings .row:last-child { border-bottom: 0; }
+.settings .row small { display: block; color: var(--ink-3); font-size: 12px; }
+.settings .row .range { width: 200px; }
+.settings .fine { padding: 0 12px; }
+.settings .row:has(.btn-danger) { margin-top: 12px; border-top: 1px solid var(--rule-2); }
+
+.wp-wrap { padding: 16px; display: grid; gap: 10px; }
+.wp { position: relative; aspect-ratio: 16 / 9; width: min(100%, 1100px); overflow: hidden; background: #07080a; border: 1px solid var(--rule-2); }
+.wp canvas { position: absolute; left: 36%; top: 48%; height: 86%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; }
+.wp .icons { position: absolute; left: 14px; top: 14px; display: grid; gap: 18px; }
+.wp .icons span { display: grid; justify-items: center; gap: 4px; width: 64px; font-size: 11px; color: #e8ebef; text-shadow: 0 1px 3px #000; }
+.wp .icons svg { width: 30px; height: 30px; stroke-width: 1.4; }
+.wp .cards { position: absolute; right: 24px; top: 24px; width: 260px; background: rgb(17 17 19 / 0.78); border: 1px solid var(--rule-2); }
+.wp .card { padding: 9px 12px; border-bottom: 1px solid var(--rule); font-size: 12px; }
+.wp .card b { display: block; font-size: 14px; }
+.wp .taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: rgb(22 22 24 / 0.88); }
+
+@media (max-width: 1100px) {
+  .home, .cols-ov, .cols-pace, .cols-st { grid-template-columns: 1fr; }
+  .globe-side { min-height: 520px; }
+  .replay { grid-template-columns: 1fr 240px; }
+  .replay .side { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <span class="word"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M1 14L7 9L13 11L19 4L25 6" fill="none" stroke="#6aa8ff" stroke-width="2"/><path d="M1 6L7 11L13 4L19 12L25 14" fill="none" stroke="#e4e0d8" stroke-width="1.4" opacity=".6"/></svg>RaceOrbit</span>
+    <a class="nav" href="#home" data-nav="home">Home</a>
+    <a class="nav" href="#overview" data-nav="races">Races</a>
+    <a class="nav" href="#wallpaper" data-nav="wallpaper">Wallpaper</a>
+    <a class="nav" href="#settings" data-nav="settings">Settings</a>
+    <span class="grow"></span>
+    <span class="meta"><span>2026 season complete · 23 rounds</span><label class="switch-l">Live wallpaper <input type="checkbox" class="switch" aria-label="Live wallpaper"></label></span>
+  </header>
+  <div style="min-height:0;height:100%;overflow:hidden">
+    <section class="view home" id="v-home">
+      <div class="globe-side">
+        <canvas id="g-home" width="560" height="560" aria-label="Globe resting on Bahrain, the next round"></canvas>
+        <div id="pins"></div>
+        <div class="countdown" id="w-next"></div>
+      </div>
+      <div class="season">
+        <div class="sheet"><h2>Drivers’ championship, round by round <span class="muted">Grand Prix points only</span></h2>
+          <div class="champ"><svg id="champ" role="img" aria-label="Championship positions after each round, top 10"></svg><ol id="champ-key"></ol></div>
+          <div class="axis-x"><span>R1</span><span>R6</span><span>R12</span><span>R18</span><span>R23</span></div>
+        </div>
+        <div class="sheet"><h2>Last race <a href="#overview">Explore race</a></h2><div class="in" id="w-last"></div></div>
+        <div class="sheet"><h2>Headlines</h2><div class="in" id="w-news"></div></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-races">
+      <div class="rhead"><h1>Qatar Grand Prix</h1><span class="sub">R22 · Lusail · 29 Nov 2026</span><div id="race-select"></div><div id="tabs" style="margin-left:auto"></div></div>
+      <div class="strip">
+        <div class="lab"><span>P1</span><span>P11</span><span>P22</span></div>
+        <svg id="strip" role="img" aria-label="Lap chart: running order on every lap. Drag to move the lap cursor."></svg>
+        <span></span>
+        <div class="strip-laps"><span>Grid</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>57</span></div>
+        <div class="strip-key"><span><i style="background:#00d7b6"></i>Antonelli</span><span><i style="background:repeating-linear-gradient(90deg,#00d7b6 0 4px,transparent 4px 7px)"></i>Russell</span><span><i style="background:rgb(240 180 41 / .35)"></i>VSC, laps 11–12</span><span class="muted" id="strip-lap">Lap 30</span></div>
+      </div>
+      <div class="rbody cols-ov" data-tab="overview">
+        <div class="sheet"><h2>Classification <span class="muted">Click a driver to follow their line</span></h2><div id="cls"></div></div>
+        <div style="display:grid;gap:14px">
+          <div class="sheet"><h2>Race</h2><div class="in" id="facts"></div></div>
+          <div class="sheet"><h2>Moments <a href="#replay">Open replay</a></h2><div id="moments"></div></div>
+        </div>
+      </div>
+      <div class="rbody cols-pace" data-tab="pace">
+        <div class="sheet"><div class="pace-controls"><div id="pick-a"></div><span class="muted" style="padding-bottom:6px">vs</span><div id="pick-b"></div></div>
+          <div class="chart-wrap"><div class="axis-y"><span>1:32</span><span>1:30</span><span>1:28</span><span>1:26</span><span>1:24</span></div><svg class="chart" id="pace-chart" role="img" aria-label="Lap times, Antonelli and Russell"></svg></div></div>
+        <div class="sheet"><h2>Pace, top 10</h2><div id="pace-table"></div></div>
+      </div>
+      <div class="rbody cols-st" data-tab="strategy">
+        <div class="sheet"><h2>Tyres and stops</h2><div id="stints"></div></div>
+        <div class="sheet"><h2>Selected stop</h2><div id="stop"></div></div>
+      </div>
+      <div data-tab="replay">
+        <div class="replay">
+          <div class="sheet trackbox"><div class="status"><span class="flag">Green</span><span class="muted">Lusail, from the race’s location data</span></div><svg id="track" role="img" aria-label="Track map with cars"></svg></div>
+          <div class="sheet"><h2>Order, lap 30</h2><div id="tower"></div></div>
+          <div class="side">
+            <div class="sheet"><h2>Antonelli · speed, one lap</h2><div class="in"><svg class="speed" id="speed" role="img" aria-label="Speed trace"></svg><p class="fine">Top 322 km/h · red marks braking</p></div></div>
+            <div class="sheet"><h2>Weather</h2><div class="in" id="wx"></div></div>
+            <div class="sheet"><h2>Moments</h2><div id="moments-2"></div></div>
+          </div>
+          <div class="sheet playrow"><button class="btn btn-icon" data-play aria-label="Play replay"><i data-lucide="play"></i></button><span class="lapnum">Lap 30 / 57</span><span class="muted">Drag across the lap chart above to move through the race</span><span style="margin-left:auto"></span><label class="field"><span class="sr">Speed</span><select><option>1×</option><option selected>4×</option><option>16×</option></select></label></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="v-settings"><div id="settings"></div></section>
+    <section class="view" id="v-wallpaper">
+      <div class="wp-wrap">
+        <div class="wp"><canvas id="g-wp" width="480" height="480"></canvas><div class="icons"><span><i data-lucide="trash-2"></i>Recycle Bin</span><span><i data-lucide="folder"></i>Projects</span><span><i data-lucide="file-text"></i>Notes</span></div>
+          <div class="cards"><div class="card"><span class="muted">Next race in</span><b>94 days · Bahrain</b></div><div class="card"><span class="muted">Qatar Grand Prix</span><b>Antonelli, Russell, Piastri</b></div><div class="card"><span class="muted">Championship</span><b>Antonelli 411 · Verstappen 321 · Russell 260</b></div></div>
+          <div class="taskbar"></div></div>
+        <p class="fine">Live wallpaper preview: globe, countdown, last podium, top three. Pauses when a window covers the desktop.</p>
+      </div>
+    </section>
+  </div>
+</div>
+<script src="shared/data.js"></script>
+<script src="shared/kit.js"></script>
+<script src="shared/views.js"></script>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script>
+const V = VIEWS, K = KIT, $ = (s) => document.querySelector(s);
+$('#w-next').innerHTML = `<div><span class="nx-days">94</span></div>` + V.nextRace().replace(/<p class="nx-when">.*?<\/p>/s, '<p class="nx-when">days to</p>');
+$('#w-last').innerHTML = V.lastPodium().replace(/<button.*?<\/button>/s, '');
+$('#w-news').innerHTML = V.newsOffline();
+$('#race-select').innerHTML = V.raceSelect();
+$('#cls').innerHTML = V.classification('ANT');
+$('#facts').innerHTML = V.facts();
+$('#moments').innerHTML = V.moments(3, [0]);
+$('#moments-2').innerHTML = V.moments(3, [0]);
+$('#pick-a').innerHTML = V.driverPick('Driver', 'ANT');
+$('#pick-b').innerHTML = V.driverPick('Compare with', 'RUS');
+$('#pace-table').innerHTML = V.paceTable(10);
+$('#stints').innerHTML = V.stints(22);
+$('#stop').innerHTML = V.stopDetail();
+$('#tower').innerHTML = V.tower(30);
+$('#wx').innerHTML = V.weather();
+$('#settings').innerHTML = V.settings();
+K.pace($('#pace-chart'), ['ANT', 'RUS']);
+K.speed($('#speed'));
+const trk = K.track($('#track'), { order: RO.order[30], focus: 'ANT', labels: ['ANT', 'PIA', 'VER', 'HAM'] });
+
+// Season braid on Home
+const C = RO.champ;
+K.lapChart($('#champ'), { order: C.rounds, codes: C.top, n: 10, w: 600, h: 280, every: 1, focus: ['ANT'], colour: (c) => C.col[c], lap: 22 });
+$('#champ-key').innerHTML = RO.standings.dr.map((d) => `<li><span class="team-dot" style="--team:${d[3]}"></span><b>${d[0]}</b><span>${d[4]}</span></li>`).join('');
+
+// Race strip: the lap chart braid is the scrubber for every tab.
+let lap = 30;
+const strip = K.lapChart($('#strip'), { w: 1200, h: 150, focus: ['ANT', 'RUS'], lap, every: 5 });
+function setLap(l) {
+  lap = Math.max(1, Math.min(57, l));
+  strip.setLap(lap);
+  $('#strip-lap').textContent = 'Lap ' + lap;
+  document.querySelector('.playrow .lapnum').textContent = `Lap ${lap} / 57`;
+}
+const svg = $('#strip');
+let dragging = false;
+const toLap = (e) => { const r = svg.getBoundingClientRect(); return Math.round(((e.clientX - r.left) / r.width) * 57); };
+svg.addEventListener('pointerdown', (e) => { dragging = true; svg.setPointerCapture(e.pointerId); setLap(toLap(e)); });
+svg.addEventListener('pointermove', (e) => dragging && setLap(toLap(e)));
+svg.addEventListener('pointerup', () => (dragging = false));
+svg.tabIndex = 0;
+svg.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') setLap(lap + 1); if (e.key === 'ArrowLeft') setLap(lap - 1); });
+
+// Selecting a driver follows their line in the strip.
+document.querySelectorAll('.cls tbody tr').forEach((tr, i) => tr.addEventListener('click', () => {
+  document.querySelectorAll('.cls tr.is-selected').forEach((r) => r.classList.remove('is-selected'));
+  tr.classList.add('is-selected');
+  const code = RO.cls[i].code;
+  strip.lines.forEach((p) => { const on = p.dataset.code === code; p.classList.toggle('is-focus', on); p.classList.toggle('is-dim', !on); });
+}));
+document.addEventListener('click', (e) => {
+  const m = e.target.closest('.moment'); if (!m) return;
+  m.closest('.moments').querySelectorAll('.moment').forEach((x) => x.classList.remove('is-active'));
+  m.classList.add('is-active'); setLap(+m.dataset.lap);
+});
+// Play steps lap by lap: no easing, the cursor moves a whole lap at a time.
+let timer;
+$('[data-play]').addEventListener('click', (e) => {
+  const b = e.currentTarget;
+  if (timer) { clearInterval(timer); timer = null; trk.pause(); }
+  else { timer = setInterval(() => setLap(lap >= 57 ? 1 : lap + 1), 600); trk.play(); }
+  b.innerHTML = `<i data-lucide="${timer ? 'pause' : 'play'}"></i>`; b.setAttribute('aria-label', timer ? 'Pause replay' : 'Play replay'); lucide.createIcons();
+});
+
+const TAB = ['overview', 'pace', 'strategy', 'replay'];
+let g1, g2;
+function route() {
+  const h = location.hash.slice(1) || 'home', isTab = TAB.includes(h), view = isTab ? 'races' : h;
+  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('is-on', v.id === 'v-' + view));
+  document.querySelectorAll('.nav').forEach((a) => a.classList.toggle('is-active', a.dataset.nav === view));
+  if (isTab) {
+    $('#tabs').innerHTML = V.tabs(h);
+    document.querySelectorAll('[data-tab]').forEach((t) => (t.hidden = t.dataset.tab !== h));
+    h === 'replay' && timer ? trk.play() : trk.pause();
+  }
+  if (view === 'home' && !g1) { g1 = 1; K.globe($('#g-home'), { from: RO.last, to: RO.next, tint: [0.92, 0.94, 1], nightTint: [0.95, 0.85, 0.7], onFrame: pins }); }
+  if (view === 'wallpaper' && !g2) { g2 = 1; K.globe($('#g-wp'), { to: RO.next }); }
+  lucide.createIcons();
+}
+function pins(project) {
+  const c = $('#g-home').getBoundingClientRect(), host = $('.globe-side').getBoundingClientRect();
+  $('#pins').innerHTML = [['sakhir', 'Bahrain · next', 1], ['lusail', 'Qatar · last', 0], ['yas-marina', '', 0], ['baku', '', 0]].map(([id, l, nx]) => {
+    const ci = RO.circuits.find((x) => x[0] === id), p = project(ci[1], ci[2]); if (!p.visible) return '';
+    return `<span class="pin${nx ? ' is-next' : ''}${id === 'lusail' ? ' is-below' : ''}" style="left:${c.left - host.left + p.x * c.width}px;top:${c.top - host.top + p.y * c.height}px"><i></i>${l ? `<span>${l}</span>` : ''}</span>`;
+  }).join('');
+}
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

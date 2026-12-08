@@ -3,6 +3,7 @@ import { COMPOUND_LABEL, type RaceFixture } from '../../domain/race';
 import { lapAt, MAX_SAMPLE_GAP_S, telemetryAt, tyreAt, type CarTrace } from '../../domain/replay';
 import { carKey, useReplayClock, useReplayData } from '../../state/replayStore';
 import { Panel, useReplayTime } from './ui';
+import { useAppVisible } from '../../platform/windowVisibility';
 
 /** Wait after the followed driver changes before downloading its telemetry. */
 const FOCUS_SETTLE_MS = 600;
@@ -11,10 +12,10 @@ const FOCUS_SETTLE_MS = 600;
 const WINDOW_S = 30;
 
 const STRIPS: { label: string; colour: string; value: (c: CarTrace, i: number) => number; max: number }[] = [
-  { label: 'Throttle', colour: '#2bd97c', value: (c, i) => c.throttle[i]!, max: 100 },
-  { label: 'Brake', colour: '#ff4b2b', value: (c, i) => c.brake[i]!, max: 100 },
-  { label: 'Speed', colour: '#77c7f3', value: (c, i) => c.speed[i]!, max: 360 },
-  { label: 'Gear', colour: '#f0cc73', value: (c, i) => c.gear[i]!, max: 8 },
+  { label: 'Throttle', colour: '#22b35e', value: (c, i) => c.throttle[i]!, max: 100 },
+  { label: 'Brake', colour: '#ff6b5e', value: (c, i) => c.brake[i]!, max: 100 },
+  { label: 'Speed', colour: '#edeff2', value: (c, i) => c.speed[i]!, max: 360 },
+  { label: 'Gear', colour: '#f2c230', value: (c, i) => c.gear[i]!, max: 8 },
 ];
 
 /** The followed car's telemetry: readouts and the last 30 s as strips. Downloaded per car on demand. */
@@ -50,8 +51,8 @@ export function Telemetry({ race }: { race: RaceFixture }) {
           unit={tyre?.age != null ? `${tyre.age} laps` : undefined}
         />
       </div>
-      <div className="mb-2 flex gap-2 text-[11px] uppercase tracking-[0.1em]">
-        <span className={`rounded px-1.5 py-0.5 ${now?.drs ? 'bg-live/20 text-live' : 'bg-surface-raised text-ink-faint'}`}>DRS</span>
+      <div className="mb-2 flex gap-2 text-[12px]">
+        <span className={`rounded px-1.5 py-0.5 ${now?.drs ? 'bg-live/20 text-live' : 'bg-surface-raised text-ink-muted'}`}>DRS</span>
         <span className={`rounded px-1.5 py-0.5 ${now?.brake ? 'bg-accent/20 text-accent' : 'bg-surface-raised text-ink-faint'}`}>Brake</span>
       </div>
       {car ? (
@@ -81,10 +82,10 @@ export function Telemetry({ race }: { race: RaceFixture }) {
 function Readout({ label, value, unit, big }: { label: string; value: string; unit?: string; big?: boolean }) {
   return (
     <div className="min-w-0 rounded-md border border-line bg-surface-raised px-2 py-1.5">
-      <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">{label}</p>
-      <p className={`truncate font-display font-semibold tabular-nums ${big ? 'text-[28px] leading-tight' : 'text-[17px] leading-snug'}`}>
+      <p className="text-[12px] text-ink-muted">{label}</p>
+      <p className={`truncate whitespace-nowrap font-display font-semibold tabular-nums ${big ? 'text-[30px] leading-tight [font-stretch:87.5%]' : 'text-[17px] leading-snug'}`}>
         {value}
-        {unit && <span className="ml-1 text-[11px] font-normal text-ink-muted">{unit}</span>}
+        {unit && <span className="ml-1 text-[12px] font-normal text-ink-muted">{unit}</span>}
       </p>
     </div>
   );
@@ -92,10 +93,12 @@ function Readout({ label, value, unit, big }: { label: string; value: string; un
 
 function Strips({ car }: { car: CarTrace }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  // The draw loop stops while the window is minimised or hidden, and redraws on return.
+  const visible = useAppVisible();
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) return;
+    if (!visible || !canvas || !ctx) return;
     let frame = 0;
     let last = NaN;
     let lastSize = '';
@@ -128,8 +131,8 @@ function Strips({ car }: { car: CarTrace }) {
         const h = rowH - 10;
         ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
         ctx.fillRect(labelW, top, width - labelW, h);
-        ctx.fillStyle = '#9aa4b2';
-        ctx.fillText(s.label.toUpperCase(), 0, top + h / 2 + 3);
+        ctx.fillStyle = '#a9afb8';
+        ctx.fillText(s.label, 0, top + h / 2 + 3);
         ctx.strokeStyle = s.colour;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -148,6 +151,6 @@ function Strips({ car }: { car: CarTrace }) {
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [car]);
+  }, [car, visible]);
   return <canvas ref={ref} role="img" aria-label="Throttle, brake, speed and gear over the last 30 seconds" className="block h-[200px] w-full" />;
 }
