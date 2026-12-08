@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest an idea for RaceOrbit
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: The problem or wish, in your words. What are you trying to do that RaceOrbit doesn't help with today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How you imagine it working. Sketches welcome.
+  - type: textarea
+    id: data
+    attributes:
+      label: Data it needs
+      description: If it needs new data, where could it come from? RaceOrbit shows no live timing, scrapes nothing, and uses only sources whose licence allows non-commercial use.

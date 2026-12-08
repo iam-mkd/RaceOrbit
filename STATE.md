@@ -28,7 +28,7 @@
 
 ## GitHub README (2026-11-30, awaiting approval)
 - README rewritten for GitHub: pitch, demo GIF, features, controls, stack, data/honesty, build, perf, roadmap.
-- docs/media/raceorbit-demo.gif (8.0 MB, 900x563, ~8 fps, loops): release app, clock fixed at 2 Dec 11:00 UTC
+- (replaced 2026-12-08 by raceorbit-demo.webp) docs/media/raceorbit-demo.gif (8.0 MB, 900x563, ~8 fps, loops): release app, clock fixed at 2 Dec 11:00 UTC
   for daylight; Abu Dhabi (purple) -> open Spa news post -> glide -> close -> back. Frames checked by subagent.
 - Manual test checklist moved from README to the end of docs/VALIDATION.md.
 - MIT LICENSE added (holder: "The RaceOrbit authors"); package.json license MIT. No git repo yet.
@@ -278,3 +278,24 @@
 - Fixed 2: Replay pauses when useAppVisible() is false; TrackMap/Telemetry draw loops stop while hidden.
   Verified: playing 5.0% -> minimised 0.1%, scrubber frozen, Play resumes. tsc, eslint, 453 tests pass.
 - Minor items above still open (user's call).
+- Source names removed from the UI (user, 2026-12-08): panel footers read 'Updated …', race header 'Fetched …',
+  'Refresh', error copy says 'race data service'. One credit line at the foot of Settings (licence); Settings
+  panel now scrolls (max-h, was cut off at 960x600). Uncommitted.
+
+## Release prep (2026-12-08, uncommitted, nothing pushed or tagged)
+- .github/workflows/release.yml: on tag v*, windows-latest: npm ci, typecheck/lint/test, tag == package.json ==
+  tauri.conf.json version, tauri-action builds NSIS and creates a DRAFT release (user publishes). Avoids the
+  local NSIS/Defender block. ci.yml: PRs + main: web (tsc, lint, test, build) on ubuntu; cargo check --locked on windows.
+- Version stays 0.1.0 (no tags exist yet) -> first release tag v0.1.0.
+- Demo: docs/media/raceorbit-demo.webp (3.2 MB, 960x600, ~33 s, animated WebP; GIF was 43 MB). Release exe over
+  CDP, clock shifted to 2 Dec 2026 11:00 UTC, occlusion detection off; Home -> news -> Overview (row moves) ->
+  Pace -> Strategy -> Replay 16x -> Home. Frames checked by subagent: no overlay, no downloading, no source names.
+  Recorder: scratchpad record.mjs (not in repo).
+- README rewritten: download link, install + SmartScreen, features (globe, Race Explorer, wallpaper), controls,
+  privacy/data table, troubleshooting, developers, perf (2026-12-08 numbers), roadmap, credits. Windows 11 only
+  claimed (Win10 untested); no "back after sign-in" (no autostart).
+- New: CONTRIBUTING.md (setup, PR rules, commits, coding principles, data rules, tests, release steps),
+  CODE_OF_CONDUCT.md (Contributor Covenant 2.1 spirit; reports to @iam-mkd via GitHub profile), SECURITY.md
+  (GitHub private vulnerability reporting), PR template, bug/feature issue forms.
+- User to do on GitHub: enable private vulnerability reporting; add a `good first issue` label.
+- Known data gap: OpenF1 gives compound UNKNOWN for 15/58 Qatar stints (shown as "Unknown"). docs/DEMO.md stale.
