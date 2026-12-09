@@ -1,0 +1,167 @@
+{
+  "art-of-race-strategy-60fps.mp4": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 640,
+        "height": 360,
+        "pix_fmt": "yuv420p",
+        "avg_frame_rate": "60/1",
+        "nb_read_frames": "120"
+      }
+    ],
+    "format": {
+      "duration": "2.000000"
+    }
+  },
+  "beyond-the-finish-line.mp4": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 960,
+        "height": 540,
+        "pix_fmt": "yuv420p",
+        "avg_frame_rate": "30/1",
+        "nb_read_frames": "75"
+      }
+    ],
+    "format": {
+      "duration": "2.500000"
+    }
+  },
+  "driver-panel-alpha.png": {
+    "size": [
+      960,
+      540
+    ],
+    "colorMode": "RGBA",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "visibleBounds": [
+      115,
+      221,
+      319,
+      302
+    ]
+  },
+  "meet-raceorbit.mp4": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 640,
+        "height": 360,
+        "pix_fmt": "yuv420p",
+        "avg_frame_rate": "30/1",
+        "nb_read_frames": "75"
+      }
+    ],
+    "format": {
+      "duration": "2.500000"
+    }
+  },
+  "relive-the-race.gif": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "gif",
+        "width": 960,
+        "height": 540,
+        "pix_fmt": "bgra",
+        "avg_frame_rate": "100/3",
+        "nb_read_frames": "90"
+      }
+    ],
+    "format": {
+      "duration": "3.000000"
+    }
+  },
+  "relive-the-race.mp4": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 960,
+        "height": 540,
+        "pix_fmt": "yuv420p",
+        "avg_frame_rate": "30/1",
+        "nb_read_frames": "90"
+      }
+    ],
+    "format": {
+      "duration": "3.000000"
+    }
+  },
+  "relive-the-race.webm": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp9",
+        "width": 960,
+        "height": 540,
+        "pix_fmt": "yuv420p",
+        "avg_frame_rate": "30/1",
+        "nb_read_frames": "90"
+      }
+    ],
+    "format": {
+      "duration": "3.000000"
+    }
+  },
+  "strategy-frame-000029.png": {
+    "size": [
+      640,
+      360
+    ],
+    "colorMode": "RGB"
+  },
+  "world-of-formula-1.mp4": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 640,
+        "height": 360,
+        "pix_fmt": "yuv420p",
+        "avg_frame_rate": "30/1",
+        "nb_read_frames": "60"
+      }
+    ],
+    "format": {
+      "duration": "2.000000"
+    }
+  },
+  "raceorbit-in-depth.mp4": {
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p",
+        "avg_frame_rate": "30/1",
+        "nb_read_frames": "750"
+      },
+      {
+        "codec_name": "aac",
+        "sample_rate": "48000",
+        "channels": 2,
+        "avg_frame_rate": "0/0",
+        "nb_read_frames": "1172"
+      }
+    ],
+    "format": {
+      "duration": "25.000000"
+    }
+  }
+}

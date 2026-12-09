@@ -1,0 +1,191 @@
+{
+  "browser": "156.0.8078.79",
+  "screens": [
+    {
+      "scene": "home",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "scene": "overview",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "scene": "pace",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "scene": "strategy",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "scene": "replay",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "scene": "wallpaper",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    }
+  ],
+  "dimensions": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "logicalWidth": 1600,
+      "logicalHeight": 900,
+      "captureMs": 386
+    },
+    {
+      "width": 2560,
+      "height": 1440,
+      "logicalWidth": 1600,
+      "logicalHeight": 900,
+      "captureMs": 572
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "logicalWidth": 1600,
+      "logicalHeight": 900,
+      "captureMs": 1531
+    },
+    {
+      "width": 7680,
+      "height": 4320,
+      "logicalWidth": 1600,
+      "logicalHeight": 900,
+      "captureMs": 5734
+    },
+    {
+      "width": 1080,
+      "height": 1920,
+      "logicalWidth": 600,
+      "logicalHeight": 1067,
+      "captureMs": 397
+    },
+    {
+      "width": 2160,
+      "height": 3840,
+      "logicalWidth": 600,
+      "logicalHeight": 1067,
+      "captureMs": 1099
+    },
+    {
+      "width": 1080,
+      "height": 1080,
+      "logicalWidth": 900,
+      "logicalHeight": 900,
+      "captureMs": 247
+    },
+    {
+      "width": 1080,
+      "height": 1350,
+      "logicalWidth": 600,
+      "logicalHeight": 750,
+      "captureMs": 221
+    },
+    {
+      "width": 2520,
+      "height": 1080,
+      "logicalWidth": 2100,
+      "logicalHeight": 900,
+      "captureMs": 266
+    },
+    {
+      "width": 1372,
+      "height": 822,
+      "logicalWidth": 1502,
+      "logicalHeight": 900,
+      "captureMs": 231
+    }
+  ],
+  "stories": [
+    {
+      "id": "meet",
+      "deterministic": true,
+      "visited": [
+        "home",
+        "overview",
+        "pace",
+        "strategy",
+        "replay"
+      ],
+      "frames": 20,
+      "evaluationMs": 42,
+      "jsHeapMiB": 11
+    },
+    {
+      "id": "world",
+      "deterministic": true,
+      "visited": [
+        "home"
+      ],
+      "frames": 20,
+      "evaluationMs": 28,
+      "jsHeapMiB": 12
+    },
+    {
+      "id": "finish",
+      "deterministic": true,
+      "visited": [
+        "home",
+        "overview",
+        "pace"
+      ],
+      "frames": 20,
+      "evaluationMs": 26,
+      "jsHeapMiB": 10
+    },
+    {
+      "id": "strategy",
+      "deterministic": true,
+      "visited": [
+        "overview",
+        "strategy"
+      ],
+      "frames": 20,
+      "evaluationMs": 17,
+      "jsHeapMiB": 10
+    },
+    {
+      "id": "replay",
+      "deterministic": true,
+      "visited": [
+        "replay"
+      ],
+      "frames": 20,
+      "evaluationMs": 17,
+      "jsHeapMiB": 10
+    }
+  ],
+  "errors": [],
+  "earth8k": {
+    "internalCanvas": [
+      3072,
+      1710
+    ],
+    "output": [
+      7680,
+      4320
+    ]
+  },
+  "interaction": "Passed settings, compact panel, keyboard panel movement, context menu, wallpaper dialog and preview, pace, strategy, replay moments, story seek, play/pause/restart and clean mode",
+  "textureQuality": "Low \u2192 high \u2192 low yields different quality pixels and identical PNG pixels when returning to low."
+}

@@ -1,0 +1,566 @@
+{
+  "circuits": [
+    {
+      "id": "sakhir",
+      "name": "Bahrain International Circuit",
+      "locality": "Sakhir",
+      "country": "Bahrain",
+      "countryCode": "BH",
+      "timeZone": "Asia/Bahrain",
+      "lat": 26.0325,
+      "lon": 50.5106,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Bahrain_International_Circuit"
+    },
+    {
+      "id": "jeddah",
+      "name": "Jeddah Corniche Circuit",
+      "locality": "Jeddah",
+      "country": "Saudi Arabia",
+      "countryCode": "SA",
+      "timeZone": "Asia/Riyadh",
+      "lat": 21.6319,
+      "lon": 39.1044,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Jeddah_Corniche_Circuit"
+    },
+    {
+      "id": "silverstone",
+      "name": "Silverstone Circuit",
+      "locality": "Silverstone, Northamptonshire",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "timeZone": "Europe/London",
+      "lat": 52.071,
+      "lon": -1.016,
+      "categories": [
+        "formula1",
+        "motogp"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Silverstone_Circuit"
+    },
+    {
+      "id": "monza",
+      "name": "Autodromo Nazionale Monza",
+      "locality": "Monza, Lombardy",
+      "country": "Italy",
+      "countryCode": "IT",
+      "timeZone": "Europe/Rome",
+      "lat": 45.62056,
+      "lon": 9.28944,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Monza_Circuit"
+    },
+    {
+      "id": "spa",
+      "name": "Circuit de Spa-Francorchamps",
+      "locality": "Stavelot, Wallonia",
+      "country": "Belgium",
+      "countryCode": "BE",
+      "timeZone": "Europe/Brussels",
+      "lat": 50.43722,
+      "lon": 5.97139,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Circuit_de_Spa-Francorchamps"
+    },
+    {
+      "id": "suzuka",
+      "name": "Suzuka Circuit",
+      "locality": "Suzuka, Mie",
+      "country": "Japan",
+      "countryCode": "JP",
+      "timeZone": "Asia/Tokyo",
+      "lat": 34.8417,
+      "lon": 136.5389,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Suzuka_Circuit"
+    },
+    {
+      "id": "cota",
+      "name": "Circuit of the Americas",
+      "locality": "Austin, Texas",
+      "country": "United States",
+      "countryCode": "US",
+      "timeZone": "America/Chicago",
+      "lat": 30.13278,
+      "lon": -97.64111,
+      "categories": [
+        "formula1",
+        "motogp"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Circuit_of_the_Americas"
+    },
+    {
+      "id": "interlagos",
+      "name": "Autódromo José Carlos Pace (Interlagos)",
+      "locality": "São Paulo",
+      "country": "Brazil",
+      "countryCode": "BR",
+      "timeZone": "America/Sao_Paulo",
+      "lat": -23.70111,
+      "lon": -46.69722,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Interlagos_Circuit"
+    },
+    {
+      "id": "lusail",
+      "name": "Lusail International Circuit",
+      "locality": "Lusail, Al Daayen",
+      "country": "Qatar",
+      "countryCode": "QA",
+      "timeZone": "Asia/Qatar",
+      "lat": 25.49,
+      "lon": 51.45417,
+      "categories": [
+        "formula1",
+        "motogp"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Lusail_International_Circuit"
+    },
+    {
+      "id": "ricardo-tormo",
+      "name": "Circuit Ricardo Tormo",
+      "locality": "Cheste, Valencia",
+      "country": "Spain",
+      "countryCode": "ES",
+      "timeZone": "Europe/Madrid",
+      "lat": 39.48583,
+      "lon": -0.62806,
+      "categories": [
+        "motogp"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Circuit_Ricardo_Tormo"
+    },
+    {
+      "id": "albert-park",
+      "name": "Albert Park Circuit",
+      "locality": "Albert Park, Melbourne, Victoria",
+      "country": "Australia",
+      "countryCode": "AU",
+      "timeZone": "Australia/Melbourne",
+      "lat": -37.8497,
+      "lon": 144.9683,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Albert_Park_Circuit"
+    },
+    {
+      "id": "shanghai",
+      "name": "Shanghai International Circuit",
+      "locality": "Jiading, Shanghai",
+      "country": "China",
+      "countryCode": "CN",
+      "timeZone": "Asia/Shanghai",
+      "lat": 31.3389,
+      "lon": 121.2197,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Shanghai_International_Circuit"
+    },
+    {
+      "id": "miami",
+      "name": "Miami International Autodrome",
+      "locality": "Miami Gardens, Florida",
+      "country": "United States",
+      "countryCode": "US",
+      "timeZone": "America/New_York",
+      "lat": 25.9581,
+      "lon": -80.2389,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Miami_International_Autodrome"
+    },
+    {
+      "id": "gilles-villeneuve",
+      "name": "Circuit Gilles Villeneuve",
+      "locality": "Parc Jean-Drapeau, Montreal, Quebec",
+      "country": "Canada",
+      "countryCode": "CA",
+      "timeZone": "America/Toronto",
+      "lat": 45.5006,
+      "lon": -73.5225,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Circuit_Gilles_Villeneuve"
+    },
+    {
+      "id": "monaco",
+      "name": "Circuit de Monaco",
+      "locality": "Monte Carlo",
+      "country": "Monaco",
+      "countryCode": "MC",
+      "timeZone": "Europe/Monaco",
+      "lat": 43.7347,
+      "lon": 7.4206,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Circuit_de_Monaco"
+    },
+    {
+      "id": "catalunya",
+      "name": "Circuit de Barcelona-Catalunya",
+      "locality": "Montmeló, Catalonia",
+      "country": "Spain",
+      "countryCode": "ES",
+      "timeZone": "Europe/Madrid",
+      "lat": 41.57,
+      "lon": 2.2611,
+      "categories": [
+        "formula1",
+        "motogp"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Circuit_de_Barcelona-Catalunya"
+    },
+    {
+      "id": "red-bull-ring",
+      "name": "Red Bull Ring",
+      "locality": "Spielberg, Styria",
+      "country": "Austria",
+      "countryCode": "AT",
+      "timeZone": "Europe/Vienna",
+      "lat": 47.2197,
+      "lon": 14.7647,
+      "categories": [
+        "formula1",
+        "motogp"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Red_Bull_Ring"
+    },
+    {
+      "id": "hungaroring",
+      "name": "Hungaroring",
+      "locality": "Mogyoród, Pest County",
+      "country": "Hungary",
+      "countryCode": "HU",
+      "timeZone": "Europe/Budapest",
+      "lat": 47.5822,
+      "lon": 19.2511,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Hungaroring"
+    },
+    {
+      "id": "zandvoort",
+      "name": "Circuit Zandvoort",
+      "locality": "Zandvoort, North Holland",
+      "country": "Netherlands",
+      "countryCode": "NL",
+      "timeZone": "Europe/Amsterdam",
+      "lat": 52.3889,
+      "lon": 4.5408,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Circuit_Zandvoort"
+    },
+    {
+      "id": "madring",
+      "name": "Madring",
+      "locality": "Barajas, Madrid",
+      "country": "Spain",
+      "countryCode": "ES",
+      "timeZone": "Europe/Madrid",
+      "lat": 40.4653,
+      "lon": -3.6153,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Madring"
+    },
+    {
+      "id": "baku",
+      "name": "Baku City Circuit",
+      "locality": "Baku",
+      "country": "Azerbaijan",
+      "countryCode": "AZ",
+      "timeZone": "Asia/Baku",
+      "lat": 40.3725,
+      "lon": 49.8533,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Baku_City_Circuit"
+    },
+    {
+      "id": "sepang",
+      "name": "Sepang International Circuit",
+      "locality": "Sepang, Selangor",
+      "country": "Malaysia",
+      "countryCode": "MY",
+      "timeZone": "Asia/Kuala_Lumpur",
+      "lat": 2.7606,
+      "lon": 101.7375,
+      "categories": [
+        "formula1",
+        "motogp"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Sepang_International_Circuit"
+    },
+    {
+      "id": "marina-bay",
+      "name": "Marina Bay Street Circuit",
+      "locality": "Marina Bay",
+      "country": "Singapore",
+      "countryCode": "SG",
+      "timeZone": "Asia/Singapore",
+      "lat": 1.2915,
+      "lon": 103.8639,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Marina_Bay_Street_Circuit"
+    },
+    {
+      "id": "hermanos-rodriguez",
+      "name": "Autódromo Hermanos Rodríguez",
+      "locality": "Mexico City",
+      "country": "Mexico",
+      "countryCode": "MX",
+      "timeZone": "America/Mexico_City",
+      "lat": 19.4061,
+      "lon": -99.0925,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Aut%C3%B3dromo_Hermanos_Rodr%C3%ADguez"
+    },
+    {
+      "id": "las-vegas",
+      "name": "Las Vegas Strip Circuit",
+      "locality": "Paradise, Nevada",
+      "country": "United States",
+      "countryCode": "US",
+      "timeZone": "America/Los_Angeles",
+      "lat": 36.11,
+      "lon": -115.1622,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Las_Vegas_Strip_Circuit"
+    },
+    {
+      "id": "yas-marina",
+      "name": "Yas Marina Circuit",
+      "locality": "Yas Island, Abu Dhabi",
+      "country": "United Arab Emirates",
+      "countryCode": "AE",
+      "timeZone": "Asia/Dubai",
+      "lat": 24.4672,
+      "lon": 54.6031,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Yas_Marina_Circuit"
+    },
+    {
+      "id": "portimao",
+      "name": "Algarve International Circuit",
+      "locality": "Portimão, Algarve",
+      "country": "Portugal",
+      "countryCode": "PT",
+      "timeZone": "Europe/Lisbon",
+      "lat": 37.23194,
+      "lon": -8.63194,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Algarve_International_Circuit"
+    },
+    {
+      "id": "istanbul-park",
+      "name": "Istanbul Park",
+      "locality": "Tuzla, Istanbul",
+      "country": "Turkey",
+      "countryCode": "TR",
+      "timeZone": "Europe/Istanbul",
+      "lat": 40.95167,
+      "lon": 29.405,
+      "categories": [
+        "formula1"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Istanbul_Park"
+    }
+  ],
+  "rounds": [
+    [
+      1,
+      "Australian Grand Prix",
+      "albert-park",
+      "2026-03-06",
+      "2026-03-08"
+    ],
+    [
+      2,
+      "Chinese Grand Prix",
+      "shanghai",
+      "2026-03-13",
+      "2026-03-15"
+    ],
+    [
+      3,
+      "Japanese Grand Prix",
+      "suzuka",
+      "2026-03-27",
+      "2026-03-29"
+    ],
+    [
+      4,
+      "Miami Grand Prix",
+      "miami",
+      "2026-05-01",
+      "2026-05-03"
+    ],
+    [
+      5,
+      "Canadian Grand Prix",
+      "gilles-villeneuve",
+      "2026-05-22",
+      "2026-05-24"
+    ],
+    [
+      6,
+      "Monaco Grand Prix",
+      "monaco",
+      "2026-06-05",
+      "2026-06-07"
+    ],
+    [
+      7,
+      "Barcelona-Catalunya Grand Prix",
+      "catalunya",
+      "2026-06-12",
+      "2026-06-14"
+    ],
+    [
+      8,
+      "Austrian Grand Prix",
+      "red-bull-ring",
+      "2026-06-26",
+      "2026-06-28"
+    ],
+    [
+      9,
+      "British Grand Prix",
+      "silverstone",
+      "2026-07-03",
+      "2026-07-05"
+    ],
+    [
+      10,
+      "Belgian Grand Prix",
+      "spa",
+      "2026-07-17",
+      "2026-07-19"
+    ],
+    [
+      11,
+      "Hungarian Grand Prix",
+      "hungaroring",
+      "2026-07-24",
+      "2026-07-26"
+    ],
+    [
+      12,
+      "Dutch Grand Prix",
+      "zandvoort",
+      "2026-08-21",
+      "2026-08-23"
+    ],
+    [
+      13,
+      "Italian Grand Prix",
+      "monza",
+      "2026-09-04",
+      "2026-09-06"
+    ],
+    [
+      14,
+      "Spanish Grand Prix",
+      "madring",
+      "2026-09-11",
+      "2026-09-13"
+    ],
+    [
+      15,
+      "Azerbaijan Grand Prix",
+      "baku",
+      "2026-09-24",
+      "2026-09-26"
+    ],
+    [
+      16,
+      "Bahrain Grand Prix",
+      "sepang",
+      "2026-10-02",
+      "2026-10-04",
+      "Relocated from Bahrain to Sepang, Malaysia"
+    ],
+    [
+      17,
+      "Singapore Grand Prix",
+      "marina-bay",
+      "2026-10-09",
+      "2026-10-11"
+    ],
+    [
+      18,
+      "United States Grand Prix",
+      "cota",
+      "2026-10-23",
+      "2026-10-25"
+    ],
+    [
+      19,
+      "Mexico City Grand Prix",
+      "hermanos-rodriguez",
+      "2026-10-30",
+      "2026-11-01"
+    ],
+    [
+      20,
+      "São Paulo Grand Prix",
+      "interlagos",
+      "2026-11-06",
+      "2026-11-08"
+    ],
+    [
+      21,
+      "Las Vegas Grand Prix",
+      "las-vegas",
+      "2026-11-19",
+      "2026-11-21"
+    ],
+    [
+      22,
+      "Qatar Grand Prix",
+      "lusail",
+      "2026-11-27",
+      "2026-11-29"
+    ],
+    [
+      23,
+      "Abu Dhabi Grand Prix",
+      "yas-marina",
+      "2026-12-04",
+      "2026-12-06"
+    ]
+  ]
+}

@@ -1,0 +1,317 @@
+{
+  "id": "finish",
+  "title": "Beyond the Finish Line",
+  "duration": 21,
+  "clips": [
+    {
+      "at": 0,
+      "scene": "home",
+      "state": {},
+      "fade": 0.6,
+      "tracks": [
+        {
+          "target": "camera",
+          "property": "scale",
+          "keys": [
+            [
+              0,
+              1
+            ],
+            [
+              3.7,
+              1.07
+            ]
+          ]
+        },
+        {
+          "target": "results",
+          "property": "highlight",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              0.5,
+              0
+            ],
+            [
+              1.1,
+              0.9
+            ],
+            [
+              3.6,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "at": 4,
+      "scene": "overview",
+      "state": {},
+      "fade": 0.38,
+      "tracks": [
+        {
+          "target": "race-facts",
+          "property": "opacity",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              0.12,
+              0
+            ],
+            [
+              0.82,
+              1
+            ]
+          ]
+        },
+        {
+          "target": "race-facts",
+          "property": "y",
+          "keys": [
+            [
+              0,
+              5
+            ],
+            [
+              0.12,
+              5
+            ],
+            [
+              0.97,
+              0,
+              [
+                0.22,
+                1,
+                0.36,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "target": "classification",
+          "property": "opacity",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              0.65,
+              0
+            ],
+            [
+              1.35,
+              1
+            ]
+          ]
+        },
+        {
+          "target": "classification",
+          "property": "y",
+          "keys": [
+            [
+              0,
+              5
+            ],
+            [
+              0.65,
+              5
+            ],
+            [
+              1.5,
+              0,
+              [
+                0.22,
+                1,
+                0.36,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "target": "race-timeline",
+          "property": "opacity",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              1.15,
+              0
+            ],
+            [
+              1.8499999999999999,
+              1
+            ]
+          ]
+        },
+        {
+          "target": "race-timeline",
+          "property": "y",
+          "keys": [
+            [
+              0,
+              5
+            ],
+            [
+              1.15,
+              5
+            ],
+            [
+              2,
+              0,
+              [
+                0.22,
+                1,
+                0.36,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "target": "state",
+          "property": "driver",
+          "keys": [
+            [
+              0,
+              3
+            ],
+            [
+              4.2,
+              81
+            ],
+            [
+              6.2,
+              12
+            ]
+          ]
+        },
+        {
+          "target": "fastest-lap",
+          "property": "highlight",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              5.5,
+              0
+            ],
+            [
+              6.1,
+              0.9
+            ],
+            [
+              7.8,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "at": 12.5,
+      "scene": "pace",
+      "state": {},
+      "fade": 0.38,
+      "tracks": [
+        {
+          "target": "pace-chart",
+          "property": "reveal",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              1.6,
+              1
+            ]
+          ]
+        },
+        {
+          "target": "state",
+          "property": "chartLap",
+          "keys": [
+            [
+              0,
+              4
+            ],
+            [
+              6,
+              53
+            ]
+          ]
+        },
+        {
+          "target": "state",
+          "property": "filter",
+          "keys": [
+            [
+              0,
+              "comparable"
+            ],
+            [
+              5.5,
+              "all"
+            ]
+          ]
+        },
+        {
+          "target": "state",
+          "property": "pair",
+          "keys": [
+            [
+              0,
+              [
+                3,
+                81
+              ]
+            ],
+            [
+              6.5,
+              [
+                3,
+                12
+              ]
+            ]
+          ]
+        },
+        {
+          "target": "all-drivers",
+          "property": "highlight",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              6.6,
+              0.9
+            ],
+            [
+              8.5,
+              0
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

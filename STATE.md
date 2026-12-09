@@ -303,3 +303,8 @@
   ring on Home; README 2026-only + offline caveats; template links). Declined with replies: 5 on docs/drafts
   (not shipped), lib.rs single-instance hang (tested OK on release). Private vuln reporting: user to enable.
 - Known data gap: OpenF1 gives compound UNKNOWN for 15/58 Qatar stints (shown as "Unknown"). docs/DEMO.md stale.
+
+## v0.1.0 release (2026-12-08)
+- PR #9 merged (1f05ea1). CI on main green; tag v0.1.0 pushed. Release workflow built
+  RaceOrbit_0.1.0_x64-setup.exe (5.2 MB) into a DRAFT release. Not yet published (user's step).
+- Installer tested by the user (2026-12-08). Publishing the draft is the user's step.
