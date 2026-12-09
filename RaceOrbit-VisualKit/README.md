@@ -53,6 +53,10 @@ Each run creates a new `frames/` directory and writes a manifest recording outpu
 
 `npm run hero` captures every layer of the `hero` story at 3840 × 2160 (a multi-hour run, about 1.3 GB), renders the depth-of-field composite at 1920 × 1080 and encodes `exports/hero/hero.mp4`. Start the static server first (`npm run serve`); both passes load pages from it, and `--out` and `--file` resolve against the kit root. FFmpeg and ffprobe must be on `PATH`; `npm run hero` checks both before capturing. Set `CHROMIUM_PATH` to use an installed Chromium. `npm run test:hero` includes an encode check that fails without FFmpeg.
 
+The final step, `scripts/mix-audio.mjs` (also `npm run hero:audio`), synthesizes the sound design from `stories/hero.audio.json` plus a trimmed car pass-by, and muxes it onto the silent video as `exports/hero/hero-sound.mp4` (AAC, 48 kHz stereo); `hero.mp4` stays silent.
+
+Car pass-by: "Shanghai Formula 1 Grand Prix" by RTB45 (https://freesound.org/people/RTB45/sounds/161971/), CC BY 4.0, trimmed.
+
 - [Story authoring](docs/STORIES.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Source audit and credits](docs/SOURCE-AUDIT.md)

@@ -35,6 +35,8 @@ Available scenes are `home`, `overview`, `pace`, `strategy`, `replay`, and `wall
 
 `state.replayTime` is in session seconds, including the upstream start offset. The transport shows elapsed time relative to the race start. `state.status` accepts `loading` or `empty` in Explorer. Geographic keys are degrees and camera distance is in Earth radii. `sun` is the subsolar longitude for a fixed illustrative latitude. For story verification, preview the cut points at each target aspect ratio and run a short frame export around the densest shot.
 
+`stories/<name>.audio.json` is an optional sound cue sheet (`duration` plus `cues` of `bed`, `shimmer`, `whoosh`, `thump`, `blip`, `tick`, `hit` or `clip`, each with `at` in story seconds); `npm run hero:audio` mixes `hero.audio.json` and muxes it onto the render.
+
 ## Layers and stage (3D stories)
 
 A story may add `layers` to a clip and a top-level `stage` for the two-pass 3D pipeline (`hero` is the example). `layers` lists up to four named groups of `data-target` IDs, back to front, each at a depth `z` toward the camera in composition heights. Declare them with non-decreasing `z`; validation rejects a clip whose layers are not back to front. Everything else is captured into an implicit `rest` layer at `z: 0`. A layer lands exactly on its flat-frame position under the default camera, so depth shows only through parallax and focus. Keep the globe in `rest`: its translucent glow does not survive a transparent layer.
