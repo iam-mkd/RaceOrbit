@@ -35,3 +35,47 @@ export function evaluate(story,seconds){
  }
  return {scene:clip.scene,state,targets,time,fade:clamp(Math.max(fade?1-local/fade:0,fadeOut),0,1)};
 }
+const validated=new WeakSet();
+export function validateStage(story){
+ const seen=new Set(['rest']);
+ for(const clip of story.clips){
+  const layers=clip.layers??[], used=new Set();
+  if(layers.length>4) throw new Error(`clip at ${clip.at} declares ${layers.length} layers; at most 4 plus rest`);
+  for(const {name,targets} of layers){
+   if(name==='rest') throw new Error(`layer name "rest" is reserved`);
+   if(seen.has(name)) throw new Error(`duplicate layer name "${name}"`);
+   seen.add(name);
+   for(const target of targets){
+    if(used.has(target)) throw new Error(`target "${target}" is in two layers of the clip at ${clip.at}`);
+    used.add(target);
+   }
+  }
+ }
+ for(const {property,keys} of story.stage?.tracks??[]){
+  if(property==='focus'){
+   for(const [,value] of keys) if(typeof value==='string'&&!seen.has(value)) throw new Error(`focus names unknown layer "${value}"`);
+  }else if(property.startsWith('layer.')){
+   const name=property.split('.')[1];
+   if(!seen.has(name)) throw new Error(`track "${property}" names unknown layer "${name}"`);
+  }
+ }
+}
+export function evaluateStage(story,seconds){
+ if(!validated.has(story)){validateStage(story);validated.add(story)}
+ const time=clamp(seconds,0,story.duration);
+ const index=Math.max(0,story.clips.findLastIndex(c=>c.at<=time)), clip=story.clips[index];
+ const declared=clip.layers??[];
+ const camera={x:0,y:0,z:0,yaw:0,pitch:0,roll:0,fov:30};
+ const out={focus:0,aperture:0,title:0}, props={};
+ const zOf=name=>name==='rest'?0:story.clips.flatMap(c=>c.layers??[]).find(l=>l.name===name).z;
+ for(const {property,keys} of story.stage?.tracks??[]){
+  const ks=property==='focus'?keys.map(([t,v,c])=>[t,typeof v==='string'?zOf(v):v,c]):keys;
+  const value=sample(ks,time);
+  if(property.startsWith('camera.'))camera[property.slice(7)]=value;
+  else if(property.startsWith('layer.')){const [,name,prop]=property.split('.');(props[name]??={})[prop]=value}
+  else out[property]=value;
+ }
+ const layers=[{name:'rest',targets:null,z:0,x:0,y:0,opacity:1,...props.rest},
+  ...declared.map(l=>({name:l.name,targets:l.targets,z:l.z,x:0,y:0,opacity:1,...props[l.name]}))];
+ return {time,clip:index,camera,focus:out.focus,aperture:out.aperture,title:out.title,layers};
+}
