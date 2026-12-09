@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {base,launch,openCapture} from '../scripts/browser.mjs';
 import {spawnSync} from 'node:child_process';
-import {readFileSync,readdirSync,writeFileSync,rmSync,mkdirSync,existsSync,renameSync} from 'node:fs';
+import {readFileSync,readdirSync,writeFileSync,rmSync,mkdirSync,existsSync,renameSync,copyFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {resolve,join} from 'node:path';
 import {over,diff,gradient} from './pixels.mjs';
@@ -131,7 +131,7 @@ async function stageTests(){
 }
 
 function renderStage(...extra){
- return spawnSync(process.execPath,['scripts/render-stage.mjs','--story','stage-mini','--file',resolve('tests/fixtures/stage-mini.json'),'--out','exports/test-hero/ok','--width','960','--height','540',...extra],{env:process.env,encoding:'utf8'});
+ return spawnSync(process.execPath,['scripts/render-stage.mjs','--story','stage-mini','--file',resolve('tests/fixtures/stage-mini.json'),'--out','exports/test-hero/ok','--width','960','--height','540','--fps','10',...extra],{env:process.env,encoding:'utf8'});
 }
 
 async function renderTests(){
@@ -150,6 +150,17 @@ async function renderTests(){
  const again=renderStage('--no-encode','--from','3','--to','5');
  assert.equal(again.status,0,again.stderr);
  assert.ok(before.equals(readFileSync(name(4))),'frame 4 changed on partial re-render');
+ rmSync(frames,{recursive:true,force:true});
+ const early=renderStage('--from','3');
+ assert.notEqual(early.status,0);
+ assert.match(early.stderr,/full frame range/);
+ assert.ok(!existsSync(frames),'fail-fast must not render frames');
+ const mismatch=renderStage('--fps','30');
+ assert.notEqual(mismatch.status,0);
+ assert.match(mismatch.stderr,/differs from --fps/);
+ assert.ok(!existsSync(frames));
+ const r1=renderStage('--no-encode');
+ assert.equal(r1.status,0,r1.stderr);
  const outside=renderStage('--no-encode','--out','../outside');
  assert.notEqual(outside.status,0);
  assert.match(outside.stderr,/outside the kit root/);
@@ -158,7 +169,17 @@ async function renderTests(){
 
 async function encodeTest(){
  const missing='ffmpeg not found on PATH — install FFmpeg to run the encode gate';
- if(spawnSync('ffmpeg',['-version']).error){console.error(missing);process.exitCode=1;return;}
+ const frames=resolve('exports/test-hero/ok/frames');
+ if(spawnSync('ffmpeg',['-version']).error){
+  rmSync(frames,{recursive:true,force:true});
+  const f=renderStage();
+  assert.notEqual(f.status,0);
+  assert.match(f.stderr,/ffmpeg not found on PATH/);
+  assert.ok(!existsSync(frames),'missing ffmpeg must fail before rendering');
+  console.error(missing);process.exitCode=1;return;
+ }
+ const manifest=JSON.parse(readFileSync(resolve('exports/test-hero/ok/layers/manifest.json'),'utf8'));
+ copyFileSync(join(frames,'frame-000009.png'),join(frames,'frame-000010.png'));
  const r=renderStage();
  assert.equal(r.status,0,r.stderr);
  const probe=spawnSync('ffprobe',['-v','error','-count_frames','-show_streams','-of','json','hero.mp4'],{cwd:resolve('exports/test-hero/ok'),encoding:'utf8'});
@@ -166,6 +187,6 @@ async function encodeTest(){
  const streams=JSON.parse(probe.stdout).streams;
  assert.equal(streams.filter(s=>s.codec_type==='audio').length,0);
  const video=streams.find(s=>s.codec_type==='video');
- assert.equal(Number(video.nb_read_frames),10);
+ assert.equal(Number(video.nb_read_frames),manifest.frames);
  console.log('encode ok');
 }

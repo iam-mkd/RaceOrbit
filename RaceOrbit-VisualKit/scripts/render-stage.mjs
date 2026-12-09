@@ -7,9 +7,10 @@ import {base,launch} from './browser.mjs';
 
 const {values:args}=parseArgs({options:{
  story:{type:'string',default:'hero'},file:{type:'string'},out:{type:'string',default:'exports/hero'},
- width:{type:'string',default:'1920'},height:{type:'string',default:'1080'},gpu:{type:'string',default:'false'},
+ width:{type:'string',default:'1920'},height:{type:'string',default:'1080'},fps:{type:'string',default:'30'},gpu:{type:'string',default:'false'},
  from:{type:'string',default:'0'},to:{type:'string'},'no-encode':{type:'boolean',default:false}
 }});
+const missing='ffmpeg not found on PATH — install FFmpeg to run the encode gate';
 const root=fileURLToPath(new URL('..',import.meta.url));
 const [width,height,from]=[args.width,args.height,args.from].map(Number);
 if(![width,height].every(x=>Number.isInteger(x)&&x>=160&&x<=8192)||!Number.isInteger(from)||from<0){
@@ -30,6 +31,11 @@ const manifest=JSON.parse(await readFile(join(out,'layers','manifest.json'),'utf
 const {frames,fps}=manifest;
 const to=args.to===undefined?frames:Number(args.to);
 if(!Number.isInteger(to)||to<=from||to>frames)throw new Error(`--to must be an integer in (${from}, ${frames}].`);
+if(encode){
+ if(manifest.fps!==Number(args.fps))throw new Error(`Manifest fps ${manifest.fps} differs from --fps ${args.fps}.`);
+ if(from!==0||to!==frames)throw new Error('Encoding needs the full frame range; use --no-encode with --from/--to.');
+ if(spawnSync('ffmpeg',['-version']).error?.code==='ENOENT')throw new Error(missing);
+}
 const framesDir=join(out,'frames');
 await mkdir(framesDir,{recursive:true});
 const name=i=>`frame-${String(i).padStart(6,'0')}.png`;
@@ -56,15 +62,14 @@ try{
 if(encode){
  const run=(cmd,argv)=>{
   const r=spawnSync(cmd,argv,{cwd:out,encoding:'utf8'});
-  if(r.error?.code==='ENOENT')throw new Error('ffmpeg not found on PATH — install FFmpeg to run the encode gate');
+  if(r.error?.code==='ENOENT')throw new Error(missing);
   if(r.status!==0)throw new Error(`${cmd} failed (${r.status}): ${r.stderr}`,{cause:r.error});
   return r;
  };
- if(from!==0||to!==frames)throw new Error('Encoding needs the full frame range; use --no-encode with --from/--to.');
- const input=['-hide_banner','-loglevel','error','-y','-framerate',String(fps),'-i','frames/frame-%06d.png'];
+ const input=['-hide_banner','-loglevel','error','-y','-framerate',String(fps),'-i','frames/frame-%06d.png','-frames:v',String(frames)];
  const rate=['-c:v','libx264','-preset','slow','-b:v','2800k','-maxrate','3500k','-bufsize','7000k'];
  try{
-  run('ffmpeg',[...input,...rate,'-pass','1','-an','-f','null','-']);
+  run('ffmpeg',[...input,...rate,'-pix_fmt','yuv420p','-pass','1','-an','-f','null','-']);
   run('ffmpeg',[...input,...rate,'-pass','2','-pix_fmt','yuv420p','-movflags','+faststart','-an','hero.mp4']);
  }finally{
   for(const f of ['ffmpeg2pass-0.log','ffmpeg2pass-0.log.mbtree'])await rm(join(out,f),{force:true});
