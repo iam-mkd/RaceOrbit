@@ -141,5 +141,20 @@
     "format": {
       "duration": "2.000000"
     }
+  },
+  "raceorbit-in-depth.mp4": {
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p",
+        "avg_frame_rate": "30/1",
+        "nb_read_frames": "750"
+      }
+    ],
+    "format": {
+      "duration": "25.000000"
+    }
   }
 }

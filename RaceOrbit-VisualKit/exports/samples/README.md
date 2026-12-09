@@ -7,6 +7,7 @@
 | `beyond-the-finish-line.mp4` | 12–14.5 s | 30 FPS |
 | `art-of-race-strategy-60fps.mp4` | 5–7 s | 60 FPS |
 | `relive-the-race.mp4`, `.webm`, `.gif` | 1–4 s | 30 FPS source frames |
+| `raceorbit-in-depth.mp4` | Full hero cut, 0–25 s, 1920 × 1080 | 30 FPS |
 | `driver-panel-alpha.png` | Isolated driver panel | RGBA |
 | `strategy-frame-000029.png` | Frame 29 of the strategy excerpt | PNG |
 

@@ -69,7 +69,7 @@ if(encode){
   return r;
  };
  const input=['-hide_banner','-loglevel','error','-y','-framerate',String(fps),'-i','frames/frame-%06d.png','-frames:v',String(frames)];
- const color=['-vf','scale=out_color_matrix=bt709','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709'];
+ const color=['-vf','scale=out_color_matrix=bt709,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709'];
  const rate=['-c:v','libx264','-preset','slow','-b:v','2800k','-maxrate','3500k','-bufsize','7000k'];
  try{
   run('ffmpeg',[...input,...color,...rate,'-pix_fmt','yuv420p','-pass','1','-an','-f','null','-']);

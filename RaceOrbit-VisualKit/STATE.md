@@ -32,7 +32,8 @@ Done: tasks 1–5 (capture modes, stage evaluation, layer capture, compositor, r
 Done: task 6, the `hero` story (four beats, 2–4 layers each, defocus cuts at 5/12/19 s). Tuned on a 1× preview in `exports/hero-preview`: capture 607 s for 750 frames (333 MB of layers), GPU render 256 s (319 MB of frames). `validateStage` now rejects unknown `layer.<name>.<prop>` tracks.
 Done: final review fixes (strategy bands drawn back to front, z-order validation, hero flat-equivalence check `test:hero-flat`, bt709 tags, FFmpeg pre-checks, docs).
 Done: 2× capture into `exports/hero` (30 min, 942 MB, 750 frames) and GPU render of all 750 final frames into `exports/hero/frames` (316 MB). Spot-check of 9 frames: ship-ready.
-Left: install FFmpeg (admin: `choco install ffmpeg -y`), then `npm run hero:render -- --gpu true` (re-renders the frames in ~minutes, then encodes and runs the ffprobe gate). Then run `node tests/hero.mjs` for the encode gate, add the ffprobe entry to `docs/export-results.json` and copy the MP4 to `exports/samples/raceorbit-in-depth.mp4`.
+Done: encoded `exports/hero/hero.mp4` (25 s, 1920×1080, 30 fps, 750 frames, 8.66 MB, bt709 tagged via `setparams`); encode gate passes; copied to `exports/samples/raceorbit-in-depth.mp4`, ffprobe entry in `docs/export-results.json`.
+Left: user calls: "Selec…" ghost near ANT row (frames ~470–540, partial recapture 360–569), crane vs orbit opening, merge/PR/keep for `feat/hero-cut`.
 Open for the user: faint "Selec…" hint text behind the ANT row at 15–18 s (needs a partial recapture); the opening uses a vertical crane rather than the "slow orbit" in the shot list.
 Note: `--disable-lcd-text` makes all captures grayscale-AA, so `docs/comparison/*.png` will differ when regenerated; this is intended.
 Design: docs/superpowers/specs/2026-12-09-hero-cut-3d-design.md
