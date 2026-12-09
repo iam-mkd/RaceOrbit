@@ -55,8 +55,9 @@ export function validateStage(story){
   if(property==='focus'){
    for(const [,value] of keys) if(typeof value==='string'&&!seen.has(value)) throw new Error(`focus names unknown layer "${value}"`);
   }else if(property.startsWith('layer.')){
-   const name=property.split('.')[1];
+   const [,name,prop]=property.split('.');
    if(!seen.has(name)) throw new Error(`track "${property}" names unknown layer "${name}"`);
+   if(!['z','x','y','opacity'].includes(prop)) throw new Error(`track "${property}" has unknown layer property "${prop}"; use z, x, y or opacity`);
   }
  }
 }

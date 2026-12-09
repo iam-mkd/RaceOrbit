@@ -46,3 +46,9 @@ test('rejects invalid stages',()=>{
  assert.throws(bad({clips:[{at:0,scene:'home',layers:[{name:'a',targets:['x'],z:0}]},{at:1,scene:'home',layers:[{name:'a',targets:['y'],z:0}]}]}),/a/);
  assert.throws(bad({clips:[{at:0,scene:'home',layers:'abcde'.split('').map(n=>({name:n,targets:[n],z:0}))}]}),/5/);
 });
+test('rejects a layer track with an unknown property',()=>{
+ const track=property=>()=>validateStage({...stageStory,stage:{tracks:[{property,keys:[[0,0]]}]}});
+ assert.throws(track('layer.cards.opactiy'),/opactiy/);
+ assert.throws(track('layer.cards'),/property/);
+ for(const p of ['z','x','y','opacity'])track(`layer.cards.${p}`)();
+});
