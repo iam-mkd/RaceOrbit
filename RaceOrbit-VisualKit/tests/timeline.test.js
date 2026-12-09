@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {easing,evaluate,evaluateStage,sample,validateStage} from '../engine/timeline.js';
+import {readFileSync} from 'node:fs';
 
 test('samples numeric interpolation, linear frames and discrete cuts',()=>{
  assert.equal(sample([[0,0],[2,30,'linear']],1),15);
@@ -52,3 +53,4 @@ test('rejects a layer track with an unknown property',()=>{
  assert.throws(track('layer.cards'),/property/);
  for(const p of ['z','x','y','opacity'])track(`layer.cards.${p}`)();
 });
+test('hero stage validates',()=>validateStage(JSON.parse(readFileSync(new URL('../stories/hero.json',import.meta.url),'utf8'))));

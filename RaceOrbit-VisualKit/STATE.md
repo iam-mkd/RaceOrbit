@@ -28,5 +28,7 @@ Decisions (my calls, in the design doc):
 - Runs locally only. Pass 2 may use the GPU.
 
 Approved: design doc. Plan written: docs/superpowers/plans/2026-12-09-hero-cut-3d.md (6 tasks).
-Left: plan review → execution method → build.
+Done: tasks 1–5 (capture modes, stage evaluation, layer capture, compositor, render driver).
+Done: task 6, the `hero` story (four beats, 2–4 layers each, defocus cuts at 5/12/19 s). Tuned on a 1× preview in `exports/hero-preview`: capture 607 s for 750 frames (333 MB of layers), GPU render 256 s (319 MB of frames). `validateStage` now rejects unknown `layer.<name>.<prop>` tracks.
+Left: the 2× capture into `exports/hero` (estimate 30–60 min, about 1.3 GB), the full render and FFmpeg encode, ffprobe entry in `docs/export-results.json`, and the sample MP4. FFmpeg is not installed on the build machine yet.
 Design: docs/superpowers/specs/2026-12-09-hero-cut-3d-design.md

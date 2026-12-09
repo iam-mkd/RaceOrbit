@@ -22,6 +22,10 @@ The desktop stage uses a 900 logical-pixel height. The aspect ratio determines t
 
 The original JPEG texture tiers are bundled. WebGL caps the canvas's longest internal edge at 3072 pixels and uses a density cap of four. Large exports therefore upscale the globe's canvas while HTML and SVG draw at the final viewport resolution. Hardware and screenshot memory limits vary by Chromium installation. WebGL availability is required for the Earth and wallpaper imagery. The rest of the app works when Earth imagery fails.
 
+## Two-pass 3D pipeline
+
+Stories with `layers` and `stage` (see `docs/STORIES.md`) render in two passes. Pass 1, `scripts/capture-layers.mjs`, plays the story in SwiftShader Chromium and, for each frame, screenshots every layer of the active clip: declared layers through `visualKit.isolate(targets)` on a transparent background, and `rest` through `visualKit.exclude(targets)`. Both hide elements with `visibility:hidden`, so every layer stays pixel-aligned with the flat frame. It writes `<out>/layers/<layer>/frame-NNNNNN.png` and a `manifest.json`. Pass 2, `scripts/render-stage.mjs`, drives `stage/index.html`, a Three.js compositor that places each layer as a plane at its depth, scaled to cancel perspective, runs the stage camera, and blurs each layer by its own circle of confusion before compositing back to front. It writes `<out>/frames/` and encodes them with FFmpeg. Camera and focus changes re-run only pass 2, and `--from/--to` limit either pass to a frame range.
+
 ## Preview and capture API
 
 `window.visualKit.setStory(id)` and `setScene(name, state?)` resolve after the scene's initial assets are ready. `seek(seconds)` and `renderFrame(index, fps)` resolve after evaluating that time. `setSize(width,height)` sets composition dimensions. Set the automation viewport separately to capture actual output pixels. `info()` exposes current scene, story, time, duration and dimensions. `isolate(target)` hides the rest of the scene and makes the root transparent.
