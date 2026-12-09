@@ -165,6 +165,7 @@ schedule();
 window.visualKit={
  stories:catalog,scenes,
  async setStory(id){if(!lookup.has(id))throw new Error('Unknown story: '+id);chooseStory(id);await app.ready();paint();},
+ async loadStory(object){lookup.set(object.id,object);await this.setStory(object.id);},
  async setScene(name,state){chooseScene(name,state);await app.ready();paint();},
  setSize,
  async seek(seconds){halt();time=clamp(seconds,0,story?.duration??Number.MAX_SAFE_INTEGER);paint();await app.ready();},
