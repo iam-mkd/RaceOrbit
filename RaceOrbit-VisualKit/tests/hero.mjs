@@ -25,7 +25,9 @@ try{
  console.log('hero ok',JSON.stringify(d));
  await captureTests();
  await stageTests();
+ await renderTests();
 }finally{await browser.close();}
+await encodeTest();
 
 async function captureTests(){
  const root=resolve('exports/test-hero');
@@ -126,4 +128,44 @@ async function stageTests(){
   assert.ok(d.p999<=4&&d.mean<0.75,'flat '+JSON.stringify(d));
   console.log('stage ok');
  }finally{await b.close();}
+}
+
+function renderStage(...extra){
+ return spawnSync(process.execPath,['scripts/render-stage.mjs','--story','stage-mini','--file',resolve('tests/fixtures/stage-mini.json'),'--out','exports/test-hero/ok','--width','960','--height','540',...extra],{env:process.env,encoding:'utf8'});
+}
+
+async function renderTests(){
+ const frames=resolve('exports/test-hero/ok/frames');
+ rmSync(frames,{recursive:true,force:true});
+ const r=renderStage('--no-encode');
+ assert.equal(r.status,0,r.stderr);
+ const name=i=>join(frames,`frame-${String(i).padStart(6,'0')}.png`);
+ for(let i=0;i<10;i++){
+  const b=readFileSync(name(i));
+  assert.equal(b.toString('latin1',1,4),'PNG',name(i));
+  assert.deepEqual([b.readUInt32BE(16),b.readUInt32BE(20)],[960,540],name(i));
+ }
+ assert.equal(readdirSync(frames).length,10);
+ const before=readFileSync(name(4));
+ const again=renderStage('--no-encode','--from','3','--to','5');
+ assert.equal(again.status,0,again.stderr);
+ assert.ok(before.equals(readFileSync(name(4))),'frame 4 changed on partial re-render');
+ const outside=renderStage('--no-encode','--out','../outside');
+ assert.notEqual(outside.status,0);
+ assert.match(outside.stderr,/outside the kit root/);
+ console.log('render ok');
+}
+
+async function encodeTest(){
+ const missing='ffmpeg not found on PATH — install FFmpeg to run the encode gate';
+ if(spawnSync('ffmpeg',['-version']).error){console.error(missing);process.exitCode=1;return;}
+ const r=renderStage();
+ assert.equal(r.status,0,r.stderr);
+ const probe=spawnSync('ffprobe',['-v','error','-count_frames','-show_streams','-of','json','hero.mp4'],{cwd:resolve('exports/test-hero/ok'),encoding:'utf8'});
+ assert.equal(probe.status,0,probe.stderr);
+ const streams=JSON.parse(probe.stdout).streams;
+ assert.equal(streams.filter(s=>s.codec_type==='audio').length,0);
+ const video=streams.find(s=>s.codec_type==='video');
+ assert.equal(Number(video.nb_read_frames),10);
+ console.log('encode ok');
 }

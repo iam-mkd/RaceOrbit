@@ -3,6 +3,6 @@
  "version":"0.1.0",
  "private":true,
  "type":"module",
- "scripts":{"serve":"python3 -m http.server 3000","test":"node --test tests/timeline.test.js && node tests/browser.mjs","test:hero":"node tests/hero.mjs","render":"node scripts/render.mjs","hero:capture":"node scripts/capture-layers.mjs"},
+ "scripts":{"serve":"python3 -m http.server 3000","test":"node --test tests/timeline.test.js && node tests/browser.mjs","test:hero":"node tests/hero.mjs","render":"node scripts/render.mjs","hero:capture":"node scripts/capture-layers.mjs","hero:render":"node scripts/render-stage.mjs","hero":"node scripts/capture-layers.mjs --story hero && node scripts/render-stage.mjs --story hero"},
  "devDependencies":{"playwright":"1.58.2"}
 }
