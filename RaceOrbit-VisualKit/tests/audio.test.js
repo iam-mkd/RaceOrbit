@@ -47,3 +47,23 @@ test('mix is deterministic and WAV length is exact',()=>{
  assert.equal(a.length,44+RATE*4);
  assert.equal(a.toString('latin1',0,4),'RIFF');
 });
+test('every type ends near silence',()=>{
+ for(const type of TYPES.filter(t=>t!=='clip')){
+  const {left,right}=renderCue({type,at:0,length:.5},RATE);
+  let peak=0;
+  for(const a of [left,right])for(let i=a.length-480;i<a.length;i++)peak=Math.max(peak,Math.abs(a[i]));
+  assert.ok(peak<.001,`${type} ${peak}`);
+ }
+});
+test('validateCues rejects bad gain and duration',()=>{
+ for(const gain of [0,-1,NaN,Infinity])assert.ok(validateCues([{type:'blip',at:1,gain}],25).some(e=>e.includes('cue 0')&&e.includes('gain')),String(gain));
+ assert.ok(validateCues([{type:'blip',at:1}],0).some(e=>e.includes('duration')));
+ assert.ok(validateCues([],NaN).some(e=>e.includes('duration')));
+});
+test('fadeOut attenuates the tail',()=>{
+ const clip={left:new Float32Array(100).fill(.5),right:new Float32Array(100).fill(.5)};
+ const {left}=mix([{type:'clip',src:'a',at:0,fadeOut:50/RATE}],.01,RATE,{a:clip});
+ assert.equal(left[10],.5);
+ assert.ok(Math.abs(left[75]-.25)<.01);
+ assert.ok(left[99]<.02);
+});

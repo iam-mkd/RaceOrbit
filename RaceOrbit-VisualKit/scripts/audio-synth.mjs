@@ -15,22 +15,24 @@ const isNum=v=>typeof v==='number'&&Number.isFinite(v);
 export function validateCues(cues,duration){
  if(!Array.isArray(cues))return['cues must be an array'];
  const errors=[];
+ if(!(isNum(duration)&&duration>0))errors.push(`duration ${duration} must be a positive finite number`);
  cues.forEach((cue,i)=>{
   const at=`cue ${i}`;
   if(!cue||typeof cue!=='object')return errors.push(`${at}: not an object (${cue})`);
   if(!TYPES.includes(cue.type))errors.push(`${at}: unknown type "${cue.type}"`);
+  if(cue.gain!==undefined&&!(cue.gain>0&&isFinite(cue.gain)))errors.push(`${at}: gain ${cue.gain} must be positive`);
   if(!isNum(cue.at)||cue.at<0||cue.at>=duration)errors.push(`${at}: at ${cue.at} outside 0..${duration}`);
-  for(const key of ['gain','pitch','length','fadeIn','fadeOut','seed'])
-   if(cue[key]!==undefined&&(!isNum(cue[key])||(key!=='gain'&&cue[key]<0)))errors.push(`${at}: invalid ${key} ${cue[key]}`);
+  for(const key of ['pitch','length','fadeIn','fadeOut','seed'])
+   if(cue[key]!==undefined&&(!isNum(cue[key])||cue[key]<0))errors.push(`${at}: invalid ${key} ${cue[key]}`);
   if(cue.type==='clip'&&(typeof cue.src!=='string'||!cue.src))errors.push(`${at}: clip needs a non-empty src (${cue.src})`);
  });
  return errors;
 }
-// per-channel PRNG (seed, seed+1): wide stereo image, still deterministic
+// per-channel PRNG (seed*2+c): wide stereo image, still deterministic
 function build(cue,rate,secs,fn){
  const n=Math.max(1,Math.round(secs*rate)),out=pair(n),seed=cue.seed??1;
  [out.left,out.right].forEach((buf,c)=>{
-  const rnd=mulberry32(seed+c),state={};
+  const rnd=mulberry32(seed*2+c),state={};
   for(let i=0;i<n;i++)buf[i]=fn(i/rate,rnd,state,c);
  });
  return out;
@@ -43,12 +45,12 @@ const renderers={
   return build(cue,rate,secs,(t,rnd,s,c)=>{
    const tone=(sine(55,t)+sine(110,t,c*.3))*db(-30);
    const noise=lowpass(s,rnd()*2-1,.02)*db(-24);
-   return tone+noise;
+   return(tone+noise)*Math.min(1,t/.05,(secs-t)/.05)**3;
   });
  },
  shimmer(cue,rate){
   const f=[1200,1700,2400],d=[1,1.007,.994];
-  return build(cue,rate,.6*5/3,(t,rnd,s,c)=>{
+  return build(cue,rate,4.2,(t,rnd,s,c)=>{
    let v=0;
    f.forEach((hz,k)=>v+=sine(hz*(d[(k+c)%3]),t,k*2.1)/3);
    return v*Math.exp(-t/.6)*Math.min(1,t/.01)*.35;
@@ -56,7 +58,7 @@ const renderers={
  },
  whoosh(cue,rate){
   const len=cue.length??.6;
-  return build(cue,rate,len+.1,(t,rnd,s,c)=>{
+  return build(cue,rate,len+.3,(t,rnd,s,c)=>{
    const p=Math.min(1,t/len),fc=300*(3000/300)**p;
    const g=2*Math.sin(Math.PI*fc/rate),q=.35;
    s.lo=(s.lo??0);s.bp=(s.bp??0);
@@ -67,21 +69,21 @@ const renderers={
   });
  },
  thump(cue,rate){
-  return build(cue,rate,.5,(t,rnd,s,c)=>{
+  return build(cue,rate,.8,(t,rnd,s,c)=>{
    s.ph=(s.ph??0)+TAU*(60+90*Math.exp(-t/.04))/rate;
    return Math.sin(s.ph)*Math.exp(-t/.25*3)*Math.min(1,t/.002)*.9;
   });
  },
  blip(cue,rate){
   const f=1600*(cue.pitch??1);
-  return build(cue,rate,.4,(t,rnd,s,c)=>sine(f*(c?1.004:.996),t)*Math.exp(-t/.08)*Math.min(1,t/.002)*.5);
+  return build(cue,rate,.8,(t,rnd,s,c)=>sine(f*(c?1.004:.996),t)*Math.exp(-t/.08)*Math.min(1,t/.002)*.5);
  },
  tick(cue,rate){
   const f=2400*(cue.pitch??1);
   return build(cue,rate,.1,(t,rnd)=>(sine(f,t)*.7+(rnd()*2-1)*.3)*Math.exp(-t/.03*3)*.4);
  },
  hit(cue,rate){
-  return build(cue,rate,1.2,(t,rnd,s,c)=>{
+  return build(cue,rate,2,(t,rnd,s,c)=>{
    s.ph=(s.ph??0)+TAU*(55+85*Math.exp(-t/.05))/rate;
    const body=Math.sin(s.ph)*Math.exp(-t/.8*3);
    const burst=lowpass(s,rnd()*2-1,.08)*Math.exp(-t/.15)*1.5;
