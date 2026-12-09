@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import {launch,openCapture} from '../scripts/browser.mjs';
+import {base,launch,openCapture} from '../scripts/browser.mjs';
 import {spawnSync} from 'node:child_process';
-import {readFileSync,readdirSync,writeFileSync,rmSync,mkdirSync,existsSync} from 'node:fs';
+import {readFileSync,readdirSync,writeFileSync,rmSync,mkdirSync,existsSync,renameSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {resolve,join} from 'node:path';
-import {over,diff} from './pixels.mjs';
+import {over,diff,gradient} from './pixels.mjs';
 
 const browser=await launch();
 try{
@@ -23,6 +24,7 @@ try{
  assert.equal(await p.evaluate(()=>document.body.dataset.isolate),'false');
  console.log('hero ok',JSON.stringify(d));
  await captureTests();
+ await stageTests();
 }finally{await browser.close();}
 
 async function captureTests(){
@@ -61,4 +63,67 @@ async function captureTests(){
  assert.notEqual(f.status,0);
  assert.match(f.stderr,/frame 0: missing target no-such-card/);
  console.log('capture ok');
+}
+
+async function stageTests(){
+ const fixture=resolve('tests/fixtures/stage-mini.json');
+ const story=JSON.parse(readFileSync(fixture,'utf8'));
+ const layers=resolve('exports/test-hero/ok/layers');
+ const b=await launch();
+ try{
+  const plain=await openCapture(b,960,540,{story:'stage-mini'});
+  await plain.evaluate(async s=>visualKit.loadStory(s),story);
+  const flat=async i=>{await plain.evaluate(i=>visualKit.renderFrame(i,10),i);return plain.screenshot();};
+  const open=async()=>{
+   const p=await b.newPage({viewport:{width:960,height:540},deviceScaleFactor:1});
+   const errors=[];p.on('pageerror',e=>errors.push(e.message));
+   const q=new URLSearchParams({file:'/tests/fixtures/stage-mini.json',layers:'/exports/test-hero/ok/layers',width:960,height:540});
+   const res=await p.goto(new URL(`stage/index.html?${q}`,base).href,{waitUntil:'domcontentloaded'});
+   assert.equal(res.status(),200,'stage/index.html');
+   await p.waitForFunction(()=>Boolean(window.stage),{},{timeout:20000});
+   await p.evaluate(()=>stage.ready);
+   assert.deepEqual(await p.evaluate(()=>stage.info()),{frames:10,fps:10});
+   return {p,errors};
+  };
+  const shot=async(p,i)=>{const t0=Date.now();await p.evaluate(i=>stage.render(i),i);const ms=Date.now()-t0;return [await p.screenshot(),ms];};
+  const {p,errors}=await open();
+  // Flat equivalence: aperture 0, default camera, real non-zero depths.
+  const [s3,ms]=await shot(p,3);
+  const d=await diff(p,await flat(3),s3);
+  // Same bounds against Pass 1's own layers composited in 2D, which isolates Pass 2 from Pass 1's layer split.
+  const layer=n=>readFileSync(join(layers,n,'frame-000003.png'));
+  const dl=await diff(p,await over(p,layer('rest'),layer('globe'),layer('count')),s3);
+  assert.ok(dl.p999<=4&&dl.mean<0.75,'flat vs layers '+JSON.stringify(dl));
+  console.log('stage flat',JSON.stringify({plain:d,layers:dl}),`${ms} ms/frame`);
+  // Focus: map in focus at aperture 4, rest (z 0) defocused.
+  const [s8]=await shot(p,8);
+  const f8=await flat(8);
+  const rect=await plain.evaluate(()=>{const r=document.querySelector('[data-target="circuit-map"]').getBoundingClientRect(),o=document.querySelector('[data-target="running-order"]').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,top:Math.min(r.y,o.y)};});
+  const x0=Math.max(0,Math.ceil(rect.x)),y0=Math.max(0,Math.ceil(rect.y));
+  const mapBox={x:x0,y:y0,w:Math.min(960,Math.floor(rect.x+rect.w))-x0,h:Math.min(540,Math.floor(rect.y+rect.h))-y0};
+  // No equal-shape box over rest is free of map/order at 960x540, so use an equal-area box in the free band above both cards (10 px clear of their shadows).
+  const rh=Math.floor(rect.top)-10,rw=Math.min(960,Math.round(mapBox.w*mapBox.h/rh));
+  const restBox={x:Math.floor((960-rw)/2),y:0,w:rw,h:rh};
+  const g={map:[await gradient(p,s8,mapBox),await gradient(p,f8,mapBox)],rest:[await gradient(p,s8,restBox),await gradient(p,f8,restBox)]};
+  const ratio={map:g.map[0]/g.map[1],rest:g.rest[0]/g.rest[1]};
+  assert.ok(ratio.map>=0.9,'map '+JSON.stringify({g,ratio,mapBox}));
+  assert.ok(ratio.rest<=0.6,'rest '+JSON.stringify({g,ratio,restBox}));
+  console.log('stage focus ok',JSON.stringify({g,ratio,mapBox,restBox}));
+  assert.deepEqual(errors,[]);
+  // Determinism in a fresh page.
+  const fresh=await open();
+  const sha=buf=>createHash('sha256').update(buf).digest('hex');
+  const [a]=await shot(fresh.p,8);await shot(fresh.p,3);const [c]=await shot(fresh.p,8);
+  assert.equal(sha(a),sha(c));
+  // Missing layer.
+  const png=join(layers,'map','frame-000008.png'),aside=png+'.aside';
+  renameSync(png,aside);
+  try{
+   const err=await fresh.p.evaluate(()=>stage.render(8).then(()=>null,e=>e.message));
+   assert.match(err??'',/frame 8: missing layer/);
+  }finally{renameSync(aside,png);}
+  // Asserted last so the other checks still report if it fails.
+  assert.ok(d.p999<=4&&d.mean<0.75,'flat '+JSON.stringify(d));
+  console.log('stage ok');
+ }finally{await b.close();}
 }

@@ -14,3 +14,9 @@ export const diff=(page,a,b)=>page.evaluate(async([a,b])=>{
  let acc=0,p999=0;for(let d=0;d<256;d++){acc+=h[d];if(acc>=p.length*0.999){p999=d;break;}}
  return {max,mean:sum/p.length,p999};
 },[url(a),url(b)]);
+export const gradient=(page,png,box)=>page.evaluate(async([u,{x,y,w,h}])=>{
+ const m=await createImageBitmap(await (await fetch(u)).blob()),c=new OffscreenCanvas(m.width,m.height),cx=c.getContext('2d');cx.drawImage(m,0,0);
+ const d=cx.getImageData(x,y,w,h).data;let sum=0,n=0;
+ for(let j=0;j<h;j++)for(let i=0;i<w-1;i++)for(let k=0;k<3;k++){const a=(j*w+i)*4+k;sum+=Math.abs(d[a+4]-d[a]);n++;}
+ return sum/n;
+},[url(png),box]);
