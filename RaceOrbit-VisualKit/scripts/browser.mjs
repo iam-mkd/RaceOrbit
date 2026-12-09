@@ -6,7 +6,7 @@ export const base=process.env.VISUALKIT_URL??'http://127.0.0.1:3000/';
 export function launch({gpu}={}){
  return chromium.launch({
   executablePath:process.env.CHROMIUM_PATH,
-  args:gpu?['--ignore-gpu-blocklist','--use-angle=default']:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--enable-precise-memory-info']
+  args:['--disable-lcd-text',...(gpu?['--ignore-gpu-blocklist','--use-angle=default']:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--enable-precise-memory-info'])]
  });
 }
 export async function openCapture(browser,width,height,params={}){

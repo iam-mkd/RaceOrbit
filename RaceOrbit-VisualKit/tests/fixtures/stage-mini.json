@@ -2,7 +2,7 @@
  "id":"stage-mini","title":"Stage mini","duration":1,
  "clips":[
   {"at":0,"scene":"home","state":{},"layers":[
-   {"name":"globe","targets":["globe"],"z":0.05},
+   {"name":"header","targets":["application-header"],"z":0.05},
    {"name":"count","targets":["countdown-value"],"z":0.3}]},
   {"at":0.5,"scene":"replay","state":{"round":22,"driver":12,"replayPlaying":true},"layers":[
    {"name":"map","targets":["circuit-map"],"z":0.4},

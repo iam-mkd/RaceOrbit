@@ -40,7 +40,7 @@ async function captureTests(){
  const files=name=>readdirSync(join(layers,name)).sort();
  assert.equal(files('rest').length,10);
  const idx=f=>Number(f.match(/(\d+)\.png$/)[1]);
- for(const name of ['globe','count'])assert.deepEqual(files(name).map(idx),[0,1,2,3,4],name);
+ for(const name of ['header','count'])assert.deepEqual(files(name).map(idx),[0,1,2,3,4],name);
  for(const name of ['map','order'])assert.deepEqual(files(name).map(idx),[5,6,7,8,9],name);
  const png=(name,i)=>readFileSync(join(layers,name,`frame-${String(i).padStart(6,'0')}.png`));
  const b=await launch();
@@ -92,7 +92,7 @@ async function stageTests(){
   const d=await diff(p,await flat(3),s3);
   // Same bounds against Pass 1's own layers composited in 2D, which isolates Pass 2 from Pass 1's layer split.
   const layer=n=>readFileSync(join(layers,n,'frame-000003.png'));
-  const dl=await diff(p,await over(p,layer('rest'),layer('globe'),layer('count')),s3);
+  const dl=await diff(p,await over(p,layer('rest'),layer('header'),layer('count')),s3);
   assert.ok(dl.p999<=4&&dl.mean<0.75,'flat vs layers '+JSON.stringify(dl));
   console.log('stage flat',JSON.stringify({plain:d,layers:dl}),`${ms} ms/frame`);
   // Focus: map in focus at aperture 4, rest (z 0) defocused.
