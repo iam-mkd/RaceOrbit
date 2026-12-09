@@ -19,11 +19,11 @@ Add a short, polished sound layer to the 25 s "RaceOrbit in Depth" teaser. The s
 ## Cue sheet (story seconds)
 - 0–20 s: a low ambient bed (soft sine pad with filtered air) fades in, then fades out under the car.
 - 0.3 s: a soft "power-on" shimmer as the globe appears.
-- Each cut (5, 12, 19 s): a filtered-noise whoosh rising into the cut, then a soft low thump on the cut.
+- Each cut (5, 12, 19 s): a filtered-noise whoosh starting 0.6 s before the cut and rising into it, then a soft low thump on the cut.
 - Focus pulls: a quiet glassy blip when each focus settles (times taken from the `stage` aperture/focus keys).
 - 12–19 s strategy rack: four ticks, rising in pitch, one per band as it lands.
-- 19–21 s classification: two or three short blips as the table settles.
-- 20.5–25 s: the car pass-by, peaking at 23.2 s as the title settles, plus one low hit at 23.2 s; everything fades to silence by 25 s.
+- Classification and facts: short blips at 20.4 s and 21.6 s as the table settles.
+- 20.5–25 s: the car pass-by, peaking at 23.2 s as the title settles, plus one low hit at 23.3 s; everything fades to silence by 25 s.
 
 ## How it's built
 - `stories/hero.audio.json`: the cue list (sound type, start time, gain, simple parameters such as pitch).

@@ -13,4 +13,4 @@
 
 Each is a short excerpt generated with `scripts/render.mjs`. The five complete story timelines are in `stories/`. See `docs/export-results.json` for decoder and alpha verification.
 
-Car pass-by: "Shanghai Formula 1 Grand Prix" by RTB45 (https://freesound.org/people/RTB45/sounds/161971/), CC BY 4.0, trimmed.
+Car pass-by: "Shanghai Formula 1 Grand Prix" by RTB45 (https://freesound.org/people/RTB45/sounds/161971/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), trimmed.

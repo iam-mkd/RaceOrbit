@@ -55,7 +55,7 @@ Each run creates a new `frames/` directory and writes a manifest recording outpu
 
 The final step, `scripts/mix-audio.mjs` (also `npm run hero:audio`), synthesizes the sound design from `stories/hero.audio.json` plus a trimmed car pass-by, and muxes it onto the silent video as `exports/hero/hero-sound.mp4` (AAC, 48 kHz stereo); `hero.mp4` stays silent.
 
-Car pass-by: "Shanghai Formula 1 Grand Prix" by RTB45 (https://freesound.org/people/RTB45/sounds/161971/), CC BY 4.0, trimmed.
+Car pass-by: "Shanghai Formula 1 Grand Prix" by RTB45 (https://freesound.org/people/RTB45/sounds/161971/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), trimmed.
 
 - [Story authoring](docs/STORIES.md)
 - [Architecture](docs/ARCHITECTURE.md)

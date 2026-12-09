@@ -33,8 +33,7 @@ Done: task 6, the `hero` story (four beats, 2–4 layers each, defocus cuts at 5
 Done: final review fixes (strategy bands drawn back to front, z-order validation, hero flat-equivalence check `test:hero-flat`, bt709 tags, FFmpeg pre-checks, docs).
 Done: 2× capture into `exports/hero` (30 min, 942 MB, 750 frames) and GPU render of all 750 final frames into `exports/hero/frames` (316 MB). Spot-check of 9 frames: ship-ready.
 Done: encoded `exports/hero/hero.mp4` (25 s, 1920×1080, 30 fps, 750 frames, 8.66 MB, bt709 tagged via `setparams`); encode gate passes; copied to `exports/samples/raceorbit-in-depth.mp4`, ffprobe entry in `docs/export-results.json`.
-Done: soundtrack `exports/hero/hero-sound.mp4` (`npm run hero:audio`; synth cues in `stories/hero.audio.json` plus trimmed RTB45 pass-by, CC BY 4.0 credit in README and `audio/CREDITS.md`); copied to `exports/samples/raceorbit-in-depth.mp4`.
+Done: soundtrack `exports/hero/hero-sound.mp4` (`npm run hero:audio`; synth cues in `stories/hero.audio.json` plus trimmed RTB45 pass-by, CC BY 4.0 credit with licence link in README and `audio/CREDITS.md`). Levels retuned: limiter ceiling −3 dBFS, clip 0.6, thump 0.38, hit 0.4, whoosh 0.4; decoded AAC peak −3.7 dBFS, gate fails above −1; copied to `exports/samples/raceorbit-in-depth.mp4`.
 Left: listen and tune sound levels; user calls: "Selec…" ghost near ANT row (frames ~470–540, partial recapture 360–569), crane vs orbit opening, merge/PR/keep for `feat/hero-cut`.
-Open for the user: faint "Selec…" hint text behind the ANT row at 15–18 s (needs a partial recapture); the opening uses a vertical crane rather than the "slow orbit" in the shot list.
 Note: `--disable-lcd-text` makes all captures grayscale-AA, so `docs/comparison/*.png` will differ when regenerated; this is intended.
 Design: docs/superpowers/specs/2026-12-09-hero-cut-3d-design.md

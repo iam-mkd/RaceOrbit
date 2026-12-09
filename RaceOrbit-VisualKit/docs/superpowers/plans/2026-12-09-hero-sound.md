@@ -16,7 +16,7 @@
 - Final peak ≤ −1 dBFS (linear 0.891); soft limiter, then hard clamp to that ceiling.
 - Output `exports/hero/hero-sound.mp4`: video stream copied from `hero.mp4`, one AAC stereo 48 kHz track at 160 kb/s, `+faststart`, duration 25 s ± 0.05, size ≤ 10,000,000 bytes. `hero.mp4` stays silent and untouched.
 - Excerpt: `audio/source/rtb45-shanghai-passby.flac`, cut from 226.8 s for 4.5 s of Freesound #161971 ("Shanghai Formula 1 Grand Prix" by RTB45, CC BY 4.0), resampled to 48 kHz stereo.
-- Credit line (verbatim): `Car pass-by: "Shanghai Formula 1 Grand Prix" by RTB45 (https://freesound.org/people/RTB45/sounds/161971/), CC BY 4.0, trimmed.`
+- Credit line (verbatim): `Car pass-by: "Shanghai Formula 1 Grand Prix" by RTB45 (https://freesound.org/people/RTB45/sounds/161971/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), trimmed.`
 - No F1/FIA logos or broadcast audio. No music.
 
 ## Review Focus

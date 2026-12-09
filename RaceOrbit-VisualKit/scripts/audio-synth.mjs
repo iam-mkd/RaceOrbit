@@ -105,7 +105,7 @@ export function limit(buf,ceiling=.891){
  }
  return buf;
 }
-export function mix(cues,duration,rate,clips={}){
+export function mix(cues,duration,rate,clips={},ceiling=.891){
  const frames=Math.round(duration*rate),out=pair(frames);
  for(const cue of cues){
   const sound=cue.type==='clip'?clips[cue.src]:renderCue(cue,rate);
@@ -121,7 +121,7 @@ export function mix(cues,duration,rate,clips={}){
    out.right[start+i]+=sound.right[i]*g;
   }
  }
- limit(out.left);limit(out.right);
+ limit(out.left,ceiling);limit(out.right,ceiling);
  return out;
 }
 export function encodeWav({left,right},rate){
