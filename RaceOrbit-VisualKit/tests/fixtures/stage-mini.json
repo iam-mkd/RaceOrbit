@@ -5,8 +5,8 @@
    {"name":"header","targets":["application-header"],"z":0.05},
    {"name":"count","targets":["countdown-value"],"z":0.3}]},
   {"at":0.5,"scene":"replay","state":{"round":22,"driver":12,"replayPlaying":true},"layers":[
-   {"name":"map","targets":["circuit-map"],"z":0.4},
-   {"name":"order","targets":["running-order"],"z":0.12}]}
+   {"name":"order","targets":["running-order"],"z":0.12},
+   {"name":"map","targets":["circuit-map"],"z":0.4}]}
  ],
  "stage":{"tracks":[
   {"property":"aperture","keys":[[0,0],[0.5,0],[0.8,4],[1,4]]},

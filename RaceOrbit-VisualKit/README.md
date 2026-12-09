@@ -49,6 +49,10 @@ npm run render -- --scene replay --width 1920 --height 1080 \
 
 Each run creates a new `frames/` directory and writes a manifest recording output settings and frame count. Omit `--seconds` to render the rest of a story. `--format gif` adds a palette-generated GIF. Use `CHROMIUM_PATH` to point at an installed Chromium and `VISUALKIT_URL` to target a different local HTTP server. MP4 and the tested WebM configuration have opaque video output. Use isolated PNGs for alpha.
 
+## Hero cut
+
+`npm run hero` captures every layer of the `hero` story at 3840 × 2160 (a multi-hour run, about 1.3 GB), renders the depth-of-field composite at 1920 × 1080 and encodes `exports/hero/hero.mp4`. Start the static server first (`npm run serve`); both passes load pages from it, and `--out` and `--file` resolve against the kit root. FFmpeg and ffprobe must be on `PATH`; `npm run hero` checks both before capturing. Set `CHROMIUM_PATH` to use an installed Chromium. `npm run test:hero` includes an encode check that fails without FFmpeg.
+
 - [Story authoring](docs/STORIES.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Source audit and credits](docs/SOURCE-AUDIT.md)

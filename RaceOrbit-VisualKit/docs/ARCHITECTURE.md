@@ -28,6 +28,6 @@ Stories with `layers` and `stage` (see `docs/STORIES.md`) render in two passes. 
 
 ## Preview and capture API
 
-`window.visualKit.setStory(id)` and `setScene(name, state?)` resolve after the scene's initial assets are ready. `seek(seconds)` and `renderFrame(index, fps)` resolve after evaluating that time. `setSize(width,height)` sets composition dimensions. Set the automation viewport separately to capture actual output pixels. `info()` exposes current scene, story, time, duration and dimensions. `isolate(target)` hides the rest of the scene and makes the root transparent.
+`window.visualKit.setStory(id)` and `setScene(name, state?)` resolve after the scene's initial assets are ready. `seek(seconds)` and `renderFrame(index, fps)` resolve after evaluating that time. `setSize(width,height)` sets composition dimensions. Set the automation viewport separately to capture actual output pixels. `info()` exposes current scene, story, time, duration and dimensions. `isolate(names)` takes a target name or an array of names, hides everything else and makes the root transparent. `exclude(names)` is the inverse: it hides those targets and keeps the rest opaque. Both return the names that matched no element, and passing `null` clears the mode. `loadStory(object)` registers a story object that is not in the bundled set and selects it, which is how the capture scripts play stories from a file.
 
 The supplied test and capture helpers use Chromium. The runtime needs a static HTTP server for modules and JSON. After loading, it makes no external API requests.

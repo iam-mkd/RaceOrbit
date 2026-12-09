@@ -1,5 +1,6 @@
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
-import {resolve,join} from 'node:path';
+import {resolve,join,relative,isAbsolute} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 import {launch,openCapture} from './browser.mjs';
 import {evaluateStage,validateStage} from '../engine/timeline.js';
@@ -13,13 +14,17 @@ const [width,height,fps,from]=[args.width,args.height,args.fps,args.from].map(Nu
 if(![width,height].every(x=>Number.isInteger(x)&&x>=160&&x<=8192)||!Number.isInteger(fps)||fps<1||fps>120||!Number.isInteger(from)||from<0){
  throw new Error('Use integer dimensions from 160–8192, an integer frame rate from 1–120, and a nonnegative integer start frame.');
 }
+const root=fileURLToPath(new URL('..',import.meta.url));
+const outDir=resolve(root,args.out);
+const rel=relative(root,outDir);
+if(rel.startsWith('..')||isAbsolute(rel))throw new Error(`${outDir} is outside the kit root ${root}; the static server cannot serve it.`);
 const read=async path=>JSON.parse(await readFile(path,'utf8'));
-const story=args.file?await read(resolve(args.file)):await read(new URL(`../stories/${args.story}.json`,import.meta.url));
+const story=args.file?await read(resolve(root,args.file)):await read(new URL(`../stories/${args.story}.json`,import.meta.url));
 validateStage(story);
 const frames=Math.ceil(story.duration*fps-1e-8);
 const to=args.to===undefined?frames:Number(args.to);
 if(!Number.isInteger(to)||to<=from||to>frames)throw new Error(`--to must be an integer in (${from}, ${frames}].`);
-const layersDir=join(resolve(args.out),'layers');
+const layersDir=join(outDir,'layers');
 const name=i=>`frame-${String(i).padStart(6,'0')}.png`;
 
 const browser=await launch();

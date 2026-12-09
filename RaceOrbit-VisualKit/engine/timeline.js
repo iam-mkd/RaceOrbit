@@ -41,7 +41,10 @@ export function validateStage(story){
  for(const clip of story.clips){
   const layers=clip.layers??[], used=new Set();
   if(layers.length>4) throw new Error(`clip at ${clip.at} declares ${layers.length} layers; at most 4 plus rest`);
-  for(const {name,targets} of layers){
+  let prev=null;
+  for(const {name,targets,z} of layers){
+   if(prev&&z<prev.z) throw new Error(`clip at ${clip.at}: layer "${name}" (z ${z}) is declared after "${prev.name}" (z ${prev.z}); declare layers back to front with non-decreasing z`);
+   prev={name,z};
    if(name==='rest') throw new Error(`layer name "rest" is reserved`);
    if(seen.has(name)) throw new Error(`duplicate layer name "${name}"`);
    seen.add(name);

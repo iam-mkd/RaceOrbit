@@ -51,7 +51,7 @@ async function captureTests(){
   await p.evaluate(async s=>visualKit.loadStory(s),JSON.parse(readFileSync(fixture,'utf8')));
   await p.evaluate(()=>visualKit.renderFrame(7,10));
   const plain=await p.screenshot();
-  const d=await diff(p,plain,await over(p,png('rest',7),png('map',7),png('order',7)));
+  const d=await diff(p,plain,await over(p,png('rest',7),png('order',7),png('map',7)));
   assert.ok(d.p999<=3,JSON.stringify(d));
  }finally{await b.close();}
  const before=png('rest',6);

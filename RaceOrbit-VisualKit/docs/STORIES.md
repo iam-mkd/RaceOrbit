@@ -37,7 +37,7 @@ Available scenes are `home`, `overview`, `pace`, `strategy`, `replay`, and `wall
 
 ## Layers and stage (3D stories)
 
-A story may add `layers` to a clip and a top-level `stage` for the two-pass 3D pipeline (`hero` is the example). `layers` lists up to four named groups of `data-target` IDs, back to front, each at a depth `z` toward the camera in composition heights. Everything else is captured into an implicit `rest` layer at `z: 0`. A layer lands exactly on its flat-frame position under the default camera, so depth shows only through parallax and focus. Keep the globe in `rest`: its translucent glow does not survive a transparent layer.
+A story may add `layers` to a clip and a top-level `stage` for the two-pass 3D pipeline (`hero` is the example). `layers` lists up to four named groups of `data-target` IDs, back to front, each at a depth `z` toward the camera in composition heights. Declare them with non-decreasing `z`; validation rejects a clip whose layers are not back to front. Everything else is captured into an implicit `rest` layer at `z: 0`. A layer lands exactly on its flat-frame position under the default camera, so depth shows only through parallax and focus. Keep the globe in `rest`: its translucent glow does not survive a transparent layer.
 
 ```json
 "stage": {"tracks": [

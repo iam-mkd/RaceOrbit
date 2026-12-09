@@ -134,6 +134,7 @@ async function init() {
   story = await json(file ?? `../stories/${id}.json`);
   manifest = await json(`${layersUrl}/manifest.json`);
   const aspect = manifest.logical.width/manifest.logical.height;
+  if (Math.abs(width/height - aspect) > 1e-3) throw new Error(`Output ${width}×${height} does not match the captured layers' logical size ${manifest.logical.width}×${manifest.logical.height}; use the same aspect ratio as the capture.`);
   plane = new T.Mesh(new T.PlaneGeometry(aspect, 1), planeMaterial);
   plane.frustumCulled = false;
   planeScene.add(plane);

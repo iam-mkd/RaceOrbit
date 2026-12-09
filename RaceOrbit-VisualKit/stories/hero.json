@@ -26,10 +26,10 @@
     {"target":"tyre-stints","property":"reveal","keys":[[0,0],[1.6,1]]}
    ],
    "layers":[
-    {"name":"band-a","targets":["strategy-row-12","strategy-row-63","strategy-row-81"],"z":0.1},
-    {"name":"band-b","targets":["strategy-row-3","strategy-row-1","strategy-row-44","strategy-row-16"],"z":0.2},
-    {"name":"band-c","targets":["strategy-row-6","strategy-row-30","strategy-row-5","strategy-row-87"],"z":0.3},
-    {"name":"band-d","targets":["strategy-row-27","strategy-row-43","strategy-row-10","strategy-row-55"],"z":0.4}
+    {"name":"band-d","targets":["strategy-row-27","strategy-row-43","strategy-row-10","strategy-row-55"],"z":0.1},
+    {"name":"band-c","targets":["strategy-row-6","strategy-row-30","strategy-row-5","strategy-row-87"],"z":0.2},
+    {"name":"band-b","targets":["strategy-row-3","strategy-row-1","strategy-row-44","strategy-row-16"],"z":0.3},
+    {"name":"band-a","targets":["strategy-row-12","strategy-row-63","strategy-row-81"],"z":0.4}
    ]},
   {"at":19,"scene":"overview","fade":0,"state":{"round":22},
    "layers":[
@@ -39,20 +39,16 @@
  ],
  "stage":{"tracks":[
   {"property":"camera.z","keys":[[0,-0.02],[5,-0.03],[5,-0.05],[12,-0.35],[12,-0.18],[19,-0.26],[19,-0.28],[21.4,-0.24],[23.2,-0.012]]},
-  {"property":"camera.x","keys":[[0,0],[5,0],[19,0],[19,0.03],[21.4,0.02],[23.2,0]]},
+  {"property":"camera.x","keys":[[0,-0.006],[5,-0.006],[5,0],[19,0],[19,0.03],[21.4,0.02],[23.2,0]]},
   {"property":"camera.yaw","keys":[[0,-0.1],[5,-0.1],[5,0],[19,0],[19,1.2],[21.4,0.8],[23.2,0]]},
   {"property":"camera.y","keys":[[0,-0.015],[5,0.015],[5,0],[12,-0.02],[12,-0.06],[19,-0.14],[19,0]]},
   {"property":"camera.pitch","keys":[[0,0.55],[5,-0.55],[5,0],[12,0],[12,0.5],[19,2.5],[19,0]]},
   {"property":"aperture","keys":[[0,8],[1.2,3],[4.6,3],[5,12],[5.4,4],[11.6,4],[12,12],[12.4,4.5],[18.6,4.5],[19,12],[19.4,4],[21.4,4],[22.2,1],[22.9,1],[23.9,9],[25,9]]},
-  {"property":"focus","keys":[[0,"cards-left"],[2.6,"cards-left"],[3.6,"cards-right"],[4.6,"cards-right"],[5,0.95],[5.6,"map"],[8.6,"map"],[9.4,"leader"],[11.6,"leader"],[12,0.95],[12.6,0.4],[13.8,0.4],[14.4,0.3],[15.4,0.3],[16,0.2],[17,0.2],[17.6,0.1],[18.6,0.1],[19,0.95],[20.4,"classification"],[21,"classification"],[21.6,"facts"],[22.2,0.25],[22.9,0.25],[23.9,1.0]]},
+  {"property":"focus","keys":[[0,"cards-left"],[2.6,"cards-left"],[3.6,"cards-right"],[4.6,"cards-right"],[5,0.95],[5.6,"map"],[8.6,"map"],[9.4,"leader"],[11.6,"leader"],[12,0.95],[12.6,"band-a"],[13.8,"band-a"],[14.4,"band-b"],[15.4,"band-b"],[16,"band-c"],[17,"band-c"],[17.6,"band-d"],[18.6,"band-d"],[19,0.95],[20.4,"classification"],[21,"classification"],[21.6,"facts"],[22.2,0.25],[22.9,0.25],[23.9,1.0]]},
   {"property":"layer.cards-left.z","keys":[[0.2,0.45],[2,0.22]]},
   {"property":"layer.cards-left.opacity","keys":[[0.2,0],[1.4,1]]},
   {"property":"layer.cards-right.z","keys":[[0.7,0.5],[2.5,0.3]]},
   {"property":"layer.cards-right.opacity","keys":[[0.7,0],[1.9,1]]},
-  {"property":"layer.band-a.z","keys":[[12,0.4]]},
-  {"property":"layer.band-b.z","keys":[[12,0.3]]},
-  {"property":"layer.band-c.z","keys":[[12,0.2]]},
-  {"property":"layer.band-d.z","keys":[[12,0.1]]},
   {"property":"layer.classification.z","keys":[[19.2,0.5],[20.8,0.2,[0.22,1,0.36,1]]]},
   {"property":"layer.classification.opacity","keys":[[19.2,0],[20.1,1]]},
   {"property":"layer.facts.z","keys":[[19.7,0.6],[21.2,0.35,[0.22,1,0.36,1]]]},
