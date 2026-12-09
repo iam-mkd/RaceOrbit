@@ -1,0 +1,56 @@
+# RaceOrbit VisualKit
+
+RaceOrbit VisualKit is a standalone, offline-ready browser composition and story studio for the RaceOrbit Formula 1 interface. The scene uses native HTML, CSS and SVG. The Earth uses the original RaceOrbit shaders and a local copy of Three.js.
+
+## Start the studio
+
+From this directory, run:
+
+```sh
+python3 -m http.server 3000
+```
+
+Open `http://localhost:3000/`. Use **Scene** to explore a composition or **Story** to load a demo. **Play** resumes from the current frame. **Restart** returns to the first frame. Use the timeline or arrow keys on its focused slider to step frame by frame. **Presentation** hides the studio, **Escape** returns to it, and **Fullscreen** uses the browser's fullscreen API.
+
+The viewport fits the chosen output aspect ratio into the available browser space. The **Resolution** label controls the output composition, and the render command sets the actual image dimensions. Select **Custom** to enter dimensions. The direct composition routes support query parameters, for example `/?clean&scene=wallpaper` or `/?clean&story=world&width=1080&height=1920`. Clean story links load paused at the first frame. In the studio, start playback before entering Presentation.
+
+The original font stack prefers the operating system's Bahnschrift. The Linux reference and exports use the system fallback. A Windows browser with Bahnschrift installed uses the original face. No proprietary fonts are bundled.
+
+## Demonstrations
+
+| Story | Duration | Sequence |
+| --- | ---: | --- |
+| Meet RaceOrbit | 23 s | Earth and dashboard reveal, then the four Explorer views |
+| The World of Formula 1 | 24 s | Earth flight from Austin through Silverstone and Suzuka to Yas Marina |
+| Beyond the Finish Line | 21 s | Latest results, classification and two-driver pace comparison |
+| The Art of Race Strategy | 20 s | Qatar pit windows, tyre stints and gaps around stops |
+| Relive the Race | 23 s | Qatar running order, track movement, a jump to a race moment and recorded telemetry |
+
+Race Explorer uses all 23 bundled 2026 race fixtures for Overview, Pace and Strategy. The offline replay is Qatar. Its SVG circuit comes from recorded position data, the cars use interpolated lap timing, and one section around 30 minutes includes recorded car 12 telemetry. The team radio panel shows the offline empty state.
+
+## Render frames and video
+
+Install the development tooling and Chromium. FFmpeg is required for the optional video encoders. Start the local server before running the examples.
+
+```sh
+npm install
+npx playwright install chromium
+npm test
+
+npm run render -- --story replay --width 1920 --height 1080 --fps 30 \
+  --start 1 --seconds 3 --out exports/replay-preview --format mp4 --format webm
+
+npm run render -- --story strategy --width 1280 --height 720 --fps 60 \
+  --out exports/strategy-60
+
+npm run render -- --scene replay --width 1920 --height 1080 \
+  --isolate followed-driver --out exports/driver-alpha
+```
+
+Each run creates a new `frames/` directory and writes a manifest recording output settings and frame count. Omit `--seconds` to render the rest of a story. `--format gif` adds a palette-generated GIF. Use `CHROMIUM_PATH` to point at an installed Chromium and `VISUALKIT_URL` to target a different local HTTP server. MP4 and the tested WebM configuration have opaque video output. Use isolated PNGs for alpha.
+
+- [Story authoring](docs/STORIES.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Source audit and credits](docs/SOURCE-AUDIT.md)
+- [Implementation report](docs/REPORT.md)
+- [Progress log](STATE.md)

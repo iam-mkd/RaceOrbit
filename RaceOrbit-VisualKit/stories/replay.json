@@ -1,0 +1,234 @@
+{
+  "id": "replay",
+  "title": "Relive the Race",
+  "duration": 23,
+  "clips": [
+    {
+      "at": 0,
+      "scene": "replay",
+      "state": {
+        "round": 22,
+        "driver": 12,
+        "replayPlaying": true
+      },
+      "fade": 0.6,
+      "tracks": [
+        {
+          "target": "state",
+          "property": "replayTime",
+          "keys": [
+            [
+              0,
+              1808
+            ],
+            [
+              10.3,
+              1898,
+              "linear"
+            ]
+          ]
+        },
+        {
+          "target": "circuit-map",
+          "property": "highlight",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              0.3,
+              0
+            ],
+            [
+              0.8999999999999999,
+              0.9
+            ],
+            [
+              3.1,
+              0
+            ]
+          ]
+        },
+        {
+          "target": "running-order",
+          "property": "highlight",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2.6,
+              0.9
+            ],
+            [
+              5,
+              0
+            ]
+          ]
+        },
+        {
+          "target": "telemetry",
+          "property": "highlight",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              5.6,
+              0.9
+            ],
+            [
+              8.7,
+              0
+            ]
+          ]
+        },
+        {
+          "target": "camera",
+          "property": "scale",
+          "keys": [
+            [
+              0,
+              1
+            ],
+            [
+              6,
+              1.045
+            ],
+            [
+              10.3,
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "at": 10.6,
+      "scene": "replay",
+      "state": {
+        "round": 22,
+        "replayPlaying": true
+      },
+      "fade": 0.38,
+      "tracks": [
+        {
+          "target": "state",
+          "property": "driver",
+          "keys": [
+            [
+              0,
+              63
+            ],
+            [
+              5.6,
+              12
+            ]
+          ]
+        },
+        {
+          "target": "state",
+          "property": "replayTime",
+          "keys": [
+            [
+              0,
+              1100
+            ],
+            [
+              5,
+              1178,
+              "linear"
+            ],
+            [
+              5.5,
+              1812,
+              "hold"
+            ],
+            [
+              12.4,
+              1884,
+              "linear"
+            ]
+          ]
+        },
+        {
+          "target": "replay-moments",
+          "property": "highlight",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              0.5,
+              0
+            ],
+            [
+              1.1,
+              0.9
+            ],
+            [
+              3.8,
+              0
+            ]
+          ]
+        },
+        {
+          "target": "followed-driver",
+          "property": "highlight",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3.6,
+              0.9
+            ],
+            [
+              5,
+              0
+            ]
+          ]
+        },
+        {
+          "target": "telemetry",
+          "property": "highlight",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              7.5,
+              0
+            ],
+            [
+              8.1,
+              0.9
+            ],
+            [
+              11.9,
+              0
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

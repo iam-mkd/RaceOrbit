@@ -1,0 +1,40 @@
+:root {
+  /* Asphalt */
+  --color-void: #15171a;
+  --color-rail: #0e1013;
+  --color-surface: #1c1f23;
+  --color-surface-raised: #24282d;
+  --color-line: rgb(237 239 242 / 0.09);
+  --color-line-strong: rgb(237 239 242 / 0.16);
+  /* Painted lines */
+  --color-ink: #edeff2;
+  --color-ink-muted: #a9afb8;
+  --color-ink-faint: #858c96;
+  /* Kerb red: stripes and markers. Accent is its lighter cut for text and errors. */
+  --color-kerb: #e2231a;
+  --color-accent: #ff6b5e;
+  /* Flags: green for live and gains, yellow for focus and the selection, sodium amber for neutralised running. */
+  --color-live: #22b35e;
+  --color-select: #ffd21f;
+  --color-sodium: #ffb547;
+  /* F1 timing's own convention: purple = best of the session. Used only for that. */
+  --color-best: #c58aff;
+  /* Race Explorer: chart series and tyre compounds. */
+  --color-series-a: #edeff2;
+  --color-soft: #ef4a3c;
+  --color-medium: #f2c230;
+  --color-hard: #bfc5cd;
+  --color-inter: #2fae5e;
+  --color-wet: #2f7fe0;
+
+  /* Bahnschrift is Windows' DIN: the lettering of trackside signs. Tabular figures throughout. */
+  --font-sans: 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Text', sans-serif;
+  --font-display: 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Display', sans-serif;
+  --font-mono: 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Text', sans-serif;
+
+  --radius-panel: 10px;
+  --shadow-panel: 0 1px 0 0 rgb(237 239 242 / 0.04) inset, 0 14px 30px -18px rgb(0 0 0 / 0.8);
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+}

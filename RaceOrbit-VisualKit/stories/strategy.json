@@ -1,0 +1,221 @@
+{
+  "id": "strategy",
+  "title": "The Art of Race Strategy",
+  "duration": 20,
+  "clips": [
+    {
+      "at": 0,
+      "scene": "overview",
+      "state": {
+        "round": 22
+      },
+      "fade": 0.55,
+      "tracks": [
+        {
+          "target": "pit-windows",
+          "property": "highlight",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              0.8,
+              0
+            ],
+            [
+              1.4,
+              0.9
+            ],
+            [
+              3.4,
+              0
+            ]
+          ]
+        },
+        {
+          "target": "camera",
+          "property": "scale",
+          "keys": [
+            [
+              0,
+              1
+            ],
+            [
+              3.5,
+              1.04
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "at": 3.8,
+      "scene": "strategy",
+      "state": {
+        "round": 22
+      },
+      "fade": 0.38,
+      "tracks": [
+        {
+          "target": "tyre-stints",
+          "property": "reveal",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "target": "pit-details",
+          "property": "opacity",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              1.5,
+              0
+            ],
+            [
+              2.2,
+              1
+            ]
+          ]
+        },
+        {
+          "target": "pit-details",
+          "property": "y",
+          "keys": [
+            [
+              0,
+              5
+            ],
+            [
+              1.5,
+              5
+            ],
+            [
+              2.35,
+              0,
+              [
+                0.22,
+                1,
+                0.36,
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "target": "state",
+          "property": "pit",
+          "keys": [
+            [
+              0,
+              "63-11"
+            ],
+            [
+              5,
+              "12-11"
+            ],
+            [
+              9,
+              "12-35"
+            ]
+          ]
+        },
+        {
+          "target": "strategy-row-63",
+          "property": "highlight",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              2.6,
+              0
+            ],
+            [
+              3.2,
+              0.9
+            ],
+            [
+              4.8,
+              0
+            ]
+          ]
+        },
+        {
+          "target": "strategy-row-12",
+          "property": "highlight",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              5.6,
+              0.9
+            ],
+            [
+              8.5,
+              0
+            ]
+          ]
+        },
+        {
+          "target": "pit-details",
+          "property": "highlight",
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              8.9,
+              0
+            ],
+            [
+              9.5,
+              0.9
+            ],
+            [
+              11,
+              0
+            ]
+          ]
+        },
+        {
+          "target": "camera",
+          "property": "scale",
+          "keys": [
+            [
+              0,
+              1
+            ],
+            [
+              10,
+              1.035
+            ],
+            [
+              15,
+              1
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

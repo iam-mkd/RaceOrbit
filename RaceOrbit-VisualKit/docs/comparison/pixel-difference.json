@@ -1,0 +1,9 @@
+{
+  "metric": "Whole-frame mean absolute RGB channel difference, 0\u2013255",
+  "frames": {
+    "Overview": 9.218,
+    "Pace": 8.382,
+    "Strategy": 13.679
+  },
+  "notes": "Whole-frame means include dark background and do not measure alignment or perceptual fidelity."
+}
