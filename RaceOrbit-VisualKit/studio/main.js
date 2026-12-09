@@ -33,7 +33,7 @@ let scene=scenes.includes(query.get('scene'))?query.get('scene'):'home';
 let manual={...defaults(),...(scene==='replay'?{round:22,driver:12,replayTime:1830}:{})};
 let time=0,playing=false,speed=1,fps=30,frame=0,lastClock=0,density=1,ratioName='16:9';
 let rawState=manual,displayScene=scene;
-let isolated=null;
+let isolated=[],excluded=[],missing=[];
 const app=createApp(camera,(nextScene,state,type)=>{
  if(clean||capture)return;
  if(story){
@@ -68,6 +68,8 @@ function layout(){
  composition.style.transform=`scale(${scale})`;
  density=Math.max(1,(capture?scale:Math.min(scale,1.5))*devicePixelRatio);
 }
+const list=v=>v==null?[]:[].concat(v);
+function mode(){document.body.dataset.isolate=String(!!isolated.length);document.body.dataset.transparent=String(!!isolated.length);document.body.dataset.exclude=String(!!excluded.length);paint();return missing;}
 function paint(){
  const rendered=story?evaluate(story,time):{scene,state:manual,targets:{},fade:0};
  displayScene=rendered.scene;
@@ -75,9 +77,12 @@ function paint(){
  app.render(displayScene,rawState,time,density);
  if(story)app.setInteractive(displayScene,rawState);
  renderer(rendered.targets,rendered.fade);
- if(isolated){
-  camera.querySelector('[data-isolated]')?.removeAttribute('data-isolated');
-  camera.querySelector(`[data-target="${CSS.escape(isolated)}"]`)?.setAttribute('data-isolated','true');
+ camera.querySelectorAll('[data-isolated],[data-excluded]').forEach(e=>{e.removeAttribute('data-isolated');e.removeAttribute('data-excluded');});
+ missing=[];
+ for(const [names,attr] of [[isolated,'data-isolated'],[excluded,'data-excluded']])for(const n of names){
+  const found=camera.querySelectorAll(`[data-target="${CSS.escape(n)}"]`);
+  found.forEach(e=>e.setAttribute(attr,'true'));
+  if(!found.length)missing.push(n);
  }
  value('seek').max=story?Math.ceil(story.duration*fps):0;
  value('seek').value=Math.round(time*fps);
@@ -164,7 +169,8 @@ window.visualKit={
  setSize,
  async seek(seconds){halt();time=clamp(seconds,0,story?.duration??Number.MAX_SAFE_INTEGER);paint();await app.ready();},
  async renderFrame(index,rate){if(!Number.isInteger(index)||index<0||!Number.isFinite(rate)||rate<=0)throw new Error('Invalid frame index or rate');await this.seek(index/rate);},
- isolate(name){isolated=name??null;document.body.dataset.isolate=String(!!isolated);document.body.dataset.transparent=String(!!isolated);paint();},
+ isolate(names){isolated=list(names);excluded=[];return mode();},
+ exclude(names){excluded=list(names);isolated=[];return mode();},
  info(){return {story:story?.id??null,scene:displayScene,time,duration:story?.duration??0,width,height,fps,density};},
  ready:app.ready
 };
