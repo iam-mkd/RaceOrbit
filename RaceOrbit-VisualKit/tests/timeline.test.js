@@ -50,7 +50,8 @@ test('rejects invalid stages',()=>{
 test('rejects a layer track with an unknown property',()=>{
  const track=property=>()=>validateStage({...stageStory,stage:{tracks:[{property,keys:[[0,0]]}]}});
  assert.throws(track('layer.cards.opactiy'),/opactiy/);
- assert.throws(track('layer.cards'),/property/);
+ assert.throws(track('layer.cards'),/layer\.<name>\.<prop>/);
+ assert.throws(track('layer.cards.z.extra'),/layer\.<name>\.<prop>/);
  for(const p of ['z','x','y','opacity'])track(`layer.cards.${p}`)();
 });
 test('hero stage validates',()=>validateStage(JSON.parse(readFileSync(new URL('../stories/hero.json',import.meta.url),'utf8'))));
