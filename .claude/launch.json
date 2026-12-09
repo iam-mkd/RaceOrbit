@@ -34,6 +34,20 @@
         "127.0.0.1"
       ],
       "port": 4180
+    },
+    {
+      "name": "visualkit",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "3000",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "RaceOrbit-VisualKit"
+      ],
+      "port": 3000
     }
   ]
 }
